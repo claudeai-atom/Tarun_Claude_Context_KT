@@ -1,0 +1,532 @@
+{
+  ".claude/settings.local.json": {
+    "mtime": 1785582535.0258477,
+    "ast_hash": "e26d435a451dfb8168d8eaf8730d6f50",
+    "semantic_hash": "e26d435a451dfb8168d8eaf8730d6f50"
+  },
+  ".claude/agents/growth-marketing-advisor.md": {
+    "mtime": 1783502606.451848,
+    "ast_hash": "7328745c91e17abe8d3e504459217332",
+    "semantic_hash": "7328745c91e17abe8d3e504459217332"
+  },
+  ".claude/agents/sportstech-reviewer.md": {
+    "mtime": 1783497054.073659,
+    "ast_hash": "246b30181c293bf115226bbe313fadc5",
+    "semantic_hash": "246b30181c293bf115226bbe313fadc5"
+  },
+  ".claude/agents/uiux-reviewer.md": {
+    "mtime": 1783931444.4526882,
+    "ast_hash": "69a1a1e661cb7be051603ef8c545135f",
+    "semantic_hash": "69a1a1e661cb7be051603ef8c545135f"
+  },
+  "ATOM/.claude/agents/atom-product-manager.md": {
+    "mtime": 1783584770.3029895,
+    "ast_hash": "8280b4c50b88d2e714f2d7e72db9ac70",
+    "semantic_hash": "8280b4c50b88d2e714f2d7e72db9ac70"
+  },
+  "ATOM/CLAUDE.md": {
+    "mtime": 1783584770.304222,
+    "ast_hash": "baf93aee91a7bc58391c0e7d62e97d69",
+    "semantic_hash": "baf93aee91a7bc58391c0e7d62e97d69"
+  },
+  "ATOM/context/atom-context.md": {
+    "mtime": 1785308468.147166,
+    "ast_hash": "f35f29818f6abd91f5e0e2287348f73b",
+    "semantic_hash": "f35f29818f6abd91f5e0e2287348f73b"
+  },
+  "ATOM/context/backlog.md": {
+    "mtime": 1785308468.1482625,
+    "ast_hash": "20437ffbb1b4885ed25135529099567f",
+    "semantic_hash": "20437ffbb1b4885ed25135529099567f"
+  },
+  "ATOM/context/instructions_new.md": {
+    "mtime": 1783584770.305726,
+    "ast_hash": "8f8f5e818e599177497b99d2fc4bc6dc",
+    "semantic_hash": "8f8f5e818e599177497b99d2fc4bc6dc"
+  },
+  "ATOM/ideation/README.md": {
+    "mtime": 1783584770.307093,
+    "ast_hash": "8010c24ec9ee82e8bb7e4a89c96074b2",
+    "semantic_hash": "8010c24ec9ee82e8bb7e4a89c96074b2"
+  },
+  "ATOM/research/README.md": {
+    "mtime": 1783584770.3080943,
+    "ast_hash": "51c0eed9b61b0b44b61f34a5a55efc05",
+    "semantic_hash": "51c0eed9b61b0b44b61f34a5a55efc05"
+  },
+  "ATOM/research/project.md": {
+    "mtime": 1783584770.3080943,
+    "ast_hash": "4998f9608708244c3ef7932a3330c85b",
+    "semantic_hash": "4998f9608708244c3ef7932a3330c85b"
+  },
+  "MEMORY.md": {
+    "mtime": 1788441578.8422647,
+    "ast_hash": "c2eccff36e6a1e39d380535ad379517c",
+    "semantic_hash": "c2eccff36e6a1e39d380535ad379517c"
+  },
+  "feedback_module_knowledge_separation.md": {
+    "mtime": 1783417361.690523,
+    "ast_hash": "d8bd0b373a4d13b25afd4dd0ac4486fd",
+    "semantic_hash": "d8bd0b373a4d13b25afd4dd0ac4486fd"
+  },
+  "user_profile.md": {
+    "mtime": 1783416145.7627897,
+    "ast_hash": "f05bd5f0b45ba47c78938a7799cc607b",
+    "semantic_hash": "f05bd5f0b45ba47c78938a7799cc607b"
+  },
+  "product-ops-prioritization/09_Formulas_and_Setup.md": {
+    "mtime": 1787134613.6740677,
+    "ast_hash": "d9ad714e3c568932b5e292ee2d3bc495",
+    "semantic_hash": "d9ad714e3c568932b5e292ee2d3bc495"
+  },
+  "product-ops-prioritization/priority-board.html": {
+    "mtime": 1787134848.767517,
+    "ast_hash": "3f540b3cd217ab9eba564266cfa5f71d",
+    "semantic_hash": "3f540b3cd217ab9eba564266cfa5f71d"
+  },
+  ".claude/agent-memory/gtm-strategist/MEMORY.md": {
+    "mtime": 1788429918.7335951,
+    "ast_hash": "e6ab0f508d7dc910594c3e331b9715a4",
+    "semantic_hash": "e6ab0f508d7dc910594c3e331b9715a4"
+  },
+  ".claude/agent-memory/gtm-strategist/icp_mcd_mini_league_segments.md": {
+    "mtime": 1788429900.417512,
+    "ast_hash": "99464a3d66b356c45121b773565bef1d",
+    "semantic_hash": "99464a3d66b356c45121b773565bef1d"
+  },
+  ".claude/agent-memory/gtm-strategist/project_mcd_mini_league.md": {
+    "mtime": 1788429889.0200152,
+    "ast_hash": "b3b31934d8ab15e2c01b07e9a817d050",
+    "semantic_hash": "b3b31934d8ab15e2c01b07e9a817d050"
+  },
+  ".claude/agent-memory/gtm-strategist/risks_mcd_mini_league_funnel.md": {
+    "mtime": 1788429914.2690666,
+    "ast_hash": "b29b2a6c8b5f2054dfce2528c94213b4",
+    "semantic_hash": "b29b2a6c8b5f2054dfce2528c94213b4"
+  },
+  ".claude/agents/csc-steward.md": {
+    "mtime": 1788161195.1851978,
+    "ast_hash": "f507dd0992054282e1c992f7795bd79f",
+    "semantic_hash": "f507dd0992054282e1c992f7795bd79f"
+  },
+  "AMS/module_ams.md": {
+    "mtime": 1783421700.2002907,
+    "ast_hash": "9827495e0da8e0951729d0f70fa451f6",
+    "semantic_hash": "9827495e0da8e0951729d0f70fa451f6"
+  },
+  "AMS/module_ams_access_scope_ownership.md": {
+    "mtime": 1786950754.23212,
+    "ast_hash": "50d7146acb32f0e04244df27a4665d1f",
+    "semantic_hash": "50d7146acb32f0e04244df27a4665d1f"
+  },
+  "AMS/module_ams_attendance.md": {
+    "mtime": 1789378279.7174864,
+    "ast_hash": "747abc656956a4783417f405b3e991a2",
+    "semantic_hash": "747abc656956a4783417f405b3e991a2"
+  },
+  "AMS/module_ams_attendance_reporting.md": {
+    "mtime": 1790054420.0775154,
+    "ast_hash": "5391e0a58b3ace8f8b35d503e4ecaa76",
+    "semantic_hash": "5391e0a58b3ace8f8b35d503e4ecaa76"
+  },
+  "AMS/module_ams_rbac_prd_section.md": {
+    "mtime": 1789378269.0905633,
+    "ast_hash": "dc78d3c111ca403178513db0261c132f",
+    "semantic_hash": "dc78d3c111ca403178513db0261c132f"
+  },
+  "AMS/module_ams_training_program_lifecycle.md": {
+    "mtime": 1785908897.7875118,
+    "ast_hash": "b4c64e8e27b2ab6f41f6a270336fc7ab",
+    "semantic_hash": "b4c64e8e27b2ab6f41f6a270336fc7ab"
+  },
+  "AMS/prompt_ams_attendance_prototype.md": {
+    "mtime": 1786702249.163365,
+    "ast_hash": "977acec068a18e1df1944d471a1a6249",
+    "semantic_hash": "977acec068a18e1df1944d471a1a6249"
+  },
+  "AMS/prompt_ams_rbac_layer.md": {
+    "mtime": 1786951628.5613494,
+    "ast_hash": "e14a2692d200cd2ef3f5ee958dd65f16",
+    "semantic_hash": "e14a2692d200cd2ef3f5ee958dd65f16"
+  },
+  "AMS/prompt_ams_scheduling_prototype.md": {
+    "mtime": 1788605246.0133774,
+    "ast_hash": "775af7170ff74fdc352460f604f5a281",
+    "semantic_hash": "775af7170ff74fdc352460f604f5a281"
+  },
+  "AMS/reference_ams_project_folder.md": {
+    "mtime": 1783512112.9436429,
+    "ast_hash": "482d45314c45cdca1ebd9f605baa8fdc",
+    "semantic_hash": "482d45314c45cdca1ebd9f605baa8fdc"
+  },
+  "BMS/bms-slot-management-research/Book&Play V2(Tarun).md": {
+    "mtime": 1785134334.3435142,
+    "ast_hash": "ff67e9fe4ae0a1fdef31089662701871",
+    "semantic_hash": "ff67e9fe4ae0a1fdef31089662701871"
+  },
+  "BMS/bms-slot-management-research/data-model-and-testing.md": {
+    "mtime": 1783936596.448607,
+    "ast_hash": "e1e6758a4d402d14d20bd7c59522928c",
+    "semantic_hash": "e1e6758a4d402d14d20bd7c59522928c"
+  },
+  "BMS/bms-slot-management-research/failure-mode-flows.md": {
+    "mtime": 1783936575.1807933,
+    "ast_hash": "0da0c67e30eeeae56e316676ffcef12e",
+    "semantic_hash": "0da0c67e30eeeae56e316676ffcef12e"
+  },
+  "BMS/bms-slot-management-research/open-design-questions.md": {
+    "mtime": 1783936627.841519,
+    "ast_hash": "148168945dff18926f0cd5ac12d81f37",
+    "semantic_hash": "148168945dff18926f0cd5ac12d81f37"
+  },
+  "BMS/bms-slot-management-research/subscription-flow-problems-and-solutions.md": {
+    "mtime": 1784697398.53597,
+    "ast_hash": "fd40338eeddc1f1dd15d290c3915c05a",
+    "semantic_hash": "fd40338eeddc1f1dd15d290c3915c05a"
+  },
+  "BMS/bms-slot-management-research/ui-patterns-microcopy.md": {
+    "mtime": 1783936584.339545,
+    "ast_hash": "279db1e2f8564ff8e66d809cbf5ab3cb",
+    "semantic_hash": "279db1e2f8564ff8e66d809cbf5ab3cb"
+  },
+  "BMS/bms-slot-management-research/v1-v2-feature-gaps.md": {
+    "mtime": 1783936610.2759037,
+    "ast_hash": "b2fbd81a4b6b58d4c4b7c44ae55fb9ac",
+    "semantic_hash": "b2fbd81a4b6b58d4c4b7c44ae55fb9ac"
+  },
+  "BMS/module_bms.md": {
+    "mtime": 1789709103.4848847,
+    "ast_hash": "ee1beb9648e3de8c8977c11e2b30a89c",
+    "semantic_hash": "ee1beb9648e3de8c8977c11e2b30a89c"
+  },
+  "BMS/module_bms_id_formats.md": {
+    "mtime": 1789367520.6641283,
+    "ast_hash": "35e62471dc4746d6483d8907f665dca4",
+    "semantic_hash": "35e62471dc4746d6483d8907f665dca4"
+  },
+  "BMS/module_bms_policy_refund_prd_section.md": {
+    "mtime": 1791893018.4846215,
+    "ast_hash": "14036056f88f0844692d0a9b99be3182",
+    "semantic_hash": "14036056f88f0844692d0a9b99be3182"
+  },
+  "BMS/module_bms_rbac_prd_section.md": {
+    "mtime": 1791892531.2537959,
+    "ast_hash": "4c282f73a0d22e8618d0d7feb6bf214a",
+    "semantic_hash": "4c282f73a0d22e8618d0d7feb6bf214a"
+  },
+  "BMS/prompt_bms_cancellation_refund_flow.md": {
+    "mtime": 1789472228.2127845,
+    "ast_hash": "6092cbb3bb6d4f9d8b054afaa7638954",
+    "semantic_hash": "6092cbb3bb6d4f9d8b054afaa7638954"
+  },
+  "BMS/prompt_bms_cancellation_refund_flow_scratch.md": {
+    "mtime": 1789474279.767504,
+    "ast_hash": "e56baadb01a59c710c02ef1af9ef5470",
+    "semantic_hash": "e56baadb01a59c710c02ef1af9ef5470"
+  },
+  "BMS/prompt_bms_cancellation_refund_flow_v0_frontend.md": {
+    "mtime": 1789556926.5868745,
+    "ast_hash": "feaa237a7e6e73820d52260808b8414c",
+    "semantic_hash": "feaa237a7e6e73820d52260808b8414c"
+  },
+  "BMS/reference_bms_project_folder.md": {
+    "mtime": 1783506836.8728652,
+    "ast_hash": "f695c624940ec4287d9852a13b15c245",
+    "semantic_hash": "f695c624940ec4287d9852a13b15c245"
+  },
+  "FMS/module_fms.md": {
+    "mtime": 1783417259.4388764,
+    "ast_hash": "9ad51365338fe8ebbafb14a2c4e75c87",
+    "semantic_hash": "9ad51365338fe8ebbafb14a2c4e75c87"
+  },
+  "GMS and market/module_gms_full_flow_figjam_brief.md": {
+    "mtime": 1790237856.5772123,
+    "ast_hash": "c1f5baecc89ff32fa31d45f86e6cbb3d",
+    "semantic_hash": "c1f5baecc89ff32fa31d45f86e6cbb3d"
+  },
+  "GMS and market/module_gms_team_prep_org_permission_gaps.md": {
+    "mtime": 1790658610.7606342,
+    "ast_hash": "ce50d25529dc5ad15e7fa030d18b69f2",
+    "semantic_hash": "ce50d25529dc5ad15e7fa030d18b69f2"
+  },
+  "GMS and market/module_gms_team_prep_org_permission_prd.md": {
+    "mtime": 1791010812.548138,
+    "ast_hash": "2d9e9a84ef9d5daac4f11ae3653fabb9",
+    "semantic_hash": "2d9e9a84ef9d5daac4f11ae3653fabb9"
+  },
+  "GMS and market/module_gms_team_preparation_e2e_flow.md": {
+    "mtime": 1789737852.4407737,
+    "ast_hash": "e699a233fd8a83a00a8b4c0966c156e4",
+    "semantic_hash": "e699a233fd8a83a00a8b4c0966c156e4"
+  },
+  "GMS and market/state_portal_lovable_prompt.md": {
+    "mtime": 1788289388.6597972,
+    "ast_hash": "98e32045211ce1212f2325db8c7740bd",
+    "semantic_hash": "98e32045211ce1212f2325db8c7740bd"
+  },
+  "GMS and market/state_portal_lovable_prompt_extension.md": {
+    "mtime": 1788289703.7735095,
+    "ast_hash": "825838de4bfeab5f8adcdcbc5f8a89ef",
+    "semantic_hash": "825838de4bfeab5f8adcdcbc5f8a89ef"
+  },
+  "GMS and market/state_portal_lovable_prompt_extension_access_creation_flow.md": {
+    "mtime": 1790945323.4200256,
+    "ast_hash": "76eccdea7f685132b282f844bb2e2282",
+    "semantic_hash": "76eccdea7f685132b282f844bb2e2282"
+  },
+  "GMS and market/state_portal_lovable_prompt_extension_athlete_listing.md": {
+    "mtime": 1788336266.0099366,
+    "ast_hash": "ffe52a5a1295e5ea264374bf756ba306",
+    "semantic_hash": "ffe52a5a1295e5ea264374bf756ba306"
+  },
+  "GMS and market/state_portal_lovable_prompt_extension_grants_achievers.md": {
+    "mtime": 1790155586.5127146,
+    "ast_hash": "d48ca20bac9efb48b99d11f7d6e95fc7",
+    "semantic_hash": "d48ca20bac9efb48b99d11f7d6e95fc7"
+  },
+  "GMS and market/state_portal_lovable_prompt_extension_haryana.md": {
+    "mtime": 1788849836.829418,
+    "ast_hash": "40c001cd323cdf1cd505cc76f0f17b30",
+    "semantic_hash": "40c001cd323cdf1cd505cc76f0f17b30"
+  },
+  "GMS and market/state_portal_lovable_prompt_extension_human_resources.md": {
+    "mtime": 1791011263.6024287,
+    "ast_hash": "1bb693e19b24b567f8e54379d2bfef9e",
+    "semantic_hash": "1bb693e19b24b567f8e54379d2bfef9e"
+  },
+  "GMS and market/state_portal_lovable_prompt_extension_national_map.md": {
+    "mtime": 1789811360.17231,
+    "ast_hash": "444cb9529b603ab70caf63a582f36221",
+    "semantic_hash": "444cb9529b603ab70caf63a582f36221"
+  },
+  "GMS and market/state_portal_lovable_prompt_extension_national_rbac.md": {
+    "mtime": 1790156556.4541385,
+    "ast_hash": "116c02c868336f9433900f01a81a41f7",
+    "semantic_hash": "116c02c868336f9433900f01a81a41f7"
+  },
+  "GMS and market/state_portal_lovable_prompt_extension_permission_model_rework.md": {
+    "mtime": 1791010824.71986,
+    "ast_hash": "e83e4e0a86e0bf65c1d18bc692a04ba4",
+    "semantic_hash": "e83e4e0a86e0bf65c1d18bc692a04ba4"
+  },
+  "GMS and market/state_portal_lovable_prompt_extension_public_page.md": {
+    "mtime": 1790352055.5680125,
+    "ast_hash": "8ed53b8c1f4a68542cc1a6614d068e33",
+    "semantic_hash": "8ed53b8c1f4a68542cc1a6614d068e33"
+  },
+  "GMS and market/state_portal_lovable_prompt_extension_team_trials.md": {
+    "mtime": 1789739039.7171023,
+    "ast_hash": "b572d045e5a574136b7f406b951b9734",
+    "semantic_hash": "b572d045e5a574136b7f406b951b9734"
+  },
+  "GMS and market/state_portal_lovable_prompt_khelo_atlas_public_page_2slice.md": {
+    "mtime": 1790434632.6156118,
+    "ast_hash": "8e266c3bf4440d76b32195b7d7618cd8",
+    "semantic_hash": "8e266c3bf4440d76b32195b7d7618cd8"
+  },
+  "TMS/module_tms.md": {
+    "mtime": 1787731104.7511036,
+    "ast_hash": "402f705da2b869fe6352c81f6a27bcdc",
+    "semantic_hash": "402f705da2b869fe6352c81f6a27bcdc"
+  },
+  "TMS/module_tms_bronze_medal_match.md": {
+    "mtime": 1783948181.1009939,
+    "ast_hash": "1ca95fcca81e66a1a10dae6385ddabfa",
+    "semantic_hash": "1ca95fcca81e66a1a10dae6385ddabfa"
+  },
+  "TMS/module_tms_data_taxonomy_and_prediction.md": {
+    "mtime": 1788544507.4917877,
+    "ast_hash": "00a9340e9ed3fac4ae4fd27d13660270",
+    "semantic_hash": "00a9340e9ed3fac4ae4fd27d13660270"
+  },
+  "TMS/module_tms_double_elimination_and_placement_matches.md": {
+    "mtime": 1785925923.4730253,
+    "ast_hash": "188c7177f18e8cb55380bf93b35e1ffe",
+    "semantic_hash": "188c7177f18e8cb55380bf93b35e1ffe"
+  },
+  "TMS/module_tms_draws_flow_clarifications.md": {
+    "mtime": 1785227967.823339,
+    "ast_hash": "09672783dc5f0f74e9451f2d662dce8c",
+    "semantic_hash": "09672783dc5f0f74e9451f2d662dce8c"
+  },
+  "TMS/module_tms_elimination_edge_cases.md": {
+    "mtime": 1785925993.8092618,
+    "ast_hash": "53f3d0880d5f20068c246a8995212a9e",
+    "semantic_hash": "53f3d0880d5f20068c246a8995212a9e"
+  },
+  "TMS/module_tms_elimination_publish_flow_ux.md": {
+    "mtime": 1790326225.1562767,
+    "ast_hash": "5a0c5b15466a37ee2f4932221373bf66",
+    "semantic_hash": "5a0c5b15466a37ee2f4932221373bf66"
+  },
+  "TMS/module_tms_format_elimination.md": {
+    "mtime": 1789390494.6292834,
+    "ast_hash": "6efc24e4c45734033936bd8aa738a907",
+    "semantic_hash": "6efc24e4c45734033936bd8aa738a907"
+  },
+  "TMS/module_tms_format_field.md": {
+    "mtime": 1787741903.4329827,
+    "ast_hash": "e045a16343739edaa114871d9fb0a078",
+    "semantic_hash": "e045a16343739edaa114871d9fb0a078"
+  },
+  "TMS/module_tms_format_round_robin.md": {
+    "mtime": 1786349621.688922,
+    "ast_hash": "0f5dd92eacc74e5ea1ab13effd699c90",
+    "semantic_hash": "0f5dd92eacc74e5ea1ab13effd699c90"
+  },
+  "TMS/module_tms_round_robin_edge_cases.md": {
+    "mtime": 1786349888.600907,
+    "ast_hash": "2c902c45754a9331fa0e4c6910343519",
+    "semantic_hash": "2c902c45754a9331fa0e4c6910343519"
+  },
+  "TMS/module_tms_scoring.md": {
+    "mtime": 1789629210.8746483,
+    "ast_hash": "f35a6c60343437865d185ee691bc84a5",
+    "semantic_hash": "f35a6c60343437865d185ee691bc84a5"
+  },
+  "TMS/module_tms_scoring_axis_guardrails.md": {
+    "mtime": 1789631105.9964118,
+    "ast_hash": "5190b3a941561c3eb910f5d806cc8590",
+    "semantic_hash": "5190b3a941561c3eb910f5d806cc8590"
+  },
+  "TMS/module_tms_scoring_templates.md": {
+    "mtime": 1789629225.188695,
+    "ast_hash": "d91349faf40eb4a08eec1ad0c0889459",
+    "semantic_hash": "d91349faf40eb4a08eec1ad0c0889459"
+  },
+  "TMS/module_tms_seed_placement.md": {
+    "mtime": 1787137571.3283165,
+    "ast_hash": "499f36ee57d0a37305d81ef5aa6d7678",
+    "semantic_hash": "499f36ee57d0a37305d81ef5aa6d7678"
+  },
+  "TMS/module_tms_seed_placement_implementation.md": {
+    "mtime": 1787141388.3645952,
+    "ast_hash": "db80d089971a4cfeac35e89f73923d04",
+    "semantic_hash": "db80d089971a4cfeac35e89f73923d04"
+  },
+  "TMS/module_tms_sport_taxonomy_cascade.md": {
+    "mtime": 1789390450.058786,
+    "ast_hash": "a469ec457fcdb1d0c60dc3b0abad4f0b",
+    "semantic_hash": "a469ec457fcdb1d0c60dc3b0abad4f0b"
+  },
+  "TMS/module_tms_sports_library.md": {
+    "mtime": 1791126623.2558446,
+    "ast_hash": "15f05dfdc5b6243c41d5211f99523cfc",
+    "semantic_hash": "15f05dfdc5b6243c41d5211f99523cfc"
+  },
+  "TMS/module_tms_sports_library_dev_spec.md": {
+    "mtime": 1791126623.1876879,
+    "ast_hash": "38f98cae52358dd5d3089b1bd44e7218",
+    "semantic_hash": "38f98cae52358dd5d3089b1bd44e7218"
+  },
+  "TMS/module_tms_sports_library_flow.md": {
+    "mtime": 1791122912.4240785,
+    "ast_hash": "b27fc90d366bc0bd06522a17a0329d27",
+    "semantic_hash": "b27fc90d366bc0bd06522a17a0329d27"
+  },
+  "TMS/module_tms_sports_library_flow_v2.md": {
+    "mtime": 1791125398.0809896,
+    "ast_hash": "d939c8b753158ddc0a2ed02f584bb34a",
+    "semantic_hash": "d939c8b753158ddc0a2ed02f584bb34a"
+  },
+  "TMS/module_tms_stage_architecture.md": {
+    "mtime": 1789390459.0363727,
+    "ast_hash": "85f936cbe053f29aa7aaf2836b8e1949",
+    "semantic_hash": "85f936cbe053f29aa7aaf2836b8e1949"
+  },
+  "TMS/module_tms_tournament_listing_and_view.md": {
+    "mtime": 1785315512.7876003,
+    "ast_hash": "28a7fea869898fb18f1c46ca3f9a14ea",
+    "semantic_hash": "28a7fea869898fb18f1c46ca3f9a14ea"
+  },
+  "TMS/prompt_tms_athletics_field_format_base44.md": {
+    "mtime": 1787716593.4263525,
+    "ast_hash": "25938a5eac729939d4123e051eb1b521",
+    "semantic_hash": "25938a5eac729939d4123e051eb1b521"
+  },
+  "TMS/prompt_tms_axis_guardrails_base44.md": {
+    "mtime": 1789631187.3045332,
+    "ast_hash": "be879991cf1e8a43f75267ea198fe322",
+    "semantic_hash": "be879991cf1e8a43f75267ea198fe322"
+  },
+  "TMS/prompt_tms_field_format_heats_base44.md": {
+    "mtime": 1787732242.2065926,
+    "ast_hash": "479a4f1f508bc24724dc36ece81fe2f0",
+    "semantic_hash": "479a4f1f508bc24724dc36ece81fe2f0"
+  },
+  "TMS/prompt_tms_publish_and_advancement_base44.md": {
+    "mtime": 1789391107.1361682,
+    "ast_hash": "2ccd18158d5717d2a671ee486eec9da2",
+    "semantic_hash": "2ccd18158d5717d2a671ee486eec9da2"
+  },
+  "TMS/prompt_tms_round_robin_base44.md": {
+    "mtime": 1786267773.7036245,
+    "ast_hash": "8d08ef9dc304284d111fdcc8028a3774",
+    "semantic_hash": "8d08ef9dc304284d111fdcc8028a3774"
+  },
+  "TMS/prompt_tms_scoring_base44.md": {
+    "mtime": 1787053029.284047,
+    "ast_hash": "6d4f9ba30d520da6c484826c782c8b9b",
+    "semantic_hash": "6d4f9ba30d520da6c484826c782c8b9b"
+  },
+  "TMS/prompt_tms_scoring_templates_base44.md": {
+    "mtime": 1787662210.1323836,
+    "ast_hash": "5bc3ac7c5d596712b36fe6a6c177174c",
+    "semantic_hash": "5bc3ac7c5d596712b36fe6a6c177174c"
+  },
+  "TMS/prompt_tms_scoring_templates_vibecoding.md": {
+    "mtime": 1787656365.0303757,
+    "ast_hash": "a75a1e1da5867a7593c93ade10d62166",
+    "semantic_hash": "a75a1e1da5867a7593c93ade10d62166"
+  },
+  "TMS/prompt_tms_sports_library_vibecoding.md": {
+    "mtime": 1787572781.2473998,
+    "ast_hash": "c979a5ccf2c58bed670257e468cb9775",
+    "semantic_hash": "c979a5ccf2c58bed670257e468cb9775"
+  },
+  "TMS/prompt_tms_template_creation_stepper_base44.md": {
+    "mtime": 1791803231.3424907,
+    "ast_hash": "084f7f5a75ad37b2f484d22d3221c584",
+    "semantic_hash": "084f7f5a75ad37b2f484d22d3221c584"
+  },
+  "TMS/prompt_tms_template_library_nature_keyed_base44.md": {
+    "mtime": 1789896778.455681,
+    "ast_hash": "8744974ab34b661e52a91053f2b685e4",
+    "semantic_hash": "8744974ab34b661e52a91053f2b685e4"
+  },
+  "TMS/source_register_scoring_rules.md": {
+    "mtime": 1791800256.5007248,
+    "ast_hash": "d93789bf7f1f528de202c95a9a2b28f7",
+    "semantic_hash": "d93789bf7f1f528de202c95a9a2b28f7"
+  },
+  "TSR/module_tsr_market_research.md": {
+    "mtime": 1790595270.7601695,
+    "ast_hash": "76a54c620f166291ebe2268741fb3647",
+    "semantic_hash": "76a54c620f166291ebe2268741fb3647"
+  },
+  "Ticketing/module_ticketing.md": {
+    "mtime": 1786695750.710616,
+    "ast_hash": "b48d071e418de57fdbfad0ea8c7ce426",
+    "semantic_hash": "b48d071e418de57fdbfad0ea8c7ce426"
+  },
+  "Ticketing/module_ticketing_rbac.md": {
+    "mtime": 1786695789.6904833,
+    "ast_hash": "0eab58fb564c106c9631e74bbb6c56ae",
+    "semantic_hash": "0eab58fb564c106c9631e74bbb6c56ae"
+  },
+  "Ticketing/module_ticketing_rbac_prd_section.md": {
+    "mtime": 1786685816.1997643,
+    "ast_hash": "b69a638ae9c9430e627fee2b879fa611",
+    "semantic_hash": "b69a638ae9c9430e627fee2b879fa611"
+  },
+  "sitds_founders_vision.md": {
+    "mtime": 1788501586.3139336,
+    "ast_hash": "a33d97b3e9cd288165ad5a5acf38c760",
+    "semantic_hash": "a33d97b3e9cd288165ad5a5acf38c760"
+  },
+  "GMS and market/Team preparation data.png": {
+    "mtime": 1788245649.7509549,
+    "ast_hash": "95d03033f3035db304a681e26d8f00d1",
+    "semantic_hash": "95d03033f3035db304a681e26d8f00d1"
+  }
+}

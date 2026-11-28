@@ -1,0 +1,3 @@
+- [MCD Delhi Mini League project overview](project_mcd_mini_league.md) — franchise/PPP club-ownership program, new line of business separate from ATOM SaaS; links to funnel artifact
+- [MCD Mini League segment fit](icp_mcd_mini_league_segments.md) — institutions (schools, academies, corporate/CSR, NGOs) are strongest fit; solo coaches/individual athletes are weakest fit despite headline messaging
+- [MCD Mini League funnel risks](risks_mcd_mini_league_funnel.md) — chicken-and-egg institutional-tie mandate is the critical fix; 5 more named contradictions incl. fee-timing and exclusivity open questions

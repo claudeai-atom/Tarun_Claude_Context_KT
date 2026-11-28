@@ -1,0 +1,4 @@
+PO,Cycle,Cycle Start,Cycle End,Modules Owned,Gross Capacity (PO-days),Planned Leave (days),Meetings/Overhead (days),Net Capacity (days),Target Buffer % ,Buffer (days),Allocatable (days),Committed (days),Unplanned Absorbed (days),Utilisation %,Buffer Remaining (days),Flag
+<PO A>,C-18,2026-08-24,2026-09-06,TMS;ATOM,10,0,2,8,20,1.6,6.4,7.5,1.2,109,0.4,OVER
+<PO B>,C-18,2026-08-24,2026-09-06,AMS;BMS;FMS,10,2,2,6,20,1.2,4.8,4.0,0.5,75,0.7,OK
+<PO C>,C-18,2026-08-24,2026-09-06,Ticketing;Payments;RBAC,10,0,2,8,20,1.6,6.4,6.2,1.6,98,0.0,AT RISK

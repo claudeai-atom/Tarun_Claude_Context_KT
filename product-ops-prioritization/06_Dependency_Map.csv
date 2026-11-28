@@ -1,0 +1,4 @@
+Dep ID,Upstream Module,Upstream Item (Backlog ID),Upstream PO,Downstream Module,Downstream Item (Backlog ID),Downstream PO,Dependency Type,"What downstream needs",Needed By,Upstream Committed Date,Slack (days),Status,Linked Risk ID,Notes
+DEP-001,ATOM,BL-005,<PO A>,AMS,BL-004,<PO B>,Decision,"Role scoping model (Project vs Industry) before AMS RBAC spec can finalise",2026-09-05,2026-09-12,-7,AT RISK,RSK-004,Downstream currently proceeding on an assumption
+DEP-002,FMS,BL-00x,<PO B>,BMS,BL-002,<PO B>,Entity,"Venue/Zone reference IDs - BMS must not default capacity or price from upstream",2026-09-20,2026-09-10,10,OK,RSK-005,
+DEP-003,RBAC,BL-00x,<PO C>,Ticketing,BL-003,<PO C>,Pattern,"Shared permission primitive model reused rather than re-specified per module",2026-08-30,2026-08-28,2,WATCH,RSK-004,

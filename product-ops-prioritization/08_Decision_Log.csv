@@ -1,0 +1,3 @@
+Decision ID,Date Raised,Question,Module(s) Affected,Raised By,Decider,SLA Due,Date Decided,Days Open,Decision,Rationale,Reversible?,Revisit Date,Blocked Items (Backlog IDs),Linked Risk ID
+DEC-001,2026-08-19,"Are RBAC roles authored per Project or once at Industry level and inherited?",ATOM;AMS;Ticketing,<PO A>,Head of Product,2026-08-21,,,,,,,BL-004;BL-005,RSK-004
+DEC-002,2026-08-19,"<question>",<modules>,<name>,<name>,2026-08-21,,,,,,,,

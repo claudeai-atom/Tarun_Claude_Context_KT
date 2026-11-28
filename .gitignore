@@ -1,0 +1,6 @@
+# Separate repo: github.com/claudeai-atom/ATOM
+ATOM/
+
+# Keys and machine-local settings
+Git key/
+.claude/settings.local.json

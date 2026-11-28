@@ -1,0 +1,73 @@
+{
+  "runs": [
+    {
+      "date": "2026-07-09T10:33:47.276456+00:00",
+      "input_tokens": 78000,
+      "output_tokens": 8600,
+      "files": 5
+    },
+    {
+      "date": "2026-07-13T10:18:18.459545+00:00",
+      "input_tokens": 70000,
+      "output_tokens": 7300,
+      "files": 5,
+      "note": "incremental merge: bms-slot-management-research corpus (approx tokens from subagent usage)"
+    },
+    {
+      "date": "2026-07-13T13:31:42.778710+00:00",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 22
+    },
+    {
+      "date": "2026-07-22T06:00:40.470189+00:00",
+      "input_tokens": 75000,
+      "output_tokens": 6836,
+      "files": 4
+    },
+    {
+      "date": "2026-07-28T10:13:46.951245+00:00",
+      "input_tokens": 87053,
+      "output_tokens": 0,
+      "files": 3
+    },
+    {
+      "date": "2026-07-28T16:59:37.829728+00:00",
+      "input_tokens": 58538,
+      "output_tokens": 0,
+      "files": 1
+    },
+    {
+      "date": "2026-07-29T09:09:49.356623+00:00",
+      "input_tokens": 111589,
+      "output_tokens": 0,
+      "files": 6
+    },
+    {
+      "date": "2026-08-05T11:10:50.467769+00:00",
+      "input_tokens": 129637,
+      "output_tokens": 0,
+      "files": 8
+    },
+    {
+      "date": "2026-08-14T07:55:50.286796+00:00",
+      "input_tokens": 216498,
+      "output_tokens": 0,
+      "files": 6
+    },
+    {
+      "date": "2026-08-21T10:17:22.173473+00:00",
+      "input_tokens": 366488,
+      "output_tokens": 78941,
+      "files": 16
+    },
+    {
+      "date": "2026-08-24T17:20:41.195221+00:00",
+      "input_tokens": 132845,
+      "output_tokens": 16976,
+      "files": 4
+    }
+  ],
+  "total_input_tokens": 1325648,
+  "total_output_tokens": 118653
+}

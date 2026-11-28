@@ -1,0 +1,2 @@
+Swap ID,Date,Cycle,PO,"Item Added (Backlog ID + title)",Added Effort (days),Requested By,"Item Displaced (Backlog ID + title)",Displaced Effort (days),Displaced Item's Sponsor,Sponsor Notified?,Sponsor Accepted?,Authorised By,New Date for Displaced Item,Reason for Swap,Linked Risk ID
+SWP-001,2026-08-19,C-18,<PO C>,"BL-003 <title>",8,Client Success,"BL-011 <title>",8,Ops,Y,Y,Head of Product,2026-09-20,Contractual client go-live - hard date evidenced,RSK-001

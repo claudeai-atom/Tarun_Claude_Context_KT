@@ -1,0 +1,1060 @@
+<title>Khelo Tech Priority Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root {
+    --ground:      #FAFCFD;
+    --surface:     #FFFFFF;
+    --surface-2:   #F1F5F8;
+    --ink:         #10202F;
+    --ink-2:       #42586D;
+    --ink-3:       #6D8398;
+    --rule:        #DCE4EC;
+    --rule-strong: #B9C7D4;
+    --accent:      #14456F;
+    --accent-ink:  #14456F;
+    --accent-soft: #E3EDF5;
+    --brass:       #8E6C18;
+    --ok:          #176539;
+    --ok-soft:     #E1F0E7;
+    --warn:        #935607;
+    --warn-soft:   #F8EBD8;
+    --crit:        #A11D19;
+    --crit-soft:   #F8E3E1;
+    --shadow:      0 1px 2px rgba(16, 32, 47, .06), 0 8px 24px -16px rgba(16, 32, 47, .28);
+
+    --step--1: clamp(.78rem, .76rem + .1vw, .84rem);
+    --step-0:  clamp(1rem, .97rem + .14vw, 1.06rem);
+    --step-1:  clamp(1.2rem, 1.14rem + .3vw, 1.38rem);
+    --step-2:  clamp(1.5rem, 1.38rem + .6vw, 1.9rem);
+    --step-3:  clamp(2rem, 1.7rem + 1.4vw, 3rem);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #0A131B;
+      --surface:     #0F1B25;
+      --surface-2:   #16242F;
+      --ink:         #E7EFF5;
+      --ink-2:       #A9BDCC;
+      --ink-3:       #7B92A4;
+      --rule:        #223441;
+      --rule-strong: #354B5C;
+      --accent:      #82B6DE;
+      --accent-ink:  #A9CDEA;
+      --accent-soft: #16303F;
+      --brass:       #D5B45F;
+      --ok:          #5CC28D;
+      --ok-soft:     #13301F;
+      --warn:        #E2A64C;
+      --warn-soft:   #33240C;
+      --crit:        #F0766F;
+      --crit-soft:   #371614;
+      --shadow:      0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px -16px rgba(0, 0, 0, .8);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:      #0A131B;
+    --surface:     #0F1B25;
+    --surface-2:   #16242F;
+    --ink:         #E7EFF5;
+    --ink-2:       #A9BDCC;
+    --ink-3:       #7B92A4;
+    --rule:        #223441;
+    --rule-strong: #354B5C;
+    --accent:      #82B6DE;
+    --accent-ink:  #A9CDEA;
+    --accent-soft: #16303F;
+    --brass:       #D5B45F;
+    --ok:          #5CC28D;
+    --ok-soft:     #13301F;
+    --warn:        #E2A64C;
+    --warn-soft:   #33240C;
+    --crit:        #F0766F;
+    --crit-soft:   #371614;
+    --shadow:      0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px -16px rgba(0, 0, 0, .8);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "Literata", Georgia, "Times New Roman", serif;
+    font-size: var(--step-0);
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 clamp(1.1rem, 4vw, 3rem) 6rem;
+  }
+
+  .prose { max-width: 68ch; }
+
+  h1, h2, h3, h4 {
+    font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    text-wrap: balance;
+    margin: 0;
+    line-height: 1.14;
+    letter-spacing: -.015em;
+  }
+
+  h1 { font-size: var(--step-3); font-weight: 700; letter-spacing: -.03em; }
+  h2 { font-size: var(--step-2); font-weight: 700; }
+  h3 { font-size: var(--step-1); font-weight: 600; letter-spacing: -.01em; }
+  h4 { font-size: var(--step-0); font-weight: 600; }
+
+  p { margin: 0; }
+  strong { font-weight: 600; color: var(--ink); }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", ui-monospace, "Courier New", monospace;
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--brass);
+  }
+
+  .lede {
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  /* ---------- masthead ---------- */
+
+  header.masthead {
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+  }
+
+  .masthead-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.1rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+  }
+
+  .masthead h1 { max-width: 18ch; }
+
+  .masthead .lede { max-width: 62ch; }
+
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: var(--step--1);
+    color: var(--ink-3);
+  }
+
+  .meta-strip b {
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  /* ---------- sections ---------- */
+
+  section {
+    padding-top: clamp(3rem, 6vw, 5rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .section-head {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    padding-bottom: .35rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .stack { display: flex; flex-direction: column; gap: 1.1rem; }
+  .stack-tight { display: flex; flex-direction: column; gap: .6rem; }
+
+  /* ---------- cards ---------- */
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1.35rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: .7rem;
+    box-shadow: var(--shadow);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 1rem;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 1rem;
+  }
+
+  .card-title {
+    display: flex;
+    align-items: baseline;
+    gap: .65rem;
+    flex-wrap: wrap;
+  }
+
+  /* ---------- chips ---------- */
+
+  .chip {
+    display: inline-block;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    padding: .18em .5em;
+    border-radius: 2px;
+    white-space: nowrap;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    border: 1px solid transparent;
+  }
+
+  .chip.ok   { background: var(--ok-soft);   color: var(--ok); }
+  .chip.warn { background: var(--warn-soft); color: var(--warn); }
+  .chip.crit { background: var(--crit-soft); color: var(--crit); }
+  .chip.bare {
+    background: transparent;
+    color: var(--ink-3);
+    border-color: var(--rule-strong);
+  }
+
+  /* ---------- risk cards with severity stripe ---------- */
+
+  .risk {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--rule-strong);
+    border-radius: 3px;
+    padding: 1.15rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+  }
+
+  .risk.sev-crit { border-left-color: var(--crit); }
+  .risk.sev-high { border-left-color: var(--warn); }
+  .risk.sev-med  { border-left-color: var(--accent); }
+
+  .risk-head {
+    display: flex;
+    align-items: baseline;
+    gap: .6rem;
+    flex-wrap: wrap;
+  }
+
+  .risk-id {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .risk h4 { flex: 1 1 14ch; }
+
+  .risk dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: .3rem 1rem;
+    font-size: var(--step--1);
+    line-height: 1.5;
+  }
+
+  .risk dt {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: .72rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding-top: .18em;
+  }
+
+  .risk dd { margin: 0; color: var(--ink-2); }
+
+  @media (max-width: 560px) {
+    .risk dl { grid-template-columns: 1fr; gap: .1rem; }
+    .risk dd { margin-bottom: .45rem; }
+  }
+
+  /* ---------- tables ---------- */
+
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: var(--surface);
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 620px;
+    font-size: var(--step--1);
+    line-height: 1.45;
+  }
+
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: .7rem .85rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  thead th {
+    font-family: "Archivo", Arial, sans-serif;
+    font-size: .74rem;
+    font-weight: 600;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--rule-strong);
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  td.mono, th.mono, .mono {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  td.num { text-align: right; font-variant-numeric: tabular-nums; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+  /* ---------- callout ---------- */
+
+  .callout {
+    background: var(--accent-soft);
+    border: 1px solid transparent;
+    border-left: 4px solid var(--accent);
+    border-radius: 3px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+  }
+
+  .callout .eyebrow { color: var(--accent-ink); }
+
+  .formula {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: var(--step--1);
+    background: var(--surface-2);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: .9rem 1.1rem;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--ink-2);
+  }
+
+  /* ---------- ordered sequences ---------- */
+
+  ol.seq {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: seq;
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+  }
+
+  ol.seq > li {
+    counter-increment: seq;
+    display: grid;
+    grid-template-columns: 2.4rem 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+
+  ol.seq > li::before {
+    content: counter(seq, decimal-leading-zero);
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--brass);
+    padding-top: .18em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  ul.plain {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+  }
+
+  ul.plain li { padding-left: .2rem; }
+  ul.plain li::marker { color: var(--ink-3); }
+
+  .muted { color: var(--ink-2); }
+  .small { font-size: var(--step--1); }
+
+  footer {
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-3);
+    font-size: var(--step--1);
+  }
+
+  a { color: var(--accent-ink); }
+  a:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+</style>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <span class="eyebrow">Product Operations &middot; Khelo Tech</span>
+    <h1>Priority Board</h1>
+    <p class="lede">
+      Business teams don't create the priority gap by asking for things urgently &mdash; that's their job.
+      The gap exists because their asks never meet each other in one place, PO capacity is invisible,
+      and saying yes costs nothing. This is the operating model that fixes those three things,
+      and the tracker that keeps the resulting risks visible.
+    </p>
+    <div class="meta-strip">
+      <span><b>Scope</b> All product owners, all modules</span>
+      <span><b>Runs in</b> Excel now &rarr; ClickUp / Linear later</span>
+      <span><b>Owner</b> Head of Product</span>
+      <span><b>Drafted</b> 2026-08-19</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ DIAGNOSIS ============ -->
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">Diagnosis</span>
+      <h2>What is actually breaking</h2>
+    </div>
+
+    <p class="prose muted">
+      &ldquo;POs prioritise by whoever shouts loudest&rdquo; is a symptom, not a cause. Six mechanics
+      produce it, and each one needs a different fix. Treating it as a discipline problem &mdash;
+      telling POs to push back harder &mdash; fixes none of them.
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><h3>Urgency is never compared</h3></div>
+        <p class="small muted">
+          Requests reach POs directly, module by module. Sales' number one and Ops' number one
+          never sit in the same list, so urgency is only ever <em>asserted</em> &mdash; never ranked
+          against anything. Every request looks like the top of someone's list, because it is.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><h3>Capacity is invisible, so every ask looks free</h3></div>
+        <p class="small muted">
+          Nobody publishes what a PO can absorb in a cycle. &ldquo;Can you also do X?&rdquo; therefore
+          carries no visible price. Every yes is a silent no to something already committed &mdash;
+          and the displaced item has no name, no owner notified, and no new date.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><h3>Escalating costs the requester nothing</h3></div>
+        <p class="small muted">
+          When &ldquo;urgent&rdquo; is free to say and reliably works, inflating urgency is the rational
+          move for every requester. The label stops carrying information. The only durable fix is
+          to attach a cost: naming what gets dropped.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><h3>Cross-module dependencies slip silently</h3></div>
+        <p class="small muted">
+          Modules are built independently and plug into ATOM, sharing entities and patterns &mdash;
+          FMS venue references, RBAC primitives, payment flows. Reshuffling TMS can delay something
+          AMS or Ticketing quietly assumed. The second team finds out during build, not planning.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><h3>One PO across many modules is a single point of failure</h3></div>
+        <p class="small muted">
+          Specification knowledge for several modules sits in one head, with no named backup and no
+          current handover state. Leave, illness, or one firefight stalls every module that person
+          owns &mdash; simultaneously, not one at a time.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><h3>Blocked work looks like deprioritised work</h3></div>
+        <p class="small muted">
+          Items waiting on an unanswered business or platform decision sit still. From the outside
+          that is indistinguishable from a PO choosing not to work on it &mdash; so the PO absorbs
+          blame for a decision someone else owes. This class needs its own queue and its own SLA.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODEL ============ -->
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">The model</span>
+      <h2>Five mechanisms</h2>
+    </div>
+
+    <p class="prose muted">
+      These are a set, not a sequence &mdash; but they only work together. Intake without capacity
+      produces a longer list nobody can act on; capacity without the swap rule produces a number
+      everyone ignores.
+    </p>
+
+    <div class="stack">
+      <div class="card">
+        <div class="card-title"><span class="chip">M1</span><h3>One intake, one queue</h3></div>
+        <p class="small muted">
+          Every request &mdash; from every business team, for every module &mdash; enters through the
+          <span class="mono">Intake</span> sheet. No side channels, no direct-to-PO commitments.
+          The PO's answer to a corridor request becomes one sentence: <em>&ldquo;Put it in intake and
+          I'll have a ranked answer by Thursday.&rdquo;</em> That sentence only works if leadership
+          backs it, which is why this needs sign-off before it needs a spreadsheet.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="chip">M2</span><h3>A score, and a hard-date test</h3></div>
+        <p class="small muted">
+          Ranking is computed, not argued. Requesters supply the inputs; the formula does the rest.
+        </p>
+        <div class="formula">Priority Score = (Business Value + Time Criticality + Risk Reduction) &divide; Effort
+                    each input scored 1&ndash;10 &middot; effort in PO-days</div>
+        <p class="small muted">
+          The second half matters more than the formula. Every requested date is typed as
+          <strong>Hard</strong> or <strong>Soft</strong>, and Hard requires evidence in the row &mdash;
+          a fixture date, a signed client go-live, a regulatory deadline. Only Hard dates jump the
+          queue. Everything else competes on score. This single field is what converts
+          &ldquo;urgent&rdquo; from an adjective into a claim that can be checked.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="chip">M3</span><h3>Published capacity, with a real buffer</h3></div>
+        <p class="small muted">
+          Each PO's capacity is published per cycle in PO-days, split across their modules by a
+          leadership-agreed allocation, with <strong>20% held back as unplanned buffer</strong>.
+          The buffer is not slack to be optimised away &mdash; it is what lets the team absorb genuine
+          urgency without breaking a commitment. When it is gone, the swap rule fires.
+        </p>
+        <p class="small muted">
+          The buffer also does quiet political work: if unplanned volume keeps exceeding 20% every
+          cycle, that is arithmetic evidence that intake load is the problem, not PO throughput.
+        </p>
+      </div>
+
+      <div class="callout">
+        <span class="eyebrow">M4 &middot; The centerpiece</span>
+        <h3>Nothing enters a committed cycle without a named displacement</h3>
+        <p class="small">
+          Once the buffer is exhausted, adding work requires an equal-sized item to be explicitly
+          named as displaced, logged in <span class="mono">Swap_Log</span>, given a new date, and its
+          sponsor notified <em>before</em> the swap is confirmed. Every swap carries the name of who
+          authorised it.
+        </p>
+        <p class="small">
+          This is the one change that does most of the work. It doesn't slow anyone down or add a
+          gate &mdash; urgent things still get in, same day if needed. It just makes the cost visible
+          and attributed, which is enough to stop urgency inflation on its own. Expect this to be the
+          mechanism business teams resist; hold it, because without it the other four are paperwork.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="chip">M5</span><h3>Risks with triggers, not adjectives</h3></div>
+        <p class="small muted">
+          A risk is only trackable if you can state the observable that fires it. Every row in the
+          register carries a trigger condition drawn from the tracker itself &mdash; utilisation above
+          100%, an item reprioritised three times, a decision open past ten days, negative dependency
+          slack. Most fire automatically from data the sheets already hold, which means the register
+          stays current without anyone remembering to update it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RISK TAXONOMY ============ -->
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">Taxonomy</span>
+      <h2>Seven risk classes, with standing action plans</h2>
+    </div>
+
+    <p class="prose muted">
+      Classify every risk into one of these. The action plan and contingency are pre-agreed per class,
+      so raising a risk doesn't require inventing a response under pressure &mdash; only naming an owner
+      and a date.
+    </p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th class="mono">ID</th>
+            <th>Class</th>
+            <th>Trigger &mdash; the observable</th>
+            <th>Standing action plan</th>
+            <th>Contingency if it fires anyway</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">R1</td>
+            <td><strong>Priority conflict</strong></td>
+            <td>Two or more Hard-Date requests hit one PO in a cycle, or any item reprioritised 3+ times.</td>
+            <td>Route through intake; enforce the swap rule with sponsor sign-off.</td>
+            <td>48h escalation; Prioritisation Forum arbitrates and records who accepted the slip.</td>
+          </tr>
+          <tr>
+            <td class="mono">R2</td>
+            <td><strong>Capacity overcommitment</strong></td>
+            <td>Utilisation &gt; 100% for any PO, or buffer at zero before cycle midpoint.</td>
+            <td>Publish capacity each cycle; freeze new commitments for any PO flagged OVER.</td>
+            <td>Cut that PO's module allocation for one cycle; formally park the lowest-scored item and tell its sponsor.</td>
+          </tr>
+          <tr>
+            <td class="mono">R3</td>
+            <td><strong>Key-person unavailability</strong></td>
+            <td>Bus factor of 1 on any module, or unplanned PO absence beyond two days.</td>
+            <td>Name a backup PO per module; refresh a handover doc at every cycle close.</td>
+            <td>Backup holds the line &mdash; protect committed dates, take no new decisions, escalate judgement calls.</td>
+          </tr>
+          <tr>
+            <td class="mono">R4</td>
+            <td><strong>Cross-module dependency</strong></td>
+            <td>Upstream item changes cycle or goes Blocked; dependency slack turns negative.</td>
+            <td>Maintain the dependency map; upstream changes notify the downstream PO before confirmation.</td>
+            <td>Downstream replans against a documented stub, logged as debt with a revisit date.</td>
+          </tr>
+          <tr>
+            <td class="mono">R5</td>
+            <td><strong>Decision latency</strong></td>
+            <td>Any item Blocked &gt; 10 working days awaiting a business or platform decision.</td>
+            <td>Standing Decisions slot in the Forum, with a named decider and a 48h SLA.</td>
+            <td>Product Lead makes a provisional call, marked reversible, and flags affected specs for revisit.</td>
+          </tr>
+          <tr>
+            <td class="mono">R6</td>
+            <td><strong>Scope creep</strong></td>
+            <td>Item enters a committed cycle with no swap entry, or effort grows &gt; 30% mid-cycle.</td>
+            <td>Keep a visibly separate Vision/Later lane; cycle entry always requires a swap.</td>
+            <td>Split it &mdash; protect the committed slice, move the expansion out, inform the sponsor.</td>
+          </tr>
+          <tr>
+            <td class="mono">R7</td>
+            <td><strong>Quality debt from churn</strong></td>
+            <td>Rework exceeds 20% of a PO's committed load in a cycle.</td>
+            <td>Track rework as its own work type so churn shows up in the numbers leadership reads.</td>
+            <td>Declare a stabilisation cycle for that module &mdash; no new scope, close requirement gaps only.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="prose small muted">
+      Severity is Likelihood &times; Impact, each scored 1&ndash;5. Tiers set review cadence:
+      <span class="chip crit">Critical &ge;20</span> weekly &middot;
+      <span class="chip warn">High 15&ndash;19</span> fortnightly &middot;
+      <span class="chip">Medium 8&ndash;14</span> monthly &middot;
+      <span class="chip bare">Low &le;7</span> at cycle close.
+    </p>
+  </section>
+
+  <!-- ============ SEED RISKS ============ -->
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">Opening register</span>
+      <h2>The risks already on the board</h2>
+    </div>
+
+    <p class="prose muted">
+      Seven seeded rows, drawn from what's visible in the current module context. Treat these as
+      drafted, not agreed &mdash; validate the likelihood and impact scores with the team in the first
+      risk review, then correct them. The point of seeding is that the register arrives populated;
+      an empty register never gets its first entry.
+    </p>
+
+    <div class="stack-tight">
+
+      <article class="risk sev-crit">
+        <div class="risk-head">
+          <span class="risk-id">RSK-002</span>
+          <h4>Capacity overcommitment across all modules</h4>
+          <span class="chip crit">Critical &middot; 20</span>
+          <span class="chip bare">R2</span>
+        </div>
+        <dl>
+          <dt>Risk</dt><dd>Because PO capacity isn't published, each new small ask looks free &rarr; POs run above 100% &rarr; committed dates slip across every module they own at once.</dd>
+          <dt>Trigger</dt><dd>Utilisation &gt; 100% for any PO, or buffer exhausted before cycle midpoint.</dd>
+          <dt>Action</dt><dd>Publish per-PO capacity and the 20% buffer this cycle. Freeze new commitments at OVER until a swap is logged. <span class="mono">Due 2026-08-26 &middot; Product Lead</span></dd>
+        </dl>
+      </article>
+
+      <article class="risk sev-high">
+        <div class="risk-head">
+          <span class="risk-id">RSK-001</span>
+          <h4>Competing &ldquo;urgent&rdquo; asks landing on one PO</h4>
+          <span class="chip warn">High &middot; 16</span>
+          <span class="chip bare">R1</span>
+        </div>
+        <dl>
+          <dt>Risk</dt><dd>Direct requests with no shared queue &rarr; the PO picks by loudest requester &rarr; a committed item silently slips and the affected team learns late.</dd>
+          <dt>Trigger</dt><dd>Two Hard-Date requests on one PO in a cycle, or an item reprioritised more than twice.</dd>
+          <dt>Action</dt><dd>All requests through intake; swap rule enforced with sponsor sign-off. <span class="mono">Due 2026-09-02 &middot; Product Lead</span></dd>
+        </dl>
+      </article>
+
+      <article class="risk sev-high">
+        <div class="risk-head">
+          <span class="risk-id">RSK-004</span>
+          <h4>Platform RBAC decision unresolved while modules spec around it</h4>
+          <span class="chip warn">High &middot; 16</span>
+          <span class="chip bare">R5</span>
+        </div>
+        <dl>
+          <dt>Risk</dt><dd>Cross-cutting decisions &mdash; role scoping at Project vs Industry level &mdash; sit open &rarr; ATOM, AMS and Ticketing each proceed on their own assumption &rarr; rework in every module that guessed wrong.</dd>
+          <dt>Trigger</dt><dd>Any item Blocked &gt; 10 working days on a pending decision.</dd>
+          <dt>Action</dt><dd>Standing Decisions slot in the Forum with a named decider and 48h SLA; decision age on the dashboard. <span class="mono">Due 2026-09-02 &middot; Product Lead</span></dd>
+        </dl>
+      </article>
+
+      <article class="risk sev-high">
+        <div class="risk-head">
+          <span class="risk-id">RSK-003</span>
+          <h4>Specification knowledge concentrated in single POs</h4>
+          <span class="chip warn">High &middot; 15</span>
+          <span class="chip bare">R3</span>
+        </div>
+        <dl>
+          <dt>Risk</dt><dd>Several modules' spec knowledge sits with one person and backups are unnamed &rarr; leave, illness or a firefight stalls all of them together &rarr; multiple roadmaps stop, not one.</dd>
+          <dt>Trigger</dt><dd>Bus factor of 1 on any module; unplanned absence beyond two consecutive days.</dd>
+          <dt>Action</dt><dd>Name a backup PO per module; require a current handover doc &mdash; decisions, open questions, in-flight spec state &mdash; refreshed each cycle close. <span class="mono">Due 2026-09-09 &middot; Product Lead</span></dd>
+        </dl>
+      </article>
+
+      <article class="risk sev-med">
+        <div class="risk-head">
+          <span class="risk-id">RSK-005</span>
+          <h4>Shared entities create invisible cross-module coupling</h4>
+          <span class="chip">Medium &middot; 12</span>
+          <span class="chip bare">R4</span>
+        </div>
+        <dl>
+          <dt>Risk</dt><dd>Modules share entities and lookalike fields &mdash; venue, capacity, price, roles &mdash; while owning their own data &rarr; a reprioritisation in one module delays a dependency another assumed &rarr; discovered during build, not planning.</dd>
+          <dt>Trigger</dt><dd>Upstream item moves cycle or goes Blocked; dependency slack negative.</dd>
+          <dt>Action</dt><dd>Maintain the dependency map; upstream cycle changes surface at the weekly sync before confirmation. <span class="mono">Due 2026-09-02</span></dd>
+        </dl>
+      </article>
+
+      <article class="risk sev-med">
+        <div class="risk-head">
+          <span class="risk-id">RSK-007</span>
+          <h4>Compressed cycles pushing requirement gaps into build</h4>
+          <span class="chip">Medium &middot; 12</span>
+          <span class="chip bare">R7</span>
+        </div>
+        <dl>
+          <dt>Risk</dt><dd>Reshuffled cycles push specs out faster than they can be reviewed &rarr; gaps reach build &rarr; rework lands a cycle or two later and eats the buffer meant for real urgency.</dd>
+          <dt>Trigger</dt><dd>Rework above 20% of a PO's committed load in any cycle.</dd>
+          <dt>Action</dt><dd>Track rework as its own work type so the cost of churn appears in the same numbers leadership reads. <span class="mono">Due 2026-09-16</span></dd>
+        </dl>
+      </article>
+
+      <article class="risk sev-med">
+        <div class="risk-head">
+          <span class="risk-id">RSK-006</span>
+          <h4>Vision-scope work pulled into committed cycles</h4>
+          <span class="chip">Medium &middot; 9</span>
+          <span class="chip bare">R6</span>
+        </div>
+        <dl>
+          <dt>Risk</dt><dd>Exploratory work is attractive to senior stakeholders &rarr; future scope enters active cycles without displacing anything &rarr; committed MVP scope compresses and slips late.</dd>
+          <dt>Trigger</dt><dd>Cycle entry with no swap entry; effort growing more than 30% mid-cycle.</dd>
+          <dt>Action</dt><dd>Keep a visibly separate Vision/Later lane; cycle entry always requires a swap. <span class="mono">Due 2026-09-02</span></dd>
+        </dl>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ============ CADENCE ============ -->
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">Operating rhythm</span>
+      <h2>Cadence and escalation</h2>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><h3>Four meetings, nothing more</h3></div>
+        <div class="table-scroll" style="border:none;background:transparent;">
+          <table style="min-width:0;">
+            <thead>
+              <tr><th>Forum</th><th>Who</th><th>Decides</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>PO Sync</strong><br><span class="small muted">Weekly &middot; 30 min</span></td>
+                <td class="small">All POs, Product Lead</td>
+                <td class="small">Triage new intake, surface dependency changes, agree swaps within delegated limits.</td>
+              </tr>
+              <tr>
+                <td><strong>Prioritisation Forum</strong><br><span class="small muted">Fortnightly &middot; 60 min</span></td>
+                <td class="small">Product + business heads</td>
+                <td class="small">Approve the ranked queue for the next cycle, resolve escalations, clear the decision queue.</td>
+              </tr>
+              <tr>
+                <td><strong>Risk Review</strong><br><span class="small muted">Monthly &middot; 45 min</span></td>
+                <td class="small">Product Lead, POs, Head of Product</td>
+                <td class="small">Walk the register by tier, close what's done, re-score what's aged, own what's new.</td>
+              </tr>
+              <tr>
+                <td><strong>Escalation call</strong><br><span class="small muted">On trigger &middot; within 48h</span></td>
+                <td class="small">Head of Product + business head</td>
+                <td class="small">Hard-date collisions that can't wait for the Forum.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><h3>The escalation ladder</h3></div>
+        <p class="small muted">
+          A real sequence &mdash; each step has 48 hours before it moves up. Publishing the ladder is
+          half the value: business teams escalate around the queue mostly because they don't know
+          there's a path through it.
+        </p>
+        <ol class="seq small">
+          <li><strong>PO</strong> &mdash; absorbs it into buffer, or proposes a swap.</li>
+          <li><strong>Product Lead</strong> &mdash; arbitrates between modules, authorises swaps across POs.</li>
+          <li><strong>Prioritisation Forum</strong> &mdash; competing business teams settle it here, with the ranked queue in front of them.</li>
+          <li><strong>Head of Product + Business Head</strong> &mdash; only for hard-date collisions where both dates are evidenced.</li>
+        </ol>
+        <p class="small muted">
+          Every outcome lands in <span class="mono">Decision_Log</span> with date, decider and rationale.
+          The log is what stops the same argument recurring next quarter.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRACKER ============ -->
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">The tracker</span>
+      <h2>Eight sheets, and where they go next</h2>
+    </div>
+
+    <p class="prose muted">
+      Built for Excel now, with field names chosen so the migration to ClickUp or Linear is an import,
+      not a redesign. The CSVs ship alongside this document, with formulas and validation rules in
+      <span class="mono">09_Formulas_and_Setup.md</span>.
+    </p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Sheet</th>
+            <th>What it answers</th>
+            <th>Becomes, in ClickUp / Linear</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">Intake</td>
+            <td>What has been asked for, by whom, and is the date real?</td>
+            <td>A Form / Intake view feeding a triage list</td>
+          </tr>
+          <tr>
+            <td class="mono">Master_Backlog</td>
+            <td>What's ranked, committed, and who owns it</td>
+            <td>The main issue list &mdash; score as a rollup field, module as a label</td>
+          </tr>
+          <tr>
+            <td class="mono">Capacity_Ledger</td>
+            <td>Can this PO take more work this cycle?</td>
+            <td>Workload / capacity view per assignee per cycle</td>
+          </tr>
+          <tr>
+            <td class="mono">Module_Allocation</td>
+            <td>Agreed split vs where time actually went &mdash; and who the backup is</td>
+            <td>Custom fields on team members; time-tracking comparison</td>
+          </tr>
+          <tr>
+            <td class="mono">Risk_Register</td>
+            <td>What could derail us, who owns it, what fires it</td>
+            <td>A Risk issue type with severity, owner, review-date fields</td>
+          </tr>
+          <tr>
+            <td class="mono">Dependency_Map</td>
+            <td>What is one module waiting on from another?</td>
+            <td>Native blocking/blocked-by relations, with a slack field</td>
+          </tr>
+          <tr>
+            <td class="mono">Swap_Log</td>
+            <td>What did this urgent thing cost, and who signed for it?</td>
+            <td>Automation-generated audit list on cycle changes</td>
+          </tr>
+          <tr>
+            <td class="mono">Decision_Log</td>
+            <td>What's open, who owes it, how long has it been open?</td>
+            <td>A Decision issue type with SLA and age fields</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <span class="eyebrow">Discipline note</span>
+      <p class="small">
+        The tool migration is the easy part. What breaks these systems is the tracker drifting out of
+        date until nobody trusts it &mdash; at which point people go back to corridor requests and the
+        gap reopens. Two habits prevent it: derive triggers from data the sheets already hold rather
+        than from someone's judgement, and update the register live in the review meeting rather than
+        promising to do it afterwards.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ ROLLOUT ============ -->
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">Rollout</span>
+      <h2>Four weeks to running</h2>
+    </div>
+
+    <ol class="seq">
+      <li>
+        <div class="stack-tight">
+          <h4>Baseline &mdash; and get the mandate</h4>
+          <p class="small muted">
+            Load every current commitment into <span class="mono">Master_Backlog</span> and publish each
+            PO's capacity. Do not change how anything is prioritised yet. Take the single-intake rule and
+            the swap rule to leadership and the business heads for explicit sign-off &mdash; this is the
+            week that decides whether the rest works. Without the mandate, a PO saying &ldquo;put it in
+            intake&rdquo; is just one person being difficult.
+          </p>
+        </div>
+      </li>
+      <li>
+        <div class="stack-tight">
+          <h4>Intake goes live</h4>
+          <p class="small muted">
+            Announce the single channel to every business team, with the escalation ladder published
+            alongside it so nobody feels they've lost their route to urgency. Seed the risk register.
+            Expect side-channel requests all week; the response is always to log it in intake and answer
+            from the queue &mdash; same day if it scores that way.
+          </p>
+        </div>
+      </li>
+      <li>
+        <div class="stack-tight">
+          <h4>First Prioritisation Forum &mdash; and the swap rule bites</h4>
+          <p class="small muted">
+            Rank the queue in front of the business heads and commit the next cycle from it. From this
+            week, no unplanned item enters a committed cycle without a <span class="mono">Swap_Log</span>
+            entry. This is where the model meets resistance; hold it once and it holds thereafter.
+          </p>
+        </div>
+      </li>
+      <li>
+        <div class="stack-tight">
+          <h4>First risk review, then a retro on the model itself</h4>
+          <p class="small muted">
+            Walk the register, close what's stale, re-score what's changed. Then tune two dials with real
+            data: the buffer percentage, and the module allocation splits. Both were guesses in week one
+            and should not stay guesses.
+          </p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============ MEASURES ============ -->
+  <section>
+    <div class="section-head">
+      <span class="eyebrow">Evidence</span>
+      <h2>How we'll know it worked</h2>
+    </div>
+
+    <p class="prose muted">
+      Six numbers, reviewed monthly. If they don't move within two cycles, the model is being worked
+      around rather than adopted &mdash; and that is a conversation about the mandate, not the spreadsheet.
+    </p>
+
+    <div class="grid-3">
+      <div class="card">
+        <h4>Reprioritisation rate</h4>
+        <p class="small muted">Share of committed items that move cycle. The headline number. Falling means urgency is being priced properly.</p>
+      </div>
+      <div class="card">
+        <h4>Unplanned absorbed vs buffer</h4>
+        <p class="small muted">Consistently over 20% means intake volume exceeds capacity &mdash; a staffing conversation, not a discipline one.</p>
+      </div>
+      <div class="card">
+        <h4>Hard-date claim accuracy</h4>
+        <p class="small muted">Share of Hard dates with evidence that survives review. Low means the label is still being gamed.</p>
+      </div>
+      <div class="card">
+        <h4>Median decision age</h4>
+        <p class="small muted">Days from question raised to decided. This is usually the fastest-improving number, and the most visible to POs.</p>
+      </div>
+      <div class="card">
+        <h4>Cross-module surprises</h4>
+        <p class="small muted">Dependencies discovered during build rather than planning. Should approach zero once the map is maintained.</p>
+      </div>
+      <div class="card">
+        <h4>Bus factor coverage</h4>
+        <p class="small muted">Modules with a named backup and a handover doc under one cycle old. Target 100%.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      Drafted 2026-08-19 for the Khelo Tech product team. Seeded risks and capacity figures are
+      illustrative placeholders &mdash; validate them in the first risk review before circulating for
+      approval. Companion files: <span class="mono">01&ndash;08 *.csv</span> and
+      <span class="mono">09_Formulas_and_Setup.md</span>.
+    </p>
+  </footer>
+
+</div>

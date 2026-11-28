@@ -1,0 +1,8 @@
+PO,Module,Agreed Allocation %,Actual Time Spent %,Variance %,Sponsoring Business Team,Backup PO,Handover Doc Link,Bus Factor,Notes
+<PO A>,TMS,60,75,15,Events,<name>,<link>,1,Backup not named - single point of failure
+<PO A>,ATOM,40,25,-15,Product,<name>,<link>,2,
+<PO B>,AMS,50,40,-10,Academies,<name>,<link>,1,
+<PO B>,BMS,30,45,15,Venues,<name>,<link>,1,Absorbing unplanned Ops requests
+<PO B>,FMS,20,15,-5,Venues,<name>,<link>,2,
+<PO C>,Ticketing,70,80,10,Client Success,<name>,<link>,1,
+<PO C>,Payments;RBAC,30,20,-10,Finance,<name>,<link>,1,Shared layer - no dedicated owner

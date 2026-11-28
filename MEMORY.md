@@ -1,0 +1,33 @@
+- [User profile](user_profile.md) â€” Tarun Uniyal, APM at Khelo Tech, works across multiple modules
+- [FMS module](FMS/module_fms.md) â€” Facility Management System: master infra hierarchy, GIS-first, decisions, open questions
+- [BMS module](BMS/module_bms.md) â€” Booking Management System: slots/bookings/payments, consumes FMS, known issues
+- [TMS module](TMS/module_tms.md) â€” Tournament Management System: competition hierarchy, draws/scheduling/results, consumes FMS/ATOM/AMS
+- [TMS stage architecture](TMS/module_tms_stage_architecture.md) â€” Competition>Stage>Round>Match, 2-stage max, stage lifecycle, progression rules
+- [TMS Round Robin format](TMS/module_tms_format_round_robin.md) â€” groups, seeding, qualification (top-N+best-losers), tiebreakers, byes (rotation-based, admin-configurable points), edge cases
+- [TMS Round Robin edge cases](TMS/module_tms_round_robin_edge_cases.md) — failure-mode matrix for participant setup, groups, seeding, matches, byes, standings, qualification, Stage 2 impact, and QA scenarios
+- [TMS Elimination format](TMS/module_tms_format_elimination.md) â€” Single/Double Elimination, draw size, seeding, byes, round naming, edge cases
+- [TMS Bronze Medal Match](TMS/module_tms_bronze_medal_match.md) â€” placement-match logic, auto-gen from SF losers, applicability by format
+- [TMS sport taxonomy cascade](TMS/module_tms_sport_taxonomy_cascade.md) â€” Create Tournament: Sportâ†’Genderâ†’Categoryâ†’Age Groupâ†’Disciplineâ†’Event Discipline sourced live from GMS, fixes Gender contradiction
+- [TMS listing & view flow](TMS/module_tms_tournament_listing_and_view.md) â€” My Tournaments stays 1 row/tournament, View page uses Gender tabs + taxonomy facets, per-discipline Manage/Overview page spec; Status derivation + identity-edit still open
+- [AMS module](AMS/module_ams.md) â€” Athlete Management System: academies/batches/training/attendance, doesn't own users, roadmap
+- [Ticketing module](Ticketing/module_ticketing.md) â€” Ticket sales/QR validation/entry mgmt, consumes FMS/TMS, reusable across event types
+- [Keep modules separate](feedback_module_knowledge_separation.md) â€” store each Sports Platform module's knowledge in its own file
+- [BMS project folder](BMS/reference_bms_project_folder.md) â€” D:\Khelo tech\BMS - Booking Management System\ holds PRDs/specs/docs; sync updates into module_bms.md
+- [AMS project folder](AMS/reference_ams_project_folder.md) â€” D:\Khelo tech\AMS - Athlete Management System\ holds PRDs/specs/docs; sync updates into module_ams.md
+- [AMS Training Program lifecycle](AMS/module_ams_training_program_lifecycle.md) â€” 4-status model (Upcoming/Ongoing/Completed/Cancelled), session-linkage shrink floor, create/edit/delete edge cases
+- [AMS access & scope ownership](AMS/module_ams_access_scope_ownership.md) â€” access control and scope ownership decisions
+- [AMS attendance](AMS/module_ams_attendance.md) â€” attendance model decisions
+- [AMS RBAC PRD section](AMS/module_ams_rbac_prd_section.md) â€” full RBAC PRD section for AMS
+- [BMS RBAC PRD section](BMS/module_bms_rbac_prd_section.md) â€” full RBAC PRD section for BMS
+- [BMS slot management research](BMS/bms-slot-management-research/) â€” research folder for BMS slot management
+- [Ticketing RBAC](Ticketing/module_ticketing_rbac.md) â€” Ticketing RBAC design decisions
+- [Ticketing RBAC PRD section](Ticketing/module_ticketing_rbac_prd_section.md) â€” full RBAC PRD section for Ticketing
+- [TMS double elimination & placement](TMS/module_tms_double_elimination_and_placement_matches.md) â€” double elimination format + placement match logic
+- [TMS draws flow clarifications](TMS/module_tms_draws_flow_clarifications.md) â€” draws generation flow clarifications
+- [TMS elimination edge cases](TMS/module_tms_elimination_edge_cases.md) â€” failure-mode matrix for elimination formats
+- [TMS scoring](TMS/module_tms_scoring.md) â€” scoring/nature taxonomy decisions
+- [TMS scoring templates](TMS/module_tms_scoring_templates.md) â€” win-condition template layer
+- [TMS seed placement](TMS/module_tms_seed_placement.md) â€” seed placement rules
+- [TMS seed placement implementation](TMS/module_tms_seed_placement_implementation.md) â€” implementation notes for seed placement
+- [TMS sports library](TMS/module_tms_sports_library.md) â€” GMS schema + sports library PRD
+- [SITDS founder vision](sitds_founders_vision.md) - MoM notes for SITDS: club credentials/panel, athlete registration/enquiry, owner verification, invite-link registration, registration payments, public club events, event discovery/booking/payment, per-event user management, and single-operator product design.

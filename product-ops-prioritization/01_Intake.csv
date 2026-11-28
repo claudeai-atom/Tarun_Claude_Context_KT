@@ -1,0 +1,4 @@
+Intake ID,Date Received,Requester,Business Team,Module,Request Title,Business Outcome (what breaks if we don't),Requested Date,Date Type,Date Evidence,Est. Effort (PO-days),Triage Status,Routed To (PO),Backlog ID,Notes
+INT-001,2026-08-19,<name>,Sales,TMS,<request title>,<revenue/retention/compliance impact>,2026-09-15,Hard,<contract / event fixture / regulatory ref>,5,Accepted,<PO>,BL-001,
+INT-002,2026-08-19,<name>,Ops,BMS,<request title>,<impact>,2026-09-01,Soft,Preference - no fixed external commitment,3,Queued,<PO>,BL-002,
+INT-003,2026-08-19,<name>,Client Success,Ticketing,<request title>,<impact>,2026-08-25,Hard,Client go-live contractual,8,Escalated,<PO>,BL-003,Conflicts with committed cycle

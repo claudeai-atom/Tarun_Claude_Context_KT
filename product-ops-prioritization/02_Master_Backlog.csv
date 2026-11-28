@@ -1,0 +1,6 @@
+Backlog ID,Module,Item Title,Type,Requesting Team,PO Owner,Business Value (1-10),Time Criticality (1-10),Risk/Opportunity Reduction (1-10),Effort (PO-days),Priority Score,Hard Date?,Hard Date,Status,Cycle Committed,Depends On (Backlog ID),Blocks (Backlog ID),Linked Risk ID,Last Reprioritised,Times Reprioritised
+BL-001,TMS,<item>,Feature,Sales,<PO>,8,7,5,5,4.0,Y,2026-09-15,Committed,C-18,,BL-007,RSK-004,2026-08-19,0
+BL-002,BMS,<item>,Feature,Ops,<PO>,6,4,6,3,5.3,N,,Ranked,,,,,2026-08-19,1
+BL-003,Ticketing,<item>,Feature,Client Success,<PO>,9,9,4,8,2.8,Y,2026-08-25,Escalated,,BL-011,,RSK-001,2026-08-19,2
+BL-004,AMS,<item>,Spec/PRD,Product,<PO>,7,5,7,4,4.8,N,,In Progress,C-18,,,RSK-005,2026-08-19,0
+BL-005,ATOM,<item>,Decision,Product,<PO>,8,6,8,1,22.0,N,,Blocked,,,BL-004;BL-009,RSK-005,2026-08-19,0

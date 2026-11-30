@@ -58,6 +58,28 @@ One place for every source the Standalone AMS documents lean on, with how it was
 | PM-27 | Agreed the set-up details and layouts; review the remaining screens | 2026-11-29 | Built-in test content still unwritten |
 | PM-28 | Agree all three: pre-filled import template, correction requests, export rules | 2026-11-29 | Proposed-value visibility, mismatch warning and no ranking or athlete export are further proposals (S54-S56). No legal review of exports |
 | PM-29 | Agree all: S54-S56, publishing reminders, Settings page and the remaining screen proposals | 2026-11-29 | Not tested with users |
+| PM-30 | Accepted: remaining screen layouts, U14, U15 with two fixes, roster ranking period starting at 12 months | 2026-11-30 | The 12-month reason is model reasoning; no source or centre data. Not tested with users |
+| PM-31 | Test creation starts with one of seven test types; optional link to one or more sports | 2026-11-30 | The seven types are a model proposal, partly modelled on Shrey's draft templates; not reviewed by a sports scientist. Type fields not yet specified |
+| PM-32 | Benchmarking for all test types, including Rating | 2026-11-30 | Rating benchmark form not specified; no sports science or safeguarding review |
+| PM-33 | Accepted type fields, rating set-up, rating and body-measure benchmark rules; no rating rankings in this version (model reading of "no rating in this version"); anthropometric tests must be included | 2026-11-30 | Anthropometric list is a model proposal; methods unverified; no sports science, safeguarding or legal review |
+| PM-34 | Anthropometry section on the athlete profile with graphs over time, including body fat %; monitoring per athlete, not comparison; graphs left to be selected | 2026-11-30 | Graph choices, body fat entry by method and section placement are model proposals; not tested with users |
+| PM-35 | All stakeholders can see the data in their profile and in the session where taken, including all graphs (model reading: all staff, plus each athlete for their own data) | 2026-11-30 | Replaces the restricted visibility the model recommended. No safeguarding, sports medicine or legal review |
+| PM-36 | Supervision is the organisation's responsibility; it adds collaborators and validates tests itself | 2026-11-30 | Whether this changes the method check for draft built-in tests is not decided. No legal review of what responsibility can be placed on the organisation |
+| PM-37 | Accepted: draft tests as templates; collaborator and validation set-up, including creator self-validation | 2026-11-30 | Template contents for DT-20 to DT-50 are unverified; usage rights unchecked; layouts not drawn |
+| PM-38 | Accepted all five battery recommendations | 2026-11-30 | Official source on the curl-up conflict not yet rechecked |
+| PM-39 | Accepted all five benchmark proposals | 2026-11-30 | Main sport field also affects onboarding and athlete import, not yet updated there |
+| PM-40 | Accepted the testing-round link rule | 2026-11-30 | Not tested with users. Handling of Planned rounds and existing session tests added as defaults |
+| PM-41 | Accepted all five remaining journey fixes | 2026-11-30 | The 30-day body mass limit is a model placeholder with no source |
+| PM-42 | Accepted S10-S13 and S15 as recommended | 2026-11-30 | No safety, safeguarding or legal review |
+| PM-43 | Accepted S5-S9 and sports links on built-in tests (S59) | 2026-11-30 | Quality groups not reviewed by a sports scientist |
+| PM-44 | S14 held from release pending sports science review; S36-S38, S43, S44 confirmed | 2026-11-30 | The false-label percentages are a model statistical calculation under stated assumptions, not tested on data or cited to a source |
+| PM-45 | Agreed all ranking and age-group defaults, with full date of birth limited to Admin | 2026-11-30 | Flow 1, onboarding and prototype documents not yet checked for date-of-birth display. No safeguarding or legal review |
+| PM-46 | Accepted S25, S26, S28-S35 | 2026-11-30 | No privacy or legal review of restricted records or imports |
+| PM-47 | Accepted S1-S4, S58, S62, S64-S69 | 2026-11-30 | Anthropometry list and methods unverified; main-sport edit rights still to be set in athlete setup |
+| PM-48 | Accepted S70-S75 and the testing-round set-up; rename not decided | 2026-11-30 | S75 temporary; no sports science review |
+| PM-49 | Agreed the five missing-view recommendations | 2026-11-30 | Detail rules added as defaults S76-S77. Not tested with users |
+| PM-50 | Accepted all inputs and validation proposals (G2-G8), the temporary prototype gender rule, S76 and S77 | 2026-11-30 | Gender rule is not a release decision. Prototype tool is Google AI Studio with updates 01-06 applied (PM) |
+| PM-51 | Add the roster Performance tab now (testing progress, latest results, top 5 per test) | 2026-11-30 | Detail rule S78 is a model default. Not tested with users |
 
 ## 3. External sources (competitor and market)
 
@@ -96,6 +118,7 @@ All external pages below were seen only through search-result summaries unless m
 | EXT-29 | Kitman Labs /electronic-medical-records-solutions/ and /blog/more-than-a-sports-emr/ | Medical as a solution, access, rehab | Fetch summary | Read (vendor marketing) |
 | EXT-30 | https://explore.teamworks.com/teamworks-sports-emr (footer 2024); search summaries on restriction policies | AMS and EMR presentation | Fetch summary; restriction policies from search summary | Read (marketing); restriction policies: Snippet |
 | EXT-31 | Stamatis et al., mental health screening and mental performance in collegiate sport, Discover Mental Health, 2026, https://pmc.ncbi.nlm.nih.gov/articles/PMC13661828 | Access model for psychology data | Fetch summary, partly truncated | Read in part; perspective article, not validated |
+| EXT-32 | Web search on ISAK anthropometry profiles; results included https://www.ais.gov.au/performance-support/anthropometry and https://www.leedsbeckett.ac.uk/carnegie-school-of-sport/health-and-performance-hub/isak-body-composition-assessment-courses/ | A restricted and a full profile exist, covering skinfolds, girths and breadths | Snippet (search summary; pages not opened; site lists came from unofficial copies) |
 
 ## 4. Claims that need verification
 

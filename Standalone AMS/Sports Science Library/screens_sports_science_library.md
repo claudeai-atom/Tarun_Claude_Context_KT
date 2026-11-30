@@ -1,6 +1,6 @@
-# Sports Science Library — Screen Specification (v0.14, 2026-11-29)
+# Sports Science Library — Screen Specification (v0.29, 2026-11-30)
 
-> Part of the **Sports Science Library**. Build requirements: `FRS_sports_science_library.md` v1.15 (it wins where this file differs).
+> Part of the **Sports Science Library**. Build requirements: `FRS_sports_science_library.md` v1.37 (it wins where this file differs).
 
 Audience: Design, Development, QA. Layouts are **text sketches showing content and order, not visual design**. All sample data is made up. Items tagged **[U#]** are screen proposals that the requirements do not set (list at the end). Nothing here has been tested with users.
 Medical tests are deprioritised (PM-12): no medical testing screens are included.
@@ -40,6 +40,7 @@ Medical tests are deprioritised (PM-12): no medical testing screens are included
 | SC-28 | My Results | Athlete: SSL > My Results | Athlete |
 | SC-29 | My Rosters list | Athlete: My Rosters | Athlete |
 | SC-30 | My roster: About, Teammates, Rankings | from SC-29 | Athlete |
+| SC-31 | Anthropometry | Athlete profile | All staff; athlete (own) |
 
 ```mermaid
 flowchart LR
@@ -56,6 +57,9 @@ flowchart LR
 ```
 
 ## 2. Rules for every screen
+> **Release hold (PM-44, SSL-PRF-14):** this release shows no "Better by", "Worse by", "Within test noise" or noise bars. Show the change with "We can't yet tell if this is a real change." A stored typical error is not used yet.
+> Field rules and messages: `handover_inputs_validations.md`. Newer screens are in section 6A.
+
 | State | Behaviour |
 |---|---|
 | Loading | Skeleton in the shape of the content |
@@ -89,10 +93,10 @@ Quick actions: [Create test] [Create battery] [New testing round]
 **Admin set-up checklist** (above the tiles until every item is dealt with; can be collapsed):
 ```text
 Set up Sports Science Library
-[done] Built-in tests turned on: 15
+[done] Built-in tests turned on: 15 of 15
 [ ] Age groups: none        > rankings can't filter by age; no athlete roster rankings
 [ ] Unusual-result limits: 12 measures need one  > those aren't ranked
-[ ] Typical error (optional)  > changes show as not confirmed
+[ ] Typical error (optional)  > stored now, not used in this release
 [ ] Main benchmarks: none   > no benchmark levels or radar
 [ ] 4 athletes without date of birth  > left out of anything using age
 [ ] Athlete roster rankings: off for all rosters  > athletes see none
@@ -103,7 +107,7 @@ Tiles show only what the role can act on; a tile opens the filtered list. Admin 
 Requirements: NAV-06, NAV-04.
 
 ### SC-02 Tests list
-Tabs: **Built-in | Organisation | My drafts**. Filters: domain, quality, sport, result form, state.
+Tabs: **Built-in | Templates | Organisation | My drafts**. Templates show "Template, not validated" and **Use template**; drafts shared with a collaborator or validator appear in My drafts. Filters: test type, domain, quality, sport, result form, state.
 Row: name, domain, primary quality, unit, state, source ("Fit India" or creator), used-in count.
 Actions: **Create test**; **Copy**; Admin: turn built-in **On/Off**, **Share to organisation**.
 Empty drafts: "You have no drafts."
@@ -112,19 +116,25 @@ Requirements: BIT-01..08, QUA-01, TST-01, TST-08, TST-13.
 
 ### SC-03 Test detail
 Sections: labels; method and equipment; conditions to record; measures (unit, direction, range, noise values with source); trials and counting rule; stop rule and cap; versions with comparability; used in batteries.
-Built-in tests show **Source** and mark our settings **System default**.
+Built-in tests show **Source** and mark our settings **System default**. Admin can edit **Sports** here without copying the test (BIT-12).
 Actions: Copy; New version; Make inactive. A used test has no Delete.
 **Benchmarks** panel, on built-in and custom tests: the main set per population, references, and **Add benchmark** (opens SC-08 with this test filled in; no copy made).
-**How much results normally vary** panel (Admin edits; others view): typical error, smallest worthwhile change, **source (required)**. Saving says: "Change descriptions, including past ones, will use this value. Results and benchmark levels won't change."
+**How much results normally vary** panel (Admin edits; others view): typical error, **source (required)**. Saving says: "Change descriptions, including past ones, will use this value. Results and benchmark levels won't change."
 Locked fields show a lock and "Locked after first result. Create a new version to change."
 Requirements: BIT-01, BIT-04, BIT-07..08, TST-07, TST-09..10.
 
 ### SC-04 Test builder
 With more than one measure, a **Main measure** choice is required before Ready (TST-11).
-**Short form** (default, one measure):
+**First step: choose the test type** (PM-31). The form then shows that type's fields (requirements 4.5). The rating criteria layout is not yet drawn. The sample below is a Time test.
 ```text
-New test
+New test: what kind of test?
+[Time] [Distance or height] [Count] [Load] [Score] [Rating] [Body measure]
+```
+**Short form** (after choosing a type; one measure):
+```text
+New test: Time
 Name [            ]   Quality [Speed v]   Domain [Physical performance v]
+Sports (optional) [Athletics x] [Football x] [+ Add]      none = General
 Unit [seconds v]      Better is [Lower v] Allowed from [3.00] to [9.00]
 Attempts [2]          Counted [Best v]
 How to do it [                                            ]
@@ -142,17 +152,19 @@ Time     seconds  2         3.00   9.00   Lower
 - **Preview** shows the real entry row; the user can type a sample value to see validation.
 - **Mark Ready** lists every missing field with a link to its step.
 - New version asks "Are results comparable with the old version?" (default No; Yes needs a reason).
-Requirements: TST-02..07, TST-09, TST-12.
+- Drafts have **Collaborators** (creator, Admin), **Choose validator** and, for the validator, **Validate** with an optional note. **Mark Ready** lists "Needs validation". A validated test shows who and when, or "Validated by creator". These layouts are not yet drawn.
+Requirements: TST-02..07, TST-09, TST-12, TST-14..15, RAT-01..05, TPL-01..03, COL-01, VAL-01..05.
 
 ### SC-05 Test Batteries list
-Tabs: Built-in | Organisation | Mine. Row: name, sport, tests count, overall ranking on or off, state, version.
+Tabs: Built-in | Organisation | Mine. Row: name, sports, tests count, overall ranking on or off, state, version.
 Actions: **Create battery**; Copy; Share (Admin); Make inactive; Delete only if unused. A battery holding an inactive test shows a flag.
-Requirements: BAT-01, BAT-06, BAT-08.
+Built-in shows Fit India ages 5-8 and 9-18; the adult battery is held (PM-38).
+Requirements: BAT-01, BAT-06, BAT-08, BAT-11, BAT-12.
 
 ### SC-06 Battery detail and builder
 ```text
 Sprint and jump screen                       [Draft]  [Save] [Mark Ready]
-Details: name, description, sport, intended group
+Details: name, description, sports (optional, one or more), intended group
 #  Test            Station  Rule                  Counts  Weight  Measure
 1  30 m sprint     A        -                     Yes     1       Time
 2  Push-up         B        Variant by group      Yes     1       Count
@@ -186,7 +198,7 @@ Requirements: BMK-01, BMK-02, BMK-10, BMK-11.
 Steps: **Details > Rows > Check > Preview > Send**.
 ```text
 Rows            [Add row] [Download template] [Upload]
-Gender  Age     Weight class  Level 1      Level 2      Level 3     Points
+Gender  Age     Weight class  Level 1      Level 2      Level 3
 Female  15-16   Any           >= (value)   ...
 Check:  2 problems
   Row 4: ages 16-18 overlap row 3 (15-16)
@@ -196,7 +208,8 @@ Check:  2 problems
 - Every boundary states which row owns the edge value.
 - Preview: pick gender, age, weight class and a value; shows the matching row and reading.
 - **Send for approval** is disabled while any problem exists.
-Requirements: BMK-02..04.
+Benchmarks apply to every test type, including Rating (PM-32). The rating and body-measure layouts are not yet drawn.
+Requirements: BMK-02..04, BMK-13..15.
 
 ### SC-09 Benchmark review and detail
 Shows all fields, rows, creator, and a **change comparison** with the previous version (BMK-12).
@@ -214,7 +227,7 @@ Use as: (o) Main: saved levels, athlete view and radar
   until it is retired or its population no longer overlaps.
 ```
 Level 1 is the lowest. On a chart, staff may choose a reference, labelled **"Reference, not saved"**.
-Approved sets are read-only. "Re-evaluate past results" opens a preview of readings that would change, labelled as re-evaluation.
+Approved sets are read-only. "Re-evaluate past results" opens a preview of readings that would change, labelled as re-evaluation. Re-evaluate is Admin only. A start date before approval shows a warning in the editor and at approval (BMK-16, 17).
 Requirements: BMK-05..09, BIT-07, BMK-12.
 
 ### SC-10 Testing Rounds list and create
@@ -309,11 +322,13 @@ Tests are listed in session order. **Enter** or **Continue** opens the same one-
 Previous values are not shown on this screen.
 Requirements: REC-02..10, REC-12..15, SCH-06..07, REC-16..21, PUB-01, UNU-04..08.
 
+> **Time performed (PM-41, layout not yet drawn):** SC-13 shows "Performed: [session start]", editable per station or result within the session. Body mass used, with its date, shows in result detail (REC-22, 23).
+
 ### SC-14 Session file upload
 ```text
 Upload results: Tue 07:00 Track                 Closes 24 Nov
 1 [Download session template]    2 [Choose file]  results_tue.csv (made up)
-3 Preview   Ready 20 | Needs attention 2 | Will replace 1          [Error file]
+3 Preview   Ready 20 | Needs attention 3 | Will replace 1          [Error file]
 Row  Athlete    Test          File    Now saved   Status
  2   A. Sample  30 m sprint   4.53    -           Ready
  3   B. Sample  30 m sprint   4.20    -           Unusual: please check  [Keep value]
@@ -324,10 +339,11 @@ Row  Athlete    Test          File    Now saved   Status
                                              [Cancel]  [Save 20 ready rows as drafts]
 ```
 - Athletes are matched by ID only; none is created. Unticked replacements are left as they are.
+- The sample shows only some rows. Each ticked replacement adds one to the Save button count.
 - An unusual-result warning shows no earlier value. It does not make a row Needs attention.
 - Nothing is submitted or published by uploading. The file is kept.
 - "Now saved" shows only a value already entered in **this session**.
-**[U14]** An upload cannot replace a published result; the correction action is used.
+An upload cannot replace a published result; the correction action is used (PM-30).
 Requirements: REC-11, UNU-05..06.
 
 ### SC-15 Review and publish
@@ -423,7 +439,7 @@ Undo lists affected corrections and baselines, and needs a reason.
 Requirements: IMP-01..21, RHB-01..02.
 
 ### SC-19 Rankings (staff)
-Tabs: **Roster | Session | Round**. Then: **Per test | Overall** (scored battery).
+Tabs: **Roster | Session | Round | Centre** (Centre: gender required; sport, age group, weight class, event filters). Per test has a **Table / Dot plot** switch (not yet drawn). Then: **Per test | Overall** (scored battery).
 ```text
 Roster [Sample Roster]  Test [30 m sprint]  Results [Timing gates (most results)]
 Female | Age group [Under 17] | Weight [Any]  [Latest result|Best result] [6 months]   [Preview athlete view]
@@ -435,8 +451,9 @@ Overall view adds: counted tests and weights, points per test (expand), Incomple
 label "Position within this group on these tests"
 ```
 - Gender must be chosen; there is no "All".
+- Roster rankings say "Age groups are this year's, including for last year's results."
 - "Too few results to rank" below 5. Titles end with "Latest result" or "Best result".
-- Roster settings: athlete view period (Admin; Coach; starts at 6 months **[U16]**). Admin only: **Athlete roster rankings Off (default) / On**, with "Athletes are ranked only within their own age group." Warns if no age groups exist.
+- Roster settings: athlete view period (Admin; Coach; starts at 12 months (PM-30)). Admin only: **Athlete roster rankings Off (default) / On**, with "Athletes are ranked only within their own age group." Warns if no age groups exist.
 - A measure without a limit: "Not ranked: no unusual-result limit set" (Admin: **Set limit**). Flagged past results: "n results waiting to be checked".
 - Session tab, while results are waiting: "Provisional: 3 waiting. Athletes can't see this yet."
 **Session ranking (staff)** (made-up values; also in SC-22):
@@ -464,7 +481,7 @@ Incomplete (not scored): G. Sample, 2 of 3 tests
 ```
 **Staff phone:** filters behind one button, title and filter summary always shown, one card per athlete with rank, name, value or score and benchmark level; tap for date or points.
 **Preview athlete view:** choose an athlete, then show SC-30 or SC-22 exactly, with the banner "Preview: what A. Sample sees. Nothing is changed."
-Requirements: RNK-01..11, OVR-01..05, ATV-04, ATV-06..07, UNU-09..12, ATV-08.
+Requirements: RNK-01..15, SES-05, OVR-01..05, ATV-04, ATV-06..07, UNU-09..12, ATV-08.
 
 ### SC-20 Settings (Admin, in the sidebar)
 ```text
@@ -503,7 +520,8 @@ Warnings: 1 athlete below age limit (Not expected) | No supervisor can record th
 - Series: "This session only" or "This and following".
 - After a value exists: drag and remove disabled for that test.
 - When adding tests: "For performance assessment only, not rehab or return-to-play testing."
-Requirements: SCH-01..05, SCH-10, RHB-02, RHB-04, BAT-01.
+- Each test shows **Counts towards: [round]**, **Choose round** (several match) or nothing, with **Change** or **Remove link** (reason). Result entry (SC-13) shows the same label. Round progress (SC-11) lists existing matches to confirm. These layouts are not yet drawn.
+Requirements: SCH-01..05, SCH-10, RHB-02, RHB-04, BAT-01, RLK-01..09.
 Changes to existing session actions: cancel or delete returns pairs to Not scheduled; delete is blocked if results exist; Not Conducted with results asks **Keep (reason)** or **Void**. (SCH-08..09)
 
 ### SC-22 Session Results
@@ -513,20 +531,21 @@ Athlete version: own values; ranking in athlete form (SC-30). Until it is ready:
 Requirements: SES-01..03, RNK-01, RNK-09..10, OVR-01, ATV-01..03, ATV-07.
 
 ### SC-23 Athlete sport profile
-**Basic details** show date of birth and calculated age ("16 years"), taken from the athlete record, not typed here, and the **age group** for each sport ("Under 19, on 31 Dec 2026" or "No age group"). Missing: "Date of birth missing: age groups and age-based benchmarks leave this athlete out."
-Per sport: event or position, weight class, level, training start date, each "from" date; **History** list. Missing-detail links from other screens land here.
+Each sport can be marked **Main sport** (exactly one). Review and publish shows the sport applied to each row, changeable between the athlete's sports (ASP-05 to 07).
+**Basic details** show calculated age ("16 years"); **the full date of birth shows to Admin only** (athletes see their own). Both come from the athlete record, not typed here. Basic details also show the **age group** for each sport ("Under 19, on 31 Dec 2026" or "No age group"). Missing: "Date of birth missing: age groups and age-based benchmarks leave this athlete out."
+Per sport: event or position, weight class, level, each "from" date; **History** list. Missing-detail links from other screens land here.
 Requirements: ASP-01..04, AGE-05..07, IMP-12.
 
 ### SC-24 Performance: Overview
 Filters: period, sport, quality, **compare with: Previous (default)** or Baseline.
 ```text
 4 tests with results, compared with previous
-Better by 1 | Better direction (not confirmed) 2 | No direction 1
+Better direction (not confirmed) 3 | No direction 1
 Missing from last testing round: 1 (counted separately)
 SPEED
  30 m sprint (lower is better)                      4.53 s on 08 Nov
-   ▲ Better by 0.09 s than 4.62 s on 12 Jan
-   Level 3 of 5, Sample Centre U17 F v2
+   0.09 s faster than 4.62 s on 12 Jan
+   We can't yet tell if this is a real change.      Level 3 of 5, Sample Centre U17 F v2
 POWER
  CMJ                                                33.5 cm on 08 Nov
    2.5 cm higher than 31.0 cm on 12 Jan
@@ -543,11 +562,11 @@ MISSING FROM LAST TESTING ROUND
 ```text
 Performance: A. Sample        [Filters]
 Compared with previous
-4 tests | Better 1 | Better direction* 2 | No direction 1
+4 tests | Better direction* 3 | No direction 1
 * not confirmed                    Missing: 1 [View]
 30 m sprint                              4.53 s
 08 Nov | lower is better
-▲ Better by 0.09 s than 4.62 s on 12 Jan
+0.09 s faster than 4.62 s on 12 Jan *
 Level 3 of 5
 ```
 On a phone, benchmark source and version open from the level.
@@ -578,10 +597,10 @@ Requirements: PRF-01..04, PRF-07..10, TST-11, OVR-05, CHT-13, RAD-01..11, BMK-08
 ### SC-25 Performance: Test detail chart
 ```text
 < 30 m sprint | s | LOWER IS BETTER (higher on chart = faster)     [Chart | Table]
-Compare [Previous]    [Show: benchmark | noise | corrections | not tested | body mass | load]
+Compare [Previous]    [Show: benchmark | corrections | not tested | body mass | load]
 [time chart: dated axis, line, ⚑ current baseline, ● result, ◇ imported, ★ best]
 ┆ Method changed 03 Mar (line breaks)
-4.53 s, 0.02 s faster than 4.55 s on 10 Jul: Within test noise (±0.05 s)
+4.53 s, 0.02 s faster than 4.55 s on 10 Jul. We can't yet tell if this is a real change.
 ```
 **Phone:**
 ```text
@@ -593,10 +612,10 @@ Latest   4.53 s  08 Nov
 Baseline 4.62 s  12 Jan   [Earlier baselines]
 Best     4.53 s  08 Nov
 4.53 s, 0.02 s faster than 4.55 s on 10 Jul
-Within test noise (±0.05 s)
+We can't yet tell if this is a real change.
 [Show more]  [Table]
 ```
-- **Show** adds benchmark bands, noise bars, corrections, not-tested dates and, for staff only, body mass and load panels (load excludes private sessions).
+- **Show** adds benchmark bands, corrections, not-tested dates and, for staff only, body mass and load panels (load excludes private sessions).
 - An earlier baseline is labelled **Earlier baseline**; viewing it changes nothing.
 - Admin, Coach and S&C Coach have **Set as baseline** on a result; replacing asks: "Replace the baseline of 4.62 s on 12 Jan? Everyone will compare with the new one."
 - Tap a point for trials, conditions, session, reading and history. States follow the 0, 1, 2, 3-or-more rule. Multiple measures use a selector or stacked charts; sides use two marker shapes.
@@ -612,10 +631,10 @@ History   [Dates | Rounds]   [Graph | Table]               [Filters]
 One graph per test on a real date axis; in Rounds, points are labelled by round. **Table** view:
 ```text
 Test                    12 Jan        10 Jul          08 Nov
-30 m sprint (s)         ⚑ 4.62        4.55 ↑*         4.53 ＝
+30 m sprint (s)         ⚑ 4.62        4.55 ↑*         4.53 ↑*
 CMJ (cm)                ⚑ 31.0        Not tested      33.5 ↑*
 600 m (min:sec)         ◇ 2:05        —               2:01 ↑*
-* better direction, not confirmed   ＝ within test noise   ◇ imported   — nothing recorded
+* better direction, not confirmed   ＝ same value   ◇ imported   — nothing recorded
 ```
 Each cell opens the result, showing the compared value and its date. A method or version change is marked between cells and nothing is compared across it. In **Rounds**, a column holds the latest published result in that round; results outside rounds appear only under Dates, and the screen says so.
 
@@ -623,7 +642,7 @@ Each cell opens the result, showing the compared value and its date. A method or
 ```text
 Test [30 m sprint ▾]
 [line graph: ⚑ 4.62 → 4.55 → 4.53, lower is better, higher on graph = faster]
-08 Nov   4.53 s   Within test noise, compared with 4.55 s on 10 Jul
+08 Nov   4.53 s   0.02 s faster than 4.55 s on 10 Jul. Not confirmed
 10 Jul   4.55 s   0.07 s faster than 4.62 s on 12 Jan. Not confirmed
 12 Jan   4.62 s   ⚑ Baseline
 ```
@@ -639,6 +658,134 @@ Date performed  Test             Result                 Labels      From
 **Phone:** one card per record with test, result, date and labels; tap for detail. A Removed entry shows no value. A restricted result has no entry. Each result has **View graph**. Detail opens SC-17 within access.
 Requirements: PRF-05..06, CHT-14, RHB-11, IMP-15, IMP-17.
 
+### SC-31 Anthropometry (athlete profile)
+```text
+A. Sample   [Overview] [Performance] [Anthropometry] ...      Period [12 months v]
+Height 171 cm | Body mass 60.0 kg | Body fat 15% | Skinfolds 68 mm | Waist-hip 0.78     (made up)
+ Up 1 cm        Down 0.5 kg         Down 1 point   Down 4 mm         Same value
+
+Body composition (kg)                      Method: bioimpedance device
+ 60 |  _      _      _        top part: fat mass
+    | |#|    |#|    |#|       bottom part: fat-free mass
+    | | |    | |    | |
+  0 +-Jan----Apr----------Nov--
+
+Body fat %  [line]        Body mass [line]        Height [line]
+Sum of skinfolds [line]   Waist-to-hip [line]
+Skinfold sites [8 small lines, one scale]    Girths [7 small lines]
+Sitting height | Arm span | Bone breadths   (latest value and small trend)
+                                                        [Table view]
+```
+- Dates are placed by real time. Selecting a column or point shows values, date and method. Who measured is shown to staff; it is hidden from athletes (PM-42).
+- Empty: "No anthropometric results yet."
+- Desktop first; on a phone the charts stack in one column.
+- All staff see it; athletes see the same graphs for themselves only (PM-35). No benchmark ranges for athletes (BMK-15).
+Requirements: ANT-01..08, BIT-09..11.
+**In a session (SC-22):** anthropometric tests show values and graphs of that session only (composition column; site chart), per athlete, with **View trend** to the profile (SES-04).
+
+---
+
+## 6A. New and revised screens (PM-31 to PM-50)
+All data is made up. Field rules are in `handover_inputs_validations.md`.
+
+### N-01 Templates tab and template draft
+```text
+Tests  [Built-in | Templates | Organisation | My drafts]
+Template, not validated
+  Countermovement jump, no arm swing   Distance or height   Power     [Use template]
+  Skinfolds                            Body measure         Body size [Use template]
+```
+Using one opens the builder with name, type, measures, units and calculations filled; method, equipment, safety and valid ranges empty.
+
+### N-02 Rating test builder
+```text
+New test: Rating
+Name [Forehand clear]  Quality [Sport skill v]  Domain [Sport skill v]  Sports [Badminton x]
+Scale from [1] to [5]   (3 to 10 levels, whole numbers)
+Criteria                                   [+ Add criterion]
+ 1 Grip and ready position
+     1 * [...]   3 * [...]   5 * [...]   2, 4 optional [+]
+ 2 Contact point
+     1 * [...]   3 * [...]   5 * [   ] ! Add a description for level 5.
+Result: each criterion and their average (1 decimal). Not ranked.
+```
+### N-03 Rating entry (phone)
+```text
+Forehand clear | A. Sample                    [<] [>]
+Grip and ready position   [1] [2] [3] [4] [5]   [What the levels mean]
+Contact point             [1] [2] [3] [4] [5]
+Average 3.0                                   [Save and next]
+```
+### N-04 Collaborators and validation (draft test)
+```text
+Draft | Needs validation
+Collaborators: S&C Coach B [x]  [+ Add]        Validator: [Choose v]
+[Validate] (validator only)  Note [optional]
+[Mark Ready]  disabled: Needs validation
+After: Validated by Coach A, 02 Dec   or   Validated by creator
+```
+Editing a validated, unused test: "This change removes validation. The test can't be recorded until it is validated again." **[Cancel] [Change]**
+
+### N-05 Benchmarks for rating and body measures
+```text
+Rating | Cut-off                      Group           Grip   Contact   Average
+                                      Under 17 F      >= 3   >= 3      >= 3.0
+Body measure | Target range           Group           Low    High      (staff only)
+```
+Readings: "Meets" or "Below"; bands show the level label. Athletes see no body-measure benchmark. A start date before today warns: "This can be applied to earlier results. Nothing changes until Admin re-checks them."
+
+### N-06 Round link
+```text
+Session tests:  30 m sprint   Counts towards: Half-year, juniors  [Change] [Remove link]
+                Push-up       Choose round (2 match) [v]
+Round progress: "3 existing results match this round." [Review and confirm]
+```
+Change and remove need a reason. Different athletes may show different labels.
+
+### N-07 Time performed and sport (entry, publish)
+```text
+Performed: [07:00 session start] [Change for this station]
+Result detail: Body mass used 58.4 kg (05 Nov)   or   none: Cannot calculate
+Review and publish row: A. Sample | 4.53 s | Sport [Football v]
+```
+### N-08 Rankings: dot plot and centre
+```text
+Rankings [Roster | Session | Round | Centre]      [Table | Dot plot]
+Centre | Female* | Sport [All v] | Age group [Under 17 v] | Latest | last 12 months
+30 m sprint (s), timing gates | lower is better | 9 ranked
+1 A. Sample   |  o
+2 C. Sample   |    o
+3 D. Sample   |     o
+              4.40        4.60        4.80  (axis need not start at zero)
+```
+Same athletes as the table. No graph for overall scores or any athlete view.
+
+### N-09 Session results graphs (staff)
+```text
+30 m sprint: published values in this session | lower is better | Female
+ A. Sample  |  o 4.41
+ C. Sample  |    o 4.47        (no positions)
+Anthropometry: per athlete, composition column + skinfold and girth site chart. [View trend]
+```
+Not for ratings or body measures in the performance dot plot. Athletes see their own values; no dot plot.
+
+### N-11 Roster > Performance (staff; made-up data)
+```text
+Sample Roster  [Overview] [Performance]                    Last 12 months
+Tests [30 m sprint, CMJ v]                                 [Open rankings]
+Testing progress: 30 m sprint 10 of 12 | CMJ 7 of 12       [Who is missing]
+Latest results  Test [30 m sprint]  Female*  Method [Timing gates]  [Table | Dot plot]
+Top athletes (Female, 30 m sprint): 1 A. Sample 4.41 | 2 C. Sample 4.47 | ... top 5
+```
+No combined score, no group trend. Requirements: RPF-01..06.
+
+### N-10 Athlete sport profile
+```text
+Sports    (o) Football  Main sport     ( ) Athletics
+Football: position, weight class, level, each "from" date    [History]
+Age 16 | Age group: Under 17        (date of birth: Admin and the athlete only)
+```
+
 ---
 
 ## 6. Athlete screens
@@ -649,7 +796,8 @@ Tue 02 Dec, 07:00 | Track
  1  30 m sprint          [How to do it v]
       Instructions and safety note
  2  Push-up (full)       [How to do it v]
- 3  Your version will be confirmed at the session  [U15]
+ 3  Shuttle run
+      Your version will be confirmed at the session
 Fri 12 Dec, 16:00 | Gym
  1  Sit and reach        [How to do it v]
 ```
@@ -657,7 +805,7 @@ Fri 12 Dec, 16:00 | Gym
 - A test added later appears with the usual notice. Cancelled sessions drop off.
 - No results, other athletes or staff notes. Past sessions are reached from My Results or the session.
 - Empty: "No tests scheduled." Phone first.
-- **[U15]** Where the version isn't settled, show the message above.
+- Where the version isn't settled, show the test name with the message above (PM-30).
 Instructions and safety notes for built-in tests are **not yet written** (BIT-08).
 Requirements: MYT-01, SCH-04, BAT-10.
 
@@ -677,10 +825,10 @@ We can't yet tell if this is a real change.
 [Quality profile]
 [Overview] [History] [All results]
 ```
-- Where test noise is known: "This is within normal test variation", or the difference in plain words when larger.
+- Each change reads in plain words with "We can't yet tell if this is a real change." (PRF-14).
 - **What this means** shows the level scale and benchmark source.
 - Test chart, History and All results follow SC-25 and SC-26, with plain words in place of symbols alone. **No body mass or training load panels.** Recorded body measures appear as their own results, with no weight or BMI rating.
-- "Corrected", "Removed" and "Imported" labels. No drafts, no staff names or correction reasons until decided (S15). No baseline changes.
+- "Corrected", "Removed" and "Imported" labels. No drafts, no staff names or correction reasons (PM-42). No baseline changes.
 Requirements: PRF-01..08, PRF-10..12, CHT-08, CHT-11..14, RAD-01..11, ATV-02, PUB-09.
 
 ### SC-29 My Rosters
@@ -809,19 +957,20 @@ Self-review against the requirements; **no user testing**.
 | RS-04 | **Closed (PM-29)** | Results could stay unpublished with no reminder | Reminders and waiting days (PUB-13) |
 | RS-05 | **Closed (PM-29)** | Settings had grown and was reached only from Overview | Settings in the sidebar (NAV-05) |
 | RS-06 | **Closed (PM-29)** | Screen proposals U2-U5, U7, U8 were unconfirmed | All confirmed (NAV-06, BMK-12, RHB-08, ATV-08..10) |
-| RS-07 | Drawn, to confirm | Upload preview, requests, My Tests and My Rosters had no sketch | Sketched in SC-14, SC-16, SC-27, SC-29 **[U14]** **[U15]** |
-| RS-08 | Open | A roster ranking has a staff-set period but no starting value | Start at the last 6 months until changed **[U16]** |
+| RS-07 | **Closed (PM-30)** | Upload preview, requests, My Tests and My Rosters had no sketch | Sketched in SC-14, SC-16, SC-27, SC-29 U14, U15; two fixes made |
+| RS-08 | **Closed (PM-30)** | A roster ranking has a staff-set period but no starting value | Start at the last 12 months until changed (proposed as 6; changed by PM-30) |
 
-**Next reviews:** 5 the rest, in progress.
+Review 5 is complete. The screen review is complete.
 
-### Where we stopped (2026-11-30)
+### Where we stopped (2026-11-30, after PM-50)
 Resume here.
-1. **Waiting for the PM:** confirm the RS-07 layouts (SC-14, SC-16, SC-27, SC-29) and proposals U14 to U16 (RS-08). That completes the screen review.
-2. **Recommended next:** review the unconfirmed defaults in requirements section 17, grouped by topic. Entries struck through there are already settled.
-3. **Before release:** built-in test instructions, safety notes and decimals (BIT-08); legal and safeguarding review (children's data, rankings, athlete view, imports, exports, consent); sports science review (change wording, typical error, unusual-result limits, radar); remaining Flow 1 changes (requirements section 18; only the Rehab session type is made); user testing.
-4. **Also open:** the older onboarding draft still requires a guardian for under-18s although Guardian was removed from Flow 1; medical tests are deprioritised and psychology test requirements are not written.
+1. **Done:** requirements review, inputs and validations (approved), updated data flow, new screen sketches (section 6A), AI Studio prompt `../prototype/prototype_update_prompt_07_sports_science_library.md`.
+2. **Next:** apply the prompt in AI Studio, walk through the five journeys, fix gaps, then assemble the handover pack and commit.
+3. **Before release:** sports science review (S14, body mass limit, built-in settings, quality groups, radar, calculations); built-in instructions, safety notes and decimals; safeguarding, privacy and legal reviews; gender values (G1); template usage rights; adult curl-up source; user testing.
+4. **Other documents:** main sport and date-of-birth visibility in onboarding, athlete import and Flow 1; Flow 1 changes in requirements section 18.
+5. **Also open:** rename of "Testing round"; main sport edit rights; guardian rule in the older onboarding draft; medical and psychology test requirements.
 
-## 7. Screen proposals awaiting confirmation
+## 7. Screen proposals (all resolved)
 | ID | Proposal |
 |---|---|
 | ~~U1~~ | **Replaced by PM-29: Settings is a sidebar page** |
@@ -837,11 +986,11 @@ Resume here.
 | ~~U11~~ | **Confirmed by PM-20:** History Dates and Rounds views; one test at a time on a phone |
 | ~~U12~~ | **Confirmed by PM-25:** staff phone ranking cards |
 | ~~U13~~ | **Confirmed by PM-25:** message for an athlete without an age group |
-| U14 | An upload cannot replace a published result |
-| U15 | My Tests says the version will be confirmed at the session when it isn't settled |
-| U16 | A roster ranking period starts at 6 months |
+| ~~U14~~ | **Confirmed by PM-30: an upload cannot replace a published result** |
+| ~~U15~~ | **Confirmed by PM-30: My Tests names the test and says the version will be confirmed at the session** |
+| ~~U16~~ | **Replaced by PM-30: a roster ranking period starts at 12 months** |
 
-**Gaps found while writing screens:** Overview content, the roster ranking period setter and export rules are now in the requirements. Open: the starting roster period (U16).
+**Gaps found while writing screens:** Overview content, the roster ranking period setter and export rules are now in the requirements. The starting roster period is set by PM-30.
 
 ## Sources
-See `../sources_register.md`. PM-07 to PM-29; `FRS_sports_science_library.md` v1.6; INT-03 (Flow 1 screens it links to). Layouts are proposals.
+See `../sources_register.md`. PM-07 to PM-51; `FRS_sports_science_library.md` v1.37; INT-03 (Flow 1 screens it links to). Layouts are proposals.

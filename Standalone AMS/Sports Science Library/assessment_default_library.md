@@ -135,9 +135,16 @@ Selection is proposed. Names appearing in the Boxing or Rowing documents are mar
 | DT-46 | Arm span (B, R) | Size and proportions | cm | Method |
 
 **Not included as defaults:** Y-Balance Test and Functional Movement Screen (the Y-Balance kit carries a trademark of Functional Movement Systems [EXT-27]; rights for both unchecked, and screens are often medical-led); device-specific tests (force plate, isokinetic); lab and blood tests; psychology; nutrition.
-**Gaps:** no default **sport skill** tests (they need sport experts, sport by sport); no para-athlete tests or adaptations; body composition and girth methods not drafted.
+**Gaps:** no default **sport skill** tests (they need sport experts, sport by sport); no para-athlete tests or adaptations; anthropometric methods are not yet written.
 
 ---
+
+### Anthropometric tests (PM-33, 2026-11-30)
+PM requires anthropometric tests in the library. **DT-45 to DT-50 (DT-50: body composition with body fat %, added by PM-34) are required for release but stay status D** until methods are checked against an official source and reviewed. DT-47 skinfolds (eight sites, with sum), DT-48 girths (with waist-to-hip ratio) and DT-49 bone breadths are new. The measurement list is in `FRS_sports_science_library.md` section 4.3A. Site names are **Model** knowledge; a search showed a recognised international profile (ISAK) covering skinfolds, girths and breadths, but only unofficial copies were seen for site lists [EXT-32]. Check the official ISAK standard, and its usage rights, before writing methods.
+
+---
+
+> **PM-37:** Set 2 and the anthropometric drafts (DT-20 to DT-50) are offered as templates that the organisation completes and validates. This replaces "must not ship until checked" for templates; they are still not built-in tests (see requirements 4.3B).
 
 ## 5. Starter batteries
 Built-in Fit India batteries ship read-only; organisations **copy** them or **create their own** (`assessment_flows.md` A3). Overall ranking is **off** on built-in batteries until an organisation switches it on in a copy. The athlete core battery is not built in, because it uses Set 2 drafts. Order is listed, not prescribed: **test order has not been verified.**
@@ -148,7 +155,7 @@ Built-in Fit India batteries ship read-only; organisations **copy** them or **cr
 | Fit India, adults | DT-01, 02, 03, 10, 14 or 06, 07 or 08, 13, 15 or 05 | S. Source also names sit-ups as an alternative to push-ups; no method given, so not included |
 | Athlete core field battery | DT-01, 02, 25, 28, 20, 23, 31, 34, 37 | **D. Our suggestion only** |
 
-**Source conflict:** the adult component table lists a **1-minute** partial curl-up, while the adult test description says **30 seconds**. Resolve before releasing the adult battery. DT-06 is the 30-second version.
+**Source conflict:** the adult component table lists a **1-minute** partial curl-up, while the adult test description says **30 seconds**. Resolve before releasing the adult battery. DT-06 is the 30-second version. **PM-38: the adult battery is held until this is checked.**
 
 The source labels "5-18" and "9-18+" for school ages and "18-65" for adults, so **age 18 falls in both**. The adult document also says 18-64. The organisation must choose; the system must not guess.
 
@@ -178,4 +185,4 @@ The source labels "5-18" and "9-18+" for school ages and "18-65" for adults, so 
 | DL-6 | Should push-up variants be chosen by the tester for each athlete instead of fixed by gender? The source fixes them by gender |
 
 ## Sources
-See `sources_register.md`. PM-07; EXT-24, EXT-25 (Fit India protocols, text extracted; test sections read, other sections and benchmark values not checked); EXT-10, EXT-11 (test names); EXT-22, EXT-26, EXT-27. Set 2 and the finer quality list are **Model** knowledge (V6).
+See `sources_register.md`. PM-07, PM-33, PM-34; EXT-32; EXT-24, EXT-25 (Fit India protocols, text extracted; test sections read, other sections and benchmark values not checked); EXT-10, EXT-11 (test names); EXT-22, EXT-26, EXT-27. Set 2 and the finer quality list are **Model** knowledge (V6).

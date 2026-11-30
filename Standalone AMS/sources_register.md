@@ -23,6 +23,7 @@ One place for every source the Standalone AMS documents lean on, with how it was
 | INT-09 | `athlete_journey_reference.md` | Journey stages, role needs, SAI/AIS references | Selected rows read | Read in part; carries its own source tags |
 | INT-10 | `prototype/` prompts (v1.1 and updates 01 to 03) | Prototype scope and later rule changes | First lines read | Read in part |
 | INT-11 | Figma board hvwbC9xwv4vah2ncrSKZJ5 (AMS journey by stakeholder) | Journey map | Built from INT-03 to INT-10 and PM-04 | Derived, not an independent source |
+| INT-12 | `Shrey's  files/2026-11-27-ams-test-assessment-flow-context-v1.md` v1.0 | Subject of `review_test_assessment_flow.md` | Read in full 2026-11-29; the files it cites were not opened | Read; draft, mostly proposals, labelled Gujarat AMS |
 
 ## 2. PM statements and decisions
 
@@ -34,6 +35,29 @@ One place for every source the Standalone AMS documents lean on, with how it was
 | PM-04 | 20-item requirement list pasted (items 15 and 16 missing); origin of the list not stated | 2026-11-27 | Not confirmed to be an RFP |
 | PM-05 | Guardian removed from all flows until requested | 2026-11-26 | Recorded in INT-04; not witnessed directly |
 | PM-06 | PM interned at ATIUM Sports in 2022 | 2026-11-24 | Dated first-hand recall; not a current spec |
+| PM-07 | Classify tests with five labels (domain, quality, sport relevance, result form, access); keep medical and psychological separate; make the quality list more diverse (e.g. agility, mobility); provide default tests ready to use | 2026-11-29 | The quality list and test selection themselves are not yet confirmed |
+| PM-08 | Agreed: tests may be added after a session starts; 7-day entry window with Admin-approved late entry; flipped axis for lower-is-better. Athletes see benchmark levels; rank top athletes in rosters, sessions and assessments; all test data and overall changes on the athlete profile; a session shows only that session's data | 2026-11-29 | Athlete visibility of rankings and an overall cross-test ranking were not stated |
+| PM-09 | Athletes see option 3 (top athletes' names and positions plus own) for sessions and rosters they are involved in; athlete portal page "My Rosters"; overall ranking across several tests; provision to create test batteries; go ahead with built-in ready-made tests based on the research | 2026-11-29 | Scoring method, round rankings for athletes, My Rosters contents and sports-science sign-off were not specified |
+| PM-10 | The module is named "Sports Science Library"; that name shows in the product sidebar and everything sits under it | 2026-11-29 | Sidebar sub-items and what stays on other screens were not specified. Assessment documents moved to `Sports Science Library/` |
+| PM-11 | Adopt the recommended structure (shared test technology, separate homes and access); keep performance, medical and psychology tests separate; add the rehabilitation test rule and past results import to the requirements | 2026-11-29 | Detailed rules of both additions are proposals (S23-S26 and the requirement text) |
+| PM-12 | Deprioritise medical tests for now; only Medic and Physio can move incorrectly placed results, based on their case; go ahead with Sports Science Library | 2026-11-29 | Behaviour when no injury case exists was not specified |
+| PM-13 | Restrict the voided record as recommended; then review the screens | 2026-11-29 | Who may restrict, view and restore were not specified (S28-S31) |
+| PM-14 | Add Rehab as a type of session; agreed that only Medics and Physios create it, with S&C Coaches and Coaches able to help supervise (and so enter its load), and that the Physio and Medic confirmation is removed, with the rehab reminder moved to test setup | 2026-11-29 | The detailed supervisor and type-change rules came from the proposal the PM agreed (type change) or restate it as requirements |
+| PM-15 | Agreed: unusual-result warning that does not show earlier values, and the ranking rule (limit set per test; recorded but not ranked until set) | 2026-11-29 | Who sets limits, the comparison result, and handling of past results and later changes are proposals (S32-S35). No limit values are sourced |
+| PM-16 | Accept all six result entry improvements (RV-03 to RV-08) | 2026-11-29 | Detailed behaviour (what stays visible, bulk action scope, who sees unsaved values) is written as requirements SSL-REC-16 to 21. Not tested with users |
+| PM-17 | The By athlete result entry layout works | 2026-11-29 | Not tested with users |
+| PM-18 | Agree all three athlete performance fixes (AP-01 to AP-03) | 2026-11-29 | Same value, target-range counting, excused pairs and one-side-only changes are further proposals (S36-S38). Wording not tested; no sports science review |
+| PM-19 | Agree the athlete view, phone chart and baseline proposals (AP-04 to AP-06) | 2026-11-29 | How baseline rounds, corrections and voids affect baselines are proposals (S39, S40). No safeguarding review yet |
+| PM-20 | Agreed the athlete results list, History views and baseline rules; show this data in graphical format; add a radar chart showing assessments by element, such as strength, agility, mobility and speed | 2026-11-29 | The radar scale and combining rules are proposals (S41-S44); no external source or sports science review for them |
+| PM-21 | Agreed: radar uses benchmark levels and averages several tests for each quality | 2026-11-29 | Bar fallback and comparison rules (S43, S44) were described but not part of the question. No sports science review |
+| PM-22 | Agree the three ranking fixes; capture athlete age with the athlete's other information; age groups are not defined anywhere | 2026-11-29 | Age captured as date of birth (S45) and the default comparable group (S46) are proposals. Age group definition not yet decided |
+| PM-23 | Agree the age group proposal: Admin-created lists, optional sport list replacing the general one, no overlap, age on 31 December by default with another date per list, used on profiles and ranking filters, benchmarks keep their own ages | 2026-11-29 | Gaps, which list a ranking uses, roster-year rule and effect of changes are proposals (S47-S50). Federation age rules not checked |
+| PM-24 | Agree all three remaining ranking proposals (RK-04 to RK-06) | 2026-11-29 | No safeguarding review. S47-S50 (age group details) were listed but not part of the question |
+| PM-25 | Agree both ranking screen choices (staff phone cards; message without an age group); review the set-up screens next | 2026-11-29 | Not tested with users |
+| PM-26 | Organisation can set up benchmarks for built-in tests itself; agree with everything else (set-up review) | 2026-11-29 | Read as agreeing SU-01 to SU-07 and the SU-08, SU-09 actions. S51-S53 are further proposals |
+| PM-27 | Agreed the set-up details and layouts; review the remaining screens | 2026-11-29 | Built-in test content still unwritten |
+| PM-28 | Agree all three: pre-filled import template, correction requests, export rules | 2026-11-29 | Proposed-value visibility, mismatch warning and no ranking or athlete export are further proposals (S54-S56). No legal review of exports |
+| PM-29 | Agree all: S54-S56, publishing reminders, Settings page and the remaining screen proposals | 2026-11-29 | Not tested with users |
 
 ## 3. External sources (competitor and market)
 
@@ -50,6 +74,28 @@ All external pages below were seen only through search-result summaries unless m
 | EXT-07 | Kitman Labs platform pages (performance optimisation) | Availability, risk, workload | Snippet |
 | EXT-08 | Third-party listicles (guideflow, gitnux, zipdo, intuitionlabs) | Context only | Snippet; low reliability, SEO-style |
 | EXT-09 | Hooper Index studies cited in `wellness_and_rpe.md` (reference-global, PMC7534939) | 4-item, 7-point scoring | Cited by another session; not opened by me |
+| EXT-10 | Khelo India & NCOE Induction and Weeding Out Protocols, Boxing https://www.kheloindia.gov.in/assets/uploads/notifications/1720a17f-31c4-44fb-8257-17a792b1bb88.pdf | Batteries, age bands, weights, measure types | Text extracted and read 2026-11-29; tables scrambled | Read (structure only; values unverified; version date not found) |
+| EXT-11 | Criteria for Induction and Weedout of KIA/NCOE Athletes, Rowing https://www.kheloindia.gov.in/assets/uploads/notifications/2472d381-e492-488b-aa50-8a3e4a798dd0.pdf | Points tables, benchmark dimensions, review use | Same | Read (structure only; same limits) |
+| EXT-12 | Shooting Induction / Retention and weed-out protocol https://www.kheloindia.gov.in/assets/uploads/notifications/41fbc829-4546-4693-8eed-4cb4b59c0cd1.pdf | Qualifying scores, aggregation | Same | Read (structure only; same limits) |
+| EXT-13 | Hopkins, How to Interpret Changes in an Athletic Performance Test, Sportscience 8, 2004 https://sportsci.org/jour/04/wghtests.pdf | Smallest worthwhile change, typical error | PDF holds the abstract and introduction, both read; its Sept 2011 and Feb 2018 notes say it was partly updated or outdated | Read (abstract and introduction only) |
+| EXT-14 | Till et al., Enhancing the Evaluation and Interpretation of Fitness Testing Data within Youth Athletes, Strength and Conditioning Journal 40(5), 2018 (accepted version, Leeds Beckett repository) | Age and maturity comparison | Read in full | Read; method shown on hypothetical data |
+| EXT-15 | Hand vs electronic 40-yard timing study https://pubmed.ncbi.nlm.nih.gov/20072055/ | Timing method comparability | Search summary | Snippet |
+| EXT-16 | AthleteMonitoring help, support.en.athletemonitoring.com articles 13000084025, 13000084028, 13000009419, 13000070230, 13000084859, 13000010562, 13000092622 | Test fields, batteries, standards, restrictions, grading | Fetched 2026-11-29, summarised by a fetch agent; article 13000105236 returned 404 | Read (via fetch summary; vendor documentation) |
+| EXT-17 | https://www.athletemonitoring.com/sport-testing-assessment/ | Testing module claims | Same | Read (marketing) |
+| EXT-18 | Kitman Labs: /blog/league-wide-benchmark-testing/, /platform/performance-medicine/, /gb/platform/performance-optimisation/ | Benchmarks, medical screening | Same | Read (vendor marketing) |
+| EXT-19 | Teamworks AMS help (help.teamworks.com/ams: create-a-form, performance-history, SMHAT-1) | Forms, standards, restrictions | Search summaries; pages returned an empty shell | Snippet |
+| EXT-20 | https://valdperformance.com/news/not-all-norms-are-created-equal (updated 2026-06-08) | Norm construction | Fetch summary; support.vald.com returned 403; groups claim from search summary of the VALD Hub page | Read (vendor article); groups: Snippet |
+| EXT-21 | https://assesspro-web.atium.in/ | School assessment product; Indian norms claim from a search summary | Fetch summary; atiumsports.com/features returned no content | Read (marketing); Indian norms: Snippet |
+| EXT-22 | https://www.outputsports.com/ | Categories, norms | Fetch summary | Read (marketing) |
+| EXT-23 | TeamBuildr: /goal-and-standard-setting, /evaluations-performance-testing | Evaluations, goals | Fetch summary | Read (marketing) |
+| EXT-24 | Fit India, Fitness Protocols and Guidelines for 5-18 Years, v1 https://fitindia.gov.in/public/pdf/Fitness%20Protocols%20for%20Age%2005-18%20Years%20v1%20(English).pdf | Default tests, school batteries | Text extracted 2026-11-29; battery list and test descriptions (pages 17-28) read | Read in part; benchmark values not checked; publication date not checked |
+| EXT-25 | Fit India, Fitness Protocols and Guidelines for 18-65 Years, v1 https://fitindia.gov.in/public/pdf/Fitness%20Protocols%20for%20Age%2018-65%20Years%20v1%20(English).pdf | Default tests, adult battery | Same; component list and test descriptions (pages 14-24) read | Read in part; same limits |
+| EXT-26 | NCSA and NCSF material on agility, change of direction and test components | Quality list | Search summaries | Snippet |
+| EXT-27 | Y-Balance Test Kit trademark mention (Functional Movement Systems), from a research article | Default exclusions | Search summary | Snippet; licence terms not checked |
+| EXT-28 | AthleteMonitoring help articles 5000547168 (user types, modified 2022) and 13000105234 (data access, modified 2024) | Medical and role separation | Fetch summary 2026-11-29; article 13000046928 returned 404 | Read (via fetch summary); the two differ on some roles |
+| EXT-29 | Kitman Labs /electronic-medical-records-solutions/ and /blog/more-than-a-sports-emr/ | Medical as a solution, access, rehab | Fetch summary | Read (vendor marketing) |
+| EXT-30 | https://explore.teamworks.com/teamworks-sports-emr (footer 2024); search summaries on restriction policies | AMS and EMR presentation | Fetch summary; restriction policies from search summary | Read (marketing); restriction policies: Snippet |
+| EXT-31 | Stamatis et al., mental health screening and mental performance in collegiate sport, Discover Mental Health, 2026, https://pmc.ncbi.nlm.nih.gov/articles/PMC13661828 | Access model for psychology data | Fetch summary, partly truncated | Read in part; perspective article, not validated |
 
 ## 4. Claims that need verification
 
@@ -60,6 +106,7 @@ All external pages below were seen only through search-result summaries unless m
 | V3 | "Wearables are a deal requirement for SAI centres" | INT-01 Why column | Roadmap author's assertion; ask SAI |
 | V4 | ACWR and Hooper cut-offs as evidence-based | `wellness_and_rpe.md` | Flagged there as needing SME or literature check |
 | V5 | The 20-item list is an official SAI or tender requirement | Gap map doc | Not stated by PM; confirm origin |
+| V6 | Finer quality list and athlete field tests DT-20 to DT-46 (selection, qualities, result units) | `assessment_default_library.md` | Model knowledge except test names marked (B)/(R). Verify with a sports scientist and primary protocols before release |
 
 ## 5. How to add a source
 1. Add a row here with the next ID and an honest reliability label.

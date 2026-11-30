@@ -3,7 +3,8 @@
 
 | | |
 |---|---|
-| Version | 1.3 draft |
+| Version | 1.4 draft |
+| Changes in 1.4 (2026-11-29) | **Rehab** is its own session type, created only by a Medic or Physio (FR-SES-01, FR-SES-09 to 11, AT-52 to AT-55). Replaces the old meaning of rehab as a Recovery session (D12). PM-14 |
 | Changes in 1.3 (2026-11-27) | "Weekly load vs plan" gauge added to the athlete profile (FR-GAU-01 to 12, AT-46 to AT-51, D39 to D42) |
 | Changes in 1.2 | Training load added (section 12A). Athletes page added (section 12B). **Rehab sessions are no longer private**; only Psychology is. Staff access to athlete data is open, with the limits in FR-ACC-02 |
 | Changes in 1.1 | Accepted: substitute supervisors (FR-ATT-18 to 20), athletes added after start (FR-ATT-21, 22), Added in error (FR-ATT-23, 24), Late / Left early (FR-ATT-25), Admin unmarked list (FR-ATT-26, 27) |
@@ -114,7 +115,7 @@ stateDiagram-v2
 | Upcoming programme | Yes, permanent **[D2]** | Yes | All fields |
 | Ongoing programme | No | No | Dates within FR-PRG-09; participants; collaborators |
 | Completed or Cancelled programme | No | No | None |
-| Upcoming session | Yes, permanent **[D2]** | Yes | All fields, within FR-PVT-04 |
+| Upcoming session | Yes, permanent **[D2]** | Yes | All fields, within FR-PVT-04 and FR-SES-11 |
 | Ongoing or Completed session | No | No | Attendance, notes, conduct outcome, added supervisors (FR-ATT-18), athlete additions and corrections (FR-ATT-21, 23) |
 | Cancelled session | No | No | None |
 
@@ -169,11 +170,11 @@ A completed programme does not lock attendance, notes or conduct outcome on its 
 **User story:** As an owner or collaborator, I want to schedule one-time and recurring sessions so that everyone knows what happens when.
 
 ### 6.1 Session types (fixed list, not user-editable)
-Training · Strength & Conditioning · Recovery · Competition/Match · Assessment/Testing · Meeting/Camp Admin · Psychology
+Training · Strength & Conditioning · Recovery · Rehab · Competition/Match · Assessment/Testing · Meeting/Camp Admin · Psychology
 
 | ID | Requirement |
 |---|---|
-| FR-SES-01 | Any staff role may create any type except Psychology, which only a Psychologist may create. |
+| FR-SES-01 | Any staff role may create any type except Psychology, which only a Psychologist may create, and Rehab, which only a user in the Medic or Physio role may create. This applies to one-time sessions and series. |
 | FR-SES-02 | The programme owner, collaborators and Admin may add sessions to a programme. |
 | FR-SES-03 | One "Schedule Session" form shall offer a One-time / Recurring toggle. |
 | FR-SES-04 | Required: date or recurrence, start time, end time, venue, type, at least one athlete, at least one supervisor. Optional: objectives. |
@@ -181,6 +182,9 @@ Training · Strength & Conditioning · Recovery · Competition/Match · Assessme
 | FR-SES-06 | Selecting a roster shall prefill its Coaches as supervisors; the user may change them. |
 | FR-SES-07 | Sessions shall fall within programme dates. An end time earlier than the start time means the next day; the session is dated by its start. Equal times are invalid. |
 | FR-SES-08 | A past-dated session may be created up to 30 days back, with a reason, and shall be marked "reconstructed". |
+| FR-SES-09 | A Rehab session shall be supervised only by users in the Medic, Physio, S&C Coach or Coach role, with at least one Medic or Physio. This also applies to later changes and substitutes. A roster selection shall not remove the need for a Medic or Physio. |
+| FR-SES-10 | Recovery is for ordinary recovery. It shall not be treated as Rehab, whoever creates it. |
+| FR-SES-11 | An existing session or pattern shall not be changed to or from Rehab. The user creates a new one instead. |
 
 ### 6.2 Recurring series
 | ID | Requirement |
@@ -246,7 +250,7 @@ Training · Strength & Conditioning · Recovery · Competition/Match · Assessme
 | ID | Requirement |
 |---|---|
 | FR-PVT-01 | Every Psychology session shall be private. Privacy is set automatically and cannot be switched off. |
-| FR-PVT-02 | No other session type is private. Rehab (a Recovery session created in the Medic or Physio role), with its attendance and load, is visible to all staff. |
+| FR-PVT-02 | No other session type is private. Rehab sessions, with their attendance and load, are visible to all staff. |
 | FR-PVT-03 | Only Psychologists shall supervise a Psychology session. |
 | FR-PVT-04 | An existing session or pattern shall not be changed to or from Psychology. The user creates a new one instead. **[D19]** |
 | FR-PVT-05 | Full details are visible only to the session's supervisors and its athletes. Athletes shall not see other athletes in the session. **[D14]** |
@@ -403,7 +407,8 @@ An **assigned coach** is a session supervisor assigned in the Coach or S&C Coach
 |---|---|
 | Training, Strength & Conditioning, Competition/Match | Yes |
 | Assessment/Testing | Yes for physical assessments; the creator can switch it off **[D30]** |
-| Recovery, including rehab | Optional; off unless switched on **[D31]** |
+| Recovery | Optional; off unless switched on **[D31]** |
+| Rehab | Optional; off unless switched on **[D31]** |
 | Psychology, Meeting/Camp Admin | Never |
 
 | ID | Requirement |
@@ -523,6 +528,8 @@ Columns describe a person's relationship to a record; a person gets every right 
 | Add athlete after start; mark Added in error | Supervisors; Admin for non-private |
 | View unmarked list and send reminders | Admin |
 | Create Psychology session | Psychologist |
+| Create Rehab session | Medic, Physio (who must also be allowed to add sessions to the programme, FR-SES-02) |
+| Supervise Rehab session | Medic, Physio, S&C Coach, Coach; at least one Medic or Physio |
 | Create, edit, delete rosters | Admin |
 | Manage roster members | Admin, that roster's Team Manager |
 | Record leave | Admin; Coach (FR-LV-01) |
@@ -621,6 +628,10 @@ Columns describe a person's relationship to a record; a person gets every right 
 | AT-49 | Planned 540 + 540; athlete does 540 in one and misses the other | 50%, Below plan, 1 Missed shown | FR-GAU-03 |
 | AT-50 | One session has no planned effort but has actual load | Left out of the percentage; shown as load outside comparison | FR-GAU-01, 07 |
 | AT-51 | Athlete requests the gauge by screen or API | Not returned; own planned and actual load still visible | FR-GAU-11 |
+| AT-52 | A Coach, or an Admin not acting as Medic or Physio, tries to create a Rehab session or series, by screen or API | Not offered; rejected | FR-SES-01 |
+| AT-53 | A Physio creates Rehab and adds an S&C Coach; then someone tries to remove the only Medic or Physio, or add a Nutritionist as supervisor | First saved, and the S&C Coach can enter load if it is on; both later changes rejected | FR-SES-09, FR-LOAD-03 |
+| AT-54 | A Physio creates a Recovery session | Treated as Recovery: Rehab load rule does not apply | FR-SES-10 |
+| AT-55 | A session or series is changed to or from Rehab | Rejected | FR-SES-11 |
 
 ---
 
@@ -632,7 +643,7 @@ Columns describe a person's relationship to a record; a person gets every right 
 | Minors | With Guardian removed, no parent is told of a missed session | Legal and safeguarding review before use with minors. Onboarding consent is outside this document |
 | Privacy | "Unavailable" still shows something is booked; privacy rules are unverified | Psychologist and legal review before real data |
 | Open staff access | Every staff role can see athlete data, including minors' and, later, wellness answers such as stress. Athletes may answer less honestly | Legal review before real data; tell athletes plainly who can see what |
-| Rehab visibility | All staff can tell an athlete is in rehab, and read its notes and reasons | No-medical-details warning (FR-ATT-14); legal review |
+| Rehab visibility | All staff can tell an athlete is in rehab, made plainer by the Rehab session type, and read its notes and reasons | No-medical-details warning (FR-ATT-14); legal review |
 | Staff-rated load | A coach's rating may differ from what the athlete experienced, and group values hide differences | Label clearly; review how often group values go unchanged |
 | Gauge misread | "On plan" may be read as safe or optimal, even when the plan is too heavy. Extra sessions without planned effort do not move the needle. Planned effort is optional, so many weeks may show no gauge | Fixed caveat text; show load outside comparison; sports science review of ranges; check how often the gauge can be calculated |
 | Privacy effort | Server-side masking affects many features | Design one shared access rule; estimate explicitly |
@@ -659,7 +670,7 @@ These are included above so the design is complete. Confirm or change before dev
 | D9 | In-Recovery is the temporary status for injured athletes |
 | D10 | Reminders at 30 minutes and next morning |
 | D11 | Late leave needs confirmation before changing marked attendance |
-| D12 | "Rehab" means Recovery created in the Medic or Physio role (now decides who enters its load, not privacy) |
+| D12 | *Replaced by PM-14: Rehab is its own session type* |
 | D13 | *Settled: only Psychologists supervise Psychology; rehab is not private* |
 | D14 | Athletes in a private group session do not see each other |
 | D15 | Psychologist-owned programmes are hidden from unrelated users |
@@ -678,7 +689,7 @@ These are included above so the design is complete. Confirm or change before dev
 | D28 | Admin cannot assign themselves as substitute on a private session |
 | D29 | An Added in error entry is hidden from the athlete |
 | D30 | Physical assessments collect load unless switched off |
-| D31 | Recovery load is off unless switched on |
+| D31 | Recovery and Rehab load are off unless switched on |
 | D32 | Planned effort is locked once the session starts |
 | D33 | Athlete minutes cannot exceed scheduled duration |
 | D34 | Load week starts on Monday |
@@ -690,3 +701,8 @@ These are included above so the design is complete. Confirm or change before dev
 | D40 | Gauge shows the current week so far, with earlier weeks selectable |
 | D41 | Athletes do not see the gauge |
 | D42 | One gauge range per organisation, changed by Admin and applied to past weeks too |
+
+---
+
+## Sources
+See `sources_register.md`. PM-14 (Rehab session type, v1.4). Sources for earlier versions are not restated here.

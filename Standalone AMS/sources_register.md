@@ -24,6 +24,8 @@ One place for every source the Standalone AMS documents lean on, with how it was
 | INT-10 | `prototype/` prompts (v1.1 and updates 01 to 03) | Prototype scope and later rule changes | First lines read | Read in part |
 | INT-11 | Figma board hvwbC9xwv4vah2ncrSKZJ5 (AMS journey by stakeholder) | Journey map | Built from INT-03 to INT-10 and PM-04 | Derived, not an independent source |
 | INT-12 | `Shrey's  files/2026-11-27-ams-test-assessment-flow-context-v1.md` v1.0 | Subject of `review_test_assessment_flow.md` | Read in full 2026-11-29; the files it cites were not opened | Read; draft, mostly proposals, labelled Gujarat AMS |
+| INT-14 | `nutrition_flow.md` v0.2 and `FRD_nutrition_flow.md` v1.0 (2026-12-02) | Nutrition requirements, permissions, data flow, edge cases, dependencies | Authored this project from INT-13 and PM-52, PM-53 | Read; model-authored, defaults D1-D12 unconfirmed |
+| INT-13 | `Shrey's  files/2026-12-02-ams-nutrition-flow-context-v1.md` v1 | Source of `nutrition_flow.md` | Read in full 2026-12-02; the decision, ideation, research and prototype files it cites were not opened | Read; draft, labelled Gujarat AMS, not clinically or legally reviewed |
 
 ## 2. PM statements and decisions
 
@@ -80,6 +82,8 @@ One place for every source the Standalone AMS documents lean on, with how it was
 | PM-49 | Agreed the five missing-view recommendations | 2026-11-30 | Detail rules added as defaults S76-S77. Not tested with users |
 | PM-50 | Accepted all inputs and validation proposals (G2-G8), the temporary prototype gender rule, S76 and S77 | 2026-11-30 | Gender rule is not a release decision. Prototype tool is Google AI Studio with updates 01-06 applied (PM) |
 | PM-51 | Add the roster Performance tab now (testing progress, latest results, top 5 per test) | 2026-11-30 | Detail rule S78 is a model default. Not tested with users |
+| PM-52 | Remove from Shrey's nutrition flow what Standalone already has and pick only what is needed | 2026-12-02 | The picks in `nutrition_flow.md` (v1 slice, adult-only calories, coach view default Off) are model proposals awaiting confirmation. No nutrition, medical or legal review |
+| PM-53 | Nutrition: ignore Medic pause (no change to Medic or injury flow for now); flag legal points and park them; park the clinical review flow; coach view on; Admin or Nutritionist approves templates; ignore the unknown-age rule because age is captured at onboarding | 2026-12-02 | "Clinical review flow" read as the Medic plan-review flow and the clinician sign-off. Parked items L-1 to L-9 in `nutrition_flow.md` §12. Removing Medic review leaves a safety gap for athletes with a medical condition (L-6). N-6 (coach weight via PM-35) still undecided |
 
 ## 3. External sources (competitor and market)
 

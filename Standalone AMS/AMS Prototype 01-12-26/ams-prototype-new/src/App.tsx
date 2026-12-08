@@ -16,8 +16,14 @@ import { TestsLibraryPage } from './components/library/TestsLibraryPage';
 import { TeamManagerDashboard } from './components/manager/TeamManagerDashboard';
 import { ClinicalWorkspace } from './components/medical/ClinicalWorkspace';
 import { AdminNutritionPage } from './components/nutrition/AdminNutritionPage';
+import { AdminPsychologyPage } from './components/psychology/AdminPsychologyPage';
+import { AthletePsychologyPage } from './components/psychology/AthletePsychologyPage';
+import { PsychologyQueuePage } from './components/psychology/PsychologyQueuePage';
+import { PsychQuestionnairesPage } from './components/psychology/PsychQuestionnairesPage';
+import { SafeguardingPage } from './components/psychology/SafeguardingPage';
 import { AthleteNutritionPage } from './components/nutrition/AthleteNutritionPage';
-import { NutritionWorkspacePage } from './components/nutrition/AthleteNutritionTab';
+import { NutritionWorkspacePage } from './components/nutrition/NutritionistWorkspace';
+import { NutritionTemplatesPage } from './components/nutrition/NutritionTemplatesPage';
 import { NutritionQueuePage } from './components/nutrition/NutritionQueuePage';
 import { ProgrammesPage } from './components/programmes/ProgrammesPage';
 import { SessionDetailPage } from './components/sessions/SessionDetailPage';
@@ -168,8 +174,26 @@ function ViewRouter() {
   if (activeNav === 'nutrition') {
     return <NutritionWorkspacePage />;
   }
+  if (activeNav === 'nutrition-templates') {
+    return <NutritionTemplatesPage />;
+  }
   if (activeNav === 'my-nutrition') {
     return <AthleteNutritionPage />;
+  }
+  if (activeNav === 'psychology-admin') {
+    return <AdminPsychologyPage />;
+  }
+  if (activeNav === 'my-psychology') {
+    return <AthletePsychologyPage />;
+  }
+  if (activeNav === 'psychology-queue') {
+    return <PsychologyQueuePage />;
+  }
+  if (activeNav === 'psychology-tests') {
+    return <PsychQuestionnairesPage />;
+  }
+  if (activeNav === 'safeguarding') {
+    return <SafeguardingPage />;
   }
 
   return <CalendarView />;

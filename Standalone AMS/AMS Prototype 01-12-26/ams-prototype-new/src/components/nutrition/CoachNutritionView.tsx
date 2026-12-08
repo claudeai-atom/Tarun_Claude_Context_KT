@@ -23,6 +23,7 @@ import {
 import { getPublicSessions } from '../../lib/privacy';
 import { showActionToast, showErrorToast } from '../../lib/toast';
 import { addDays, parseClock } from '../../lib/utils';
+import { formatMealTiming, formatQuantity } from '../../lib/nutritionUnits';
 import { useAmsStore } from '../../store/useAmsStore';
 import type { Athlete } from '../../types/ams';
 import { StatusChip } from '../library/LibraryPrimitives';
@@ -41,7 +42,6 @@ export function CoachNutritionFollowupCard() {
     athletes,
     rosters,
     nutritionAssignments,
-    nutritionConsents,
     nutritionCoachHides,
     nutritionAdminSettings,
     nutritionFollowUps,
@@ -60,7 +60,6 @@ export function CoachNutritionFollowupCard() {
           coachUserId: activeUserId,
           rosters,
           assignments: nutritionAssignments,
-          consents: nutritionConsents,
           coachHides: nutritionCoachHides,
           adminSettings: nutritionAdminSettings,
           today,
@@ -75,7 +74,6 @@ export function CoachNutritionFollowupCard() {
     athletes,
     rosters,
     nutritionAssignments,
-    nutritionConsents,
     nutritionCoachHides,
     nutritionAdminSettings,
     nutritionFollowUps,
@@ -91,13 +89,17 @@ export function CoachNutritionFollowupCard() {
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-sm">
           <Apple className="h-4 w-4 text-slate-600 dark:text-slate-300" />
-          <span>Nutrition follow-up ({reminderAthletes.length})</span>
+          <span>Nutrition follow-up</span>
         </CardTitle>
-        <p className="text-[11px] text-slate-500">{MANDATORY_COACH_BANNER}</p>
+        <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
+          {MANDATORY_COACH_BANNER}
+        </p>
       </CardHeader>
-      <CardContent className="space-y-2 text-xs">
+      <CardContent className="space-y-2 text-sm">
         {reminderAthletes.length === 0 ? (
-          <p className="text-slate-500">No athletes currently marked Needs a reminder.</p>
+          <p className="text-slate-600 dark:text-slate-300">
+            No athletes currently marked Needs a reminder.
+          </p>
         ) : (
           reminderAthletes.map((a) => (
             <div
@@ -107,7 +109,7 @@ export function CoachNutritionFollowupCard() {
               <button
                 type="button"
                 onClick={() => openAthleteProfile(a.id, 'nutrition')}
-                className="font-semibold text-slate-900 hover:text-indigo-600 dark:text-slate-100 cursor-pointer"
+                className="min-h-[44px] text-left font-semibold text-slate-900 hover:text-indigo-600 hover:underline dark:text-slate-100 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
               >
                 {a.name}
               </button>
@@ -132,7 +134,6 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
     rosters,
     sessions,
     nutritionAssignments,
-    nutritionConsents,
     nutritionCoachHides,
     nutritionAdminSettings,
     nutritionPlans,
@@ -155,7 +156,7 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
       <Card>
         <CardContent className="flex flex-col items-center justify-center py-12 text-center">
           <Lock className="mb-2 h-5 w-5 text-slate-500" />
-          <h3 className="text-sm font-semibold">Not available</h3>
+          <h3 className="text-sm font-semibold">Not available.</h3>
         </CardContent>
       </Card>
     );
@@ -166,7 +167,6 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
     coachUserId: activeUserId,
     rosters,
     assignments: nutritionAssignments,
-    consents: nutritionConsents,
     coachHides: nutritionCoachHides,
     adminSettings: nutritionAdminSettings,
     today,
@@ -174,14 +174,14 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
 
   if (access.status === 'hidden') {
     return (
-      <div className="space-y-4 text-xs">
-        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+      <div className="space-y-4 text-sm">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-medium text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
           {MANDATORY_COACH_BANNER}
         </div>
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12 text-center">
             <Lock className="mb-2 h-5 w-5 text-slate-500" />
-            <h3 className="text-sm font-semibold">Not available</h3>
+            <h3 className="text-sm font-semibold">Not available.</h3>
           </CardContent>
         </Card>
       </div>
@@ -190,8 +190,8 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
 
   if (access.status === 'no-support') {
     return (
-      <div className="space-y-4 text-xs">
-        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+      <div className="space-y-4 text-sm">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-medium text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
           {MANDATORY_COACH_BANNER}
         </div>
         <Card>
@@ -200,8 +200,8 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
               <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 Plan active: No
               </div>
-              <p className="mt-1 text-slate-500">
-                Active nutrition support and athlete consent are required before follow-up details are shown.
+              <p className="mt-1 text-slate-600 dark:text-slate-300">
+                Follow-up details show once the athlete has active nutrition support.
               </p>
             </div>
             <CoachNutritionRequestControl athlete={athlete} />
@@ -245,20 +245,19 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
     publishedPlan && todayDayType ? getSlotsForDayType(publishedPlan, todayDayType) : [];
 
   return (
-    <div className="space-y-4 text-xs">
+    <div className="space-y-4 text-sm">
       {/* Mandatory Coach Banner */}
       <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-medium text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
         {MANDATORY_COACH_BANNER}
       </div>
 
-      {/* Follow-up Status & Two Separate Measures */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Card>
-          <CardContent className="py-3.5 space-y-1.5">
-            <div className="text-[11px] text-slate-500">Plan status</div>
-            <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+      {/* Follow-up status & two separate measures (plain text lines; never combined) */}
+      <Card>
+        <CardContent className="py-4 space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-base font-semibold text-slate-900 dark:text-slate-100">
               Plan active: {publishedPlan ? 'Yes' : 'No'}
-            </div>
+            </span>
             {needsReminder && (
               <StatusChip
                 label="Needs a reminder"
@@ -266,37 +265,37 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
                 icon={<Flag className="h-3 w-3" />}
               />
             )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="py-3.5">
-            <div className="text-[11px] text-slate-500">Logging coverage (7 days)</div>
-            <div className="mt-1 font-mono text-xl font-semibold tabular-nums">
-              {weekSummary.coveragePct !== null ? `${weekSummary.coveragePct}%` : 'No data'}
-            </div>
-            <div className="text-[11px] text-slate-500">
-              {weekSummary.mealsPlanned > 0
-                ? `${weekSummary.mealsLogged} / ${weekSummary.mealsPlanned} meals logged`
-                : 'No data'}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="py-3.5">
-            <div className="text-[11px] text-slate-500">Plan followed (7 days)</div>
-            <div className="mt-1 font-mono text-xl font-semibold tabular-nums">
+          </div>
+          <p className="text-slate-700 dark:text-slate-200">
+            <span className="font-medium text-slate-900 dark:text-slate-100">
+              Logging coverage (7 days):{' '}
+            </span>
+            <span className="font-mono tabular-nums">
+              {weekSummary.coveragePct !== null
+                ? `${weekSummary.coveragePct}%`
+                : 'Not enough data yet.'}
+            </span>
+            {weekSummary.mealsPlanned > 0 && (
+              <span className="block text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300">
+                {weekSummary.mealsLogged} / {weekSummary.mealsPlanned} meals logged
+              </span>
+            )}
+          </p>
+          <p className="text-slate-700 dark:text-slate-200">
+            <span className="font-medium text-slate-900 dark:text-slate-100">
+              Plan followed (7 days):{' '}
+            </span>
+            <span className="font-mono tabular-nums">
               {weekSummary.belowCoverageLimit || weekSummary.followedPct === null
-                ? 'Not enough data'
+                ? 'Not enough data yet.'
                 : `${weekSummary.followedPct}%`}
-            </div>
-            <div className="text-[11px] text-slate-500">
+            </span>
+            <span className="block text-xs text-slate-600 dark:text-slate-300">
               Needs {coverageLimitPct}% logging coverage
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+            </span>
+          </p>
+        </CardContent>
+      </Card>
 
       {/* Coach Actions (No free text, no editing) */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
@@ -309,13 +308,14 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
             type="button"
             size="sm"
             variant="outline"
+            className="min-h-[48px] md:min-h-[44px]"
             onClick={() => {
               const res = coachAskNutritionistToReview(athlete.id);
               if (!res.ok) {
                 showErrorToast(res.error ?? 'Could not send review request.');
                 return;
               }
-              showActionToast('Review request sent to the nutritionist.');
+              showActionToast('Review request sent to the nutritionist.', false);
             }}
           >
             Ask nutritionist to review
@@ -330,7 +330,7 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
         </CardHeader>
         <CardContent className="divide-y divide-slate-100 dark:divide-slate-800">
           {activeCards.length === 0 ? (
-            <div className="py-4 text-slate-500">No active action cards.</div>
+            <div className="py-4 text-slate-600 dark:text-slate-300">No active action cards.</div>
           ) : (
             activeCards.map((card) => (
               <div
@@ -341,7 +341,7 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
                   <div className="font-semibold text-slate-900 dark:text-slate-100">
                     {card.title}
                   </div>
-                  <div className="text-[11px] font-mono tabular-nums text-slate-500">
+                  <div className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300">
                     {card.validFrom} to {card.validTo}
                   </div>
                 </div>
@@ -355,13 +355,14 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
                   <Button
                     type="button"
                     size="sm"
+                    className="min-h-[48px] md:min-h-[44px] px-4"
                     onClick={() => {
                       const res = markActionCardDone(card.id);
                       if (!res.ok) {
                         showErrorToast(res.error ?? 'Could not mark card Done.');
                         return;
                       }
-                      showActionToast('Action card marked Done.');
+                      showActionToast('Action card marked Done.', false);
                     }}
                   >
                     Done
@@ -392,9 +393,9 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
                       <span className="font-semibold text-slate-900 dark:text-slate-100">
                         {slot.slotName}
                       </span>
-                      <span className="inline-flex items-center gap-1 font-mono text-[11px] text-slate-500">
-                        <Clock className="h-3 w-3" />
-                        <span>{slot.timeOffset}</span>
+                      <span className="inline-flex items-center gap-1 font-mono text-xs text-slate-600 dark:text-slate-300">
+                        <Clock className="h-3 w-3" aria-hidden="true" />
+                        <span>{formatMealTiming(slot.timing)}</span>
                       </span>
                     </div>
 
@@ -428,7 +429,7 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
                               className="flex flex-wrap items-center justify-between gap-2 text-slate-700 dark:text-slate-300"
                             >
                               <span>{item.foodGroup}</span>
-                              <span className="text-slate-500">{item.householdPortion}</span>
+                              <span className="text-slate-600 dark:text-slate-300">{formatQuantity(item.quantity, item.unit)}</span>
                             </li>
                           )
                         )}
@@ -453,7 +454,7 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
               <CardContent className="space-y-2.5 text-slate-700 dark:text-slate-300">
                 {publishedPlan.hydrationNotes.trim() && (
                   <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                       Fluid
                     </div>
                     <p className="mt-0.5">{publishedPlan.hydrationNotes}</p>
@@ -461,7 +462,7 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
                 )}
                 {publishedPlan.beforeTrainingNotes.trim() && (
                   <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                       Before training
                     </div>
                     <p className="mt-0.5">{publishedPlan.beforeTrainingNotes}</p>
@@ -469,7 +470,7 @@ export function CoachNutritionView({ athlete }: { athlete: Athlete }) {
                 )}
                 {publishedPlan.afterTrainingNotes.trim() && (
                   <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                       After training
                     </div>
                     <p className="mt-0.5">{publishedPlan.afterTrainingNotes}</p>

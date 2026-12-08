@@ -45,13 +45,15 @@ cell can be legal with no current sport in the library sitting in it.
 
 | Axis A ↓ / Axis B → | B1 Single value | B2 Nested units | B3 Best-of-attempts | B4 Progressive bar | B5 Single metric, whole field | B6 Aggregate legs | B7 Direct outcome |
 |---|---|---|---|---|---|---|---|
-| **A1 Points** | ✅ football, basketball | ✅ tennis, volleyball | 🟡 rare | 🚫 | 🟡 rare | 🟡 rare | 🚫 |
-| **A2 Time** | ✅ 100m, swimming | 🟡 rare | ✅ bobsled, luge | 🚫 | ✅ swim heats, road race | ✅ relay, triathlon | 🚫 |
+| **A1 Points** | ✅ football, basketball, compound archery match | ✅ tennis, volleyball | 🟡 rare | 🚫 | ✅ archery ranking round (moved from A5, 2026-12-08) | ✅ multi-round archery (moved from A5, 2026-12-08) | 🚫 |
+| **A2 Time** | 🟡 rare (corrected 2026-12-07: races and time trials are B5, never two-sided) | 🟡 rare | ✅ bobsled, luge | 🚫 | ✅ swim heats, track races, road race, time trial | ✅ relay, triathlon | 🚫 |
 | **A3 Distance** | 🟡 single-throw contests | 🚫 | ✅ long jump, javelin | ✅ high jump, pole vault | ✅ field-event qualifying | ✅ decathlon leg | 🚫 |
 | **A4 Mass** | 🟡 single-lift contests | 🚫 | ✅ powerlifting, weightlifting | 🟡 see note below | ✅ multi-lifter field | ✅ powerlifting total (3-lift sum) | 🚫 |
-| **A5 Count** | ✅ total hits | 🟡 rare | ✅ archery end | 🟡 rare | ✅ archery qualifying round | ✅ multi-round archery | 🚫 |
+| **A5 Count** | ✅ total hits | 🟡 rare | 🟡 rare (archery end removed 2026-12-08: a sum, not a best attempt) | 🟡 rare | ✅ golf stroke play | 🟡 rare (archery moved to A1) | 🚫 |
 | **A6 Judged** | ✅ single routine score | 🟡 rare, see note | ✅ gymnastics vault | 🚫 | ✅ diving, all-around | ✅ gymnastics all-around | 🚫 |
 | **A7 None** | 🚫 | 🚫 | 🚫 | 🚫 | 🚫 | 🚫 | ✅ submission, forfeit, walkover |
+
+**Correction 2026-12-08:** archery moved from A5 Count to A1 Points - its rules call arrow and end values a score (library rule of 2026-11-23). Recurve set-system match play fits no Nature yet (register C-7).
 
 **Legend:** ✅ Valid, canonical example exists · 🟡 Structurally coherent, no library example yet —
 allow, don't hide · 🚫 Invalid — block at Sports Library authoring time.

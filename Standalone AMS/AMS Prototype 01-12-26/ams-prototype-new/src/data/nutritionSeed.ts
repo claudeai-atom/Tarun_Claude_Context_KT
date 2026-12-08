@@ -8,7 +8,6 @@ import type {
   NutritionCheckup,
   NutritionCoachHideRecord,
   NutritionCoachReviewRequest,
-  NutritionConsentRecord,
   NutritionDismissedPrompt,
   NutritionFollowUpState,
   NutritionInstructionAck,
@@ -16,6 +15,7 @@ import type {
   NutritionPlan,
   NutritionReferenceValues,
   NutritionRosterJoinPrompt,
+  NutritionSquadBatch,
   NutritionStarterForm,
   NutritionSupportRequest,
   NutritionTarget,
@@ -29,7 +29,6 @@ export interface NutritionSeedSlice {
   nutritionAssignments: NutritionAssignment[];
   nutritionRequests: NutritionSupportRequest[];
   nutritionRosterJoinPrompts: NutritionRosterJoinPrompt[];
-  nutritionConsents: Record<string, NutritionConsentRecord>;
   nutritionStarterForms: Record<string, NutritionStarterForm>;
   nutritionAccessLog: NutritionAccessLogEntry[];
   // Stage 2
@@ -48,11 +47,14 @@ export interface NutritionSeedSlice {
   nutritionCoachHides: Record<string, NutritionCoachHideRecord>;
   nutritionCoachReviewRequests: NutritionCoachReviewRequest[];
   nutritionInstructionAcks: NutritionInstructionAck[];
+  // 08f Part F
+  nutritionSquadBatches: NutritionSquadBatch[];
+  lastSquadBatchIdByRoster: Record<string, string>;
 }
 
 export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
   const nutritionAssignments: NutritionAssignment[] = [
-    // 1. Aged 16 (Rohan Nair) with guardian consent not yet recorded
+    // 1. Aged 16 (Rohan Nair): assigned individually, no starter form yet
     {
       id: 'nutri-assign-rohan',
       targetType: 'Athlete',
@@ -90,7 +92,7 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
       startDate: addDays(todayDate, -14),
       endDate: addDays(todayDate, 40),
     },
-    // 5. Kabir Deshmukh: adult with consent given & starter form submitted (Ends soon <= 14 days)
+    // 5. Kabir Deshmukh: adult with starter form submitted (Ends soon <= 14 days)
     {
       id: 'nutri-assign-kabir',
       targetType: 'Athlete',
@@ -103,18 +105,24 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
       startDate: addDays(todayDate, -20),
       endDate: addDays(todayDate, 10),
     },
-  ];
-
-  const nutritionRosterJoinPrompts: NutritionRosterJoinPrompt[] = [
+    // 08f Part G: Tanvi (badminton) is individually covered by a second Nutritionist, so a
+    // squad plan for the badminton roster shows her as Excluded "Covered by Farah Qureshi".
     {
-      id: 'nutri-join-naina',
-      assignmentId: 'nutri-assign-badminton',
-      rosterId: 'roster-badminton',
-      athleteId: 'ath-naina',
-      createdAt: `${addDays(todayDate, -1)}T14:20`,
-      status: 'Pending',
+      id: 'nutri-assign-tanvi-nutri2',
+      targetType: 'Athlete',
+      athleteId: 'ath-tanvi',
+      coveredAthleteIds: ['ath-tanvi'],
+      nutritionistId: 'user-nutri2',
+      assignedById: 'user-anil',
+      assignedByName: 'Anil Verma',
+      assignedAt: `${addDays(todayDate, -10)}T12:00`,
+      startDate: addDays(todayDate, -10),
+      endDate: addDays(todayDate, 60),
     },
   ];
+
+  // Roster assignments cover current members live, so no join prompts are seeded.
+  const nutritionRosterJoinPrompts: NutritionRosterJoinPrompt[] = [];
 
   const nutritionRequests: NutritionSupportRequest[] = [
     {
@@ -127,8 +135,6 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
       note: 'Upcoming away track meet next month; travel food routine planning.',
       createdAt: `${addDays(todayDate, -5)}T09:10`,
       status: 'Waiting',
-      athleteAgreementStatus: 'Agreed',
-      athleteAgreementAt: `${addDays(todayDate, -5)}T12:00`,
     },
     {
       id: 'nutri-req-dev',
@@ -140,34 +146,8 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
       note: 'Afternoon double pitch sessions; would benefit from routine check-up.',
       createdAt: `${addDays(todayDate, -2)}T16:40`,
       status: 'Waiting',
-      athleteAgreementStatus: 'Pending',
     },
   ];
-
-  const nutritionConsents: Record<string, NutritionConsentRecord> = {
-    'ath-rohan': {
-      athleteId: 'ath-rohan',
-      choice: 'Pending',
-      coachViewEnabled: true,
-    },
-    'ath-ananya': {
-      athleteId: 'ath-ananya',
-      choice: 'Accepted',
-      acceptedAt: `${addDays(todayDate, -13)}T11:15`,
-      coachViewEnabled: true,
-    },
-    'ath-riya': {
-      athleteId: 'ath-riya',
-      choice: 'Pending',
-      coachViewEnabled: true,
-    },
-    'ath-kabir': {
-      athleteId: 'ath-kabir',
-      choice: 'Accepted',
-      acceptedAt: `${addDays(todayDate, -19)}T10:05`,
-      coachViewEnabled: true,
-    },
-  };
 
   const nutritionStarterForms: Record<string, NutritionStarterForm> = {
     'ath-ananya': {
@@ -289,6 +269,43 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
         enteredAt: `${addDays(todayDate, -18)}T15:10`,
       },
     },
+    // 08f Part G: Riya (badminton) has a Milk allergy that clashes with tpl-hard-veg, so a squad
+    // plan shows "Needs fix: Contains Milk in ...". Allergies are not confirmed (warning only).
+    'ath-riya': {
+      athleteId: 'ath-riya',
+      status: 'Submitted',
+      currentStep: 6,
+      lastSavedAt: `${addDays(todayDate, -6)}T18:02`,
+      submittedAt: `${addDays(todayDate, -6)}T18:05`,
+      checkupOpened: false,
+      foodPreference: 'Veg',
+      foodPreferenceAttr: {
+        enteredById: 'ath-riya',
+        enteredByName: 'Riya Menon',
+        enteredByRole: 'Athlete',
+        enteredAt: `${addDays(todayDate, -6)}T17:55`,
+      },
+      noKnownAllergies: false,
+      allergies: [
+        {
+          id: 'alg-riya-1',
+          allergen: 'Milk',
+          severity: 'Moderate',
+          note: 'Hives after paneer and milk-based sweets.',
+        },
+      ],
+      allergiesAttr: {
+        enteredById: 'ath-riya',
+        enteredByName: 'Riya Menon',
+        enteredByRole: 'Athlete',
+        enteredAt: `${addDays(todayDate, -6)}T17:58`,
+      },
+      foodsToAvoid: '',
+      dailyRoutine: 'Court session 06:30, gym 17:00.',
+      mealTimes: 'Breakfast 08:30, lunch 13:00, dinner 20:30.',
+      noSupplementsTaken: true,
+      supplements: [],
+    },
   };
 
   const nutritionAccessLog: NutritionAccessLogEntry[] = [
@@ -327,10 +344,10 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
       },
       diet: {
         recallRows: [
-          { id: 'rec-1', time: '06:00', whatEaten: 'Banana and water', howMuch: '1 medium' },
-          { id: 'rec-2', time: '09:00', whatEaten: 'Poha with vegetables', howMuch: '1 medium bowl' },
-          { id: 'rec-3', time: '13:30', whatEaten: 'Dal, rice, chapati, seasonal vegetable, curd', howMuch: '1 full plate' },
-          { id: 'rec-4', time: '20:30', whatEaten: 'Paneer curry, roti, mixed salad', howMuch: '2 rotis + 1 bowl' },
+          { id: 'rec-1', time: '06:00', whatEaten: 'Banana and water', quantity: 1, unit: 'piece' },
+          { id: 'rec-2', time: '09:00', whatEaten: 'Poha with vegetables', quantity: 200, unit: 'g' },
+          { id: 'rec-3', time: '13:30', whatEaten: 'Dal, rice, chapati, seasonal vegetable, curd', quantity: 400, unit: 'g' },
+          { id: 'rec-4', time: '20:30', whatEaten: 'Paneer curry, roti, mixed salad', quantity: 250, unit: 'g' },
         ],
         skippedMeals: 'Occasionally skips afternoon snack between college and 16:00 court session.',
         fluids: 'Drinks plain water regularly; carries a 750 ml bottle to sessions.',
@@ -429,7 +446,9 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
       id: 'nutri-tgt-ananya-1',
       athleteId: 'ath-ananya',
       name: 'Protein',
-      valueOrRange: '1.4 to 1.7',
+      valueKind: 'Range',
+      min: 1.4,
+      max: 1.7,
       unit: 'g/kg/day',
       source: '2016 joint position paper & intake check-up',
       reason: 'Support recovery across double-session badminton days using vegetarian protein sources.',
@@ -443,11 +462,13 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
     {
       id: 'nutri-tgt-ananya-2',
       athleteId: 'ath-ananya',
-      name: 'Before training',
-      valueOrRange: '1 fruit + 2 wholegrain crackers or toast',
-      unit: 'serving',
+      name: 'Carbohydrate',
+      valueKind: 'Range',
+      min: 5,
+      max: 7,
+      unit: 'g/kg/day',
       source: '24-hour recall gap before 16:00 session',
-      reason: 'Bridge the 13:30 lunch to 16:00 court gap without causing stomach heaviness.',
+      reason: 'Fuel double-session court days; bridge the 13:30 lunch to 16:00 court gap with a light snack.',
       setById: 'user-nutri',
       setByName: 'Nandini Iyer',
       date: addDays(todayDate, -10),
@@ -465,25 +486,23 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
       name: 'Hard day veg',
       dayType: 'Hard',
       preference: 'Veg',
-      status: 'Approved',
+      status: 'Active',
       version: 1,
       authorId: 'user-nutri',
       authorName: 'Nandini Iyer',
       createdAt: `${addDays(todayDate, -20)}T10:00`,
       updatedAt: `${addDays(todayDate, -19)}T14:00`,
-      approvedById: 'user-anil',
-      approvedByName: 'Anil Verma',
-      approvedAt: `${addDays(todayDate, -19)}T14:00`,
       slots: [
         {
           id: 'slot-hv-1',
           slotName: 'Pre-morning session',
-          timeOffset: '45 min before training',
+          timing: { mode: 'Relative', anchor: 'Before training', minutes: 45 },
           items: [
             {
               id: 'item-hv-1',
               foodGroup: 'Fresh fruit (banana or apple)',
-              householdPortion: '1 medium piece',
+              quantity: 1,
+              unit: 'piece',
               allergenTags: [],
               preferenceTag: 'Vegan',
             },
@@ -492,19 +511,21 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
         {
           id: 'slot-hv-2',
           slotName: 'Breakfast',
-          timeOffset: '30 min after morning session',
+          timing: { mode: 'Relative', anchor: 'After training', minutes: 30 },
           items: [
             {
               id: 'item-hv-2',
               foodGroup: 'Rolled oats cooked with milk or curd',
-              householdPortion: '1 large bowl',
+              quantity: 250,
+              unit: 'g',
               allergenTags: ['Milk'],
               preferenceTag: 'Veg',
             },
             {
               id: 'item-hv-3',
               foodGroup: 'Sprouted moong & vegetable chilla',
-              householdPortion: '2 medium chillas',
+              quantity: 2,
+              unit: 'piece',
               allergenTags: [],
               preferenceTag: 'Vegan',
             },
@@ -513,19 +534,21 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
         {
           id: 'slot-hv-3',
           slotName: 'Lunch',
-          timeOffset: 'Midday main meal',
+          timing: { mode: 'Clock', time: '13:00' },
           items: [
             {
               id: 'item-hv-4',
               foodGroup: 'Wholewheat roti & steamed rice',
-              householdPortion: '2 rotis + 1 katori rice',
+              quantity: 200,
+              unit: 'g',
               allergenTags: ['Gluten'],
               preferenceTag: 'Vegan',
             },
             {
               id: 'item-hv-5',
               foodGroup: 'Dal / rajma + paneer bhurji + cooked vegetables',
-              householdPortion: '1 bowl each',
+              quantity: 150,
+              unit: 'g',
               allergenTags: ['Milk'],
               preferenceTag: 'Veg',
             },
@@ -534,12 +557,13 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
         {
           id: 'slot-hv-4',
           slotName: 'Pre-evening snack',
-          timeOffset: '60 min before afternoon session',
+          timing: { mode: 'Relative', anchor: 'Before training', minutes: 60 },
           items: [
             {
               id: 'item-hv-6',
               foodGroup: 'Wholegrain toast with fruit jam or banana',
-              householdPortion: '2 slices',
+              quantity: 2,
+              unit: 'piece',
               allergenTags: ['Gluten'],
               preferenceTag: 'Vegan',
             },
@@ -548,12 +572,13 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
         {
           id: 'slot-hv-5',
           slotName: 'Dinner',
-          timeOffset: 'Evening recovery meal',
+          timing: { mode: 'Clock', time: '20:00' },
           items: [
             {
               id: 'item-hv-7',
               foodGroup: 'Vegetable khichdi with curd and roasted seeds',
-              householdPortion: '1 large bowl + 1 small bowl curd',
+              quantity: 300,
+              unit: 'g',
               allergenTags: ['Milk', 'Sesame'],
               preferenceTag: 'Veg',
             },
@@ -580,25 +605,23 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
       name: 'Rest day veg',
       dayType: 'Rest or light',
       preference: 'Veg',
-      status: 'Approved',
+      status: 'Active',
       version: 1,
       authorId: 'user-nutri',
       authorName: 'Nandini Iyer',
       createdAt: `${addDays(todayDate, -20)}T10:30`,
       updatedAt: `${addDays(todayDate, -19)}T14:05`,
-      approvedById: 'user-anil',
-      approvedByName: 'Anil Verma',
-      approvedAt: `${addDays(todayDate, -19)}T14:05`,
       slots: [
         {
           id: 'slot-rv-1',
           slotName: 'Breakfast',
-          timeOffset: '08:30–09:00',
+          timing: { mode: 'Clock', time: '08:30' },
           items: [
             {
               id: 'item-rv-1',
               foodGroup: 'Vegetable poha or upma with curd',
-              householdPortion: '1 medium bowl + 1 small bowl curd',
+              quantity: 250,
+              unit: 'g',
               allergenTags: ['Milk'],
               preferenceTag: 'Veg',
             },
@@ -607,12 +630,13 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
         {
           id: 'slot-rv-2',
           slotName: 'Lunch',
-          timeOffset: '13:00–13:30',
+          timing: { mode: 'Clock', time: '13:00' },
           items: [
             {
               id: 'item-rv-2',
               foodGroup: 'Wholewheat roti, dal, sautéed greens, cucumber salad',
-              householdPortion: '2 rotis + 1 bowl dal + generous salad',
+              quantity: 250,
+              unit: 'g',
               allergenTags: ['Gluten'],
               preferenceTag: 'Vegan',
             },
@@ -621,12 +645,13 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
         {
           id: 'slot-rv-3',
           slotName: 'Evening snack',
-          timeOffset: '17:00',
+          timing: { mode: 'Clock', time: '17:00' },
           items: [
             {
               id: 'item-rv-3',
               foodGroup: 'Roasted makhana & seasonal fruit',
-              householdPortion: '1 handful + 1 fruit',
+              quantity: 30,
+              unit: 'g',
               allergenTags: [],
               preferenceTag: 'Vegan',
             },
@@ -635,12 +660,13 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
         {
           id: 'slot-rv-4',
           slotName: 'Dinner',
-          timeOffset: '20:00',
+          timing: { mode: 'Clock', time: '20:00' },
           items: [
             {
               id: 'item-rv-4',
               foodGroup: 'Tofu or paneer stir-fry with millet roti',
-              householdPortion: '1 medium bowl + 2 rotis',
+              quantity: 200,
+              unit: 'g',
               allergenTags: ['Milk', 'Soy'],
               preferenceTag: 'Veg',
             },
@@ -662,32 +688,31 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
       name: 'Competition day non-veg',
       dayType: 'Competition',
       preference: 'Non-veg',
-      status: 'Approved',
+      status: 'Active',
       version: 1,
       authorId: 'user-nutri',
       authorName: 'Nandini Iyer',
       createdAt: `${addDays(todayDate, -18)}T11:00`,
       updatedAt: `${addDays(todayDate, -18)}T16:15`,
-      approvedById: 'user-nutri',
-      approvedByName: 'Nandini Iyer',
-      approvedAt: `${addDays(todayDate, -18)}T16:15`,
       slots: [
         {
           id: 'slot-cnv-1',
           slotName: 'Pre-event main meal',
-          timeOffset: '3 hours before match or race',
+          timing: { mode: 'Relative', anchor: 'Before training', minutes: 180 },
           items: [
             {
               id: 'item-cnv-1',
               foodGroup: 'Steamed white rice with grilled chicken breast (low spice)',
-              householdPortion: '1.5 bowls rice + 1 palm-sized portion chicken',
+              quantity: 250,
+              unit: 'g',
               allergenTags: [],
               preferenceTag: 'Non-veg',
             },
             {
               id: 'item-cnv-2',
               foodGroup: 'Boiled egg whites',
-              householdPortion: '2 egg whites',
+              quantity: 2,
+              unit: 'piece',
               allergenTags: ['Egg'],
               preferenceTag: 'Egg',
             },
@@ -696,12 +721,13 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
         {
           id: 'slot-cnv-2',
           slotName: 'Top-up before warm-up',
-          timeOffset: '45–60 min before competition',
+          timing: { mode: 'Relative', anchor: 'Before training', minutes: 45 },
           items: [
             {
               id: 'item-cnv-3',
               foodGroup: 'Ripe banana or diluted fruit juice + sips of water',
-              householdPortion: '1 medium banana',
+              quantity: 1,
+              unit: 'piece',
               allergenTags: [],
               preferenceTag: 'Vegan',
             },
@@ -710,12 +736,13 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
         {
           id: 'slot-cnv-3',
           slotName: 'Post-event recovery',
-          timeOffset: 'Within 45 min after finishing',
+          timing: { mode: 'Relative', anchor: 'After training', minutes: 45 },
           items: [
             {
               id: 'item-cnv-4',
               foodGroup: 'Egg & chicken sandwich or rice bowl + electrolyte fluid',
-              householdPortion: '1 full sandwich or 1 bowl + 500 ml fluid',
+              quantity: 500,
+              unit: 'ml',
               allergenTags: ['Gluten', 'Egg'],
               preferenceTag: 'Non-veg',
             },
@@ -796,16 +823,22 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
             {
               id: 'nutri-tgt-ananya-1',
               name: 'Protein',
-              valueOrRange: '1.4 to 1.7',
+              formatted: '1.4–1.7 g/kg/day',
+              valueKind: 'Range',
+              min: 1.4,
+              max: 1.7,
               unit: 'g/kg/day',
               reason: 'Support recovery across double-session badminton days using vegetarian protein sources.',
             },
             {
               id: 'nutri-tgt-ananya-2',
-              name: 'Before training',
-              valueOrRange: '1 fruit + 2 wholegrain crackers or toast',
-              unit: 'serving',
-              reason: 'Bridge the 13:30 lunch to 16:00 court gap without causing stomach heaviness.',
+              name: 'Carbohydrate',
+              formatted: '5–7 g/kg/day',
+              valueKind: 'Range',
+              min: 5,
+              max: 7,
+              unit: 'g/kg/day',
+              reason: 'Fuel double-session court days; bridge the 13:30 lunch to 16:00 court gap with a light snack.',
             },
           ],
           dayVersions: [
@@ -994,7 +1027,6 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
     nutritionAssignments,
     nutritionRequests,
     nutritionRosterJoinPrompts,
-    nutritionConsents,
     nutritionStarterForms,
     nutritionAccessLog,
     nutritionCheckups,
@@ -1011,5 +1043,7 @@ export function createNutritionSeedData(todayDate: string): NutritionSeedSlice {
     nutritionCoachHides: {},
     nutritionCoachReviewRequests: [],
     nutritionInstructionAcks: [],
+    nutritionSquadBatches: [],
+    lastSquadBatchIdByRoster: {},
   };
 }

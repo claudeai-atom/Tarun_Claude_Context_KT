@@ -1,6 +1,8 @@
 import {
   Activity,
   Apple,
+  Brain,
+  LifeBuoy,
   BarChart3,
   Bell,
   BookOpen,
@@ -33,6 +35,7 @@ import {
 } from 'lucide-react';
 import { Component, type ErrorInfo, type ReactNode, useEffect, useState } from 'react';
 import { canManageLibrarySettings, canViewLibrary } from '../../lib/libraryRules';
+import { isSafeguardingLeadAnywhere } from '../../lib/psychologyRules';
 import { showActionToast } from '../../lib/toast';
 import { cn, parseClock } from '../../lib/utils';
 import { useAmsStore, type NavSection } from '../../store/useAmsStore';
@@ -48,6 +51,8 @@ interface NavItem {
   label: string;
   shortLabel: string;
   icon: typeof Calendar;
+  // 08f Part E: items sharing a group render under one collapsible sidebar heading.
+  group?: 'Nutrition';
 }
 
 const NAV_BY_ROLE: Record<Role, NavItem[]> = {
@@ -60,6 +65,7 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { id: 'rosters', label: 'Rosters', shortLabel: 'Rosters', icon: Users },
     { id: 'venues', label: 'Venues', shortLabel: 'Venues', icon: Building2 },
     { id: 'nutrition-admin', label: 'Nutrition', shortLabel: 'Nutrition', icon: Apple },
+    { id: 'psychology-admin', label: 'Psychology', shortLabel: 'Psychology', icon: Brain },
   ],
   Coach: [
     { id: 'calendar', label: 'Calendar', shortLabel: 'Calendar', icon: Calendar },
@@ -83,6 +89,8 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { id: 'calendar', label: 'Calendar', shortLabel: 'Calendar', icon: Calendar },
     { id: 'athletes', label: 'Athletes', shortLabel: 'Athletes', icon: UserRound },
     { id: 'programmes', label: 'Programmes', shortLabel: 'Programmes', icon: FolderKanban },
+    { id: 'psychology-queue', label: 'Psychology queue', shortLabel: 'Queue', icon: Brain },
+    { id: 'psychology-tests', label: 'Questionnaires', shortLabel: 'Tests', icon: ClipboardList },
   ],
   Athlete: [
     { id: 'calendar', label: 'My Schedule', shortLabel: 'Schedule', icon: Calendar },
@@ -93,6 +101,7 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { id: 'my-results', label: 'My Results', shortLabel: 'Results', icon: BarChart3 },
     { id: 'my-rosters', label: 'My Rosters', shortLabel: 'Rosters', icon: Trophy },
     { id: 'my-nutrition', label: 'Nutrition', shortLabel: 'Nutrition', icon: Apple },
+    { id: 'my-psychology', label: 'Psychology', shortLabel: 'Psychology', icon: Brain },
   ],
   Medic: [
     { id: 'calendar', label: 'Calendar', shortLabel: 'Calendar', icon: Calendar },
@@ -133,8 +142,10 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { id: 'calendar', label: 'Calendar', shortLabel: 'Calendar', icon: Calendar },
     { id: 'athletes', label: 'Athletes', shortLabel: 'Athletes', icon: UserRound },
     { id: 'programmes', label: 'Programmes', shortLabel: 'Programmes', icon: FolderKanban },
-    { id: 'nutrition-queue', label: 'Nutrition queue', shortLabel: 'Queue', icon: ClipboardList },
-    { id: 'nutrition', label: 'Nutrition', shortLabel: 'Nutrition', icon: Apple },
+    // 08f Part E: one Nutrition group (Athletes · Requests · Templates).
+    { id: 'nutrition', label: 'Athletes', shortLabel: 'Nutrition', icon: Apple, group: 'Nutrition' },
+    { id: 'nutrition-queue', label: 'Requests', shortLabel: 'Requests', icon: ClipboardList, group: 'Nutrition' },
+    { id: 'nutrition-templates', label: 'Templates', shortLabel: 'Templates', icon: BookOpen, group: 'Nutrition' },
   ],
 };
 
@@ -167,9 +178,15 @@ const NAV_TITLES: Record<NavSection, string> = {
   'my-results': 'My Results',
   'my-rosters': 'My Rosters',
   'nutrition-admin': 'Nutrition',
-  'nutrition-queue': 'Nutrition queue',
-  nutrition: 'Nutrition',
+  'nutrition-queue': 'Requests',
+  nutrition: 'Athletes',
+  'nutrition-templates': 'Templates',
   'my-nutrition': 'Nutrition',
+  'psychology-admin': 'Psychology',
+  'psychology-queue': 'Psychology queue',
+  'psychology-tests': 'Questionnaires',
+  'my-psychology': 'Psychology',
+  safeguarding: 'Safeguarding',
   'access-denied': 'Access Denied',
 };
 
@@ -263,6 +280,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     demoClock,
     darkMode,
     notifications,
+    psychology,
     simulatedViewState,
     libraryBuilderContext,
     libraryReturnTarget,
@@ -279,13 +297,26 @@ export function AppShell({ children }: { children: ReactNode }) {
     simulateEvent,
     setSimulatedViewState,
     triggerFailNextResultSave,
+    psychRunEscalations,
   } = useAmsStore();
 
+  // Psychology fallback: a risk flag not opened within 4 h escalates to the Safeguarding Lead(s).
+  useEffect(() => {
+    psychRunEscalations();
+  }, [demoClock, psychRunEscalations]);
+
   const activeUser = users.find((u) => u.id === activeUserId)!;
-  const navItems = NAV_BY_ROLE[activeRole];
+  // Safeguarding Lead is a user attribute: the item follows the user into every role (E18).
+  const navItems = isSafeguardingLeadAnywhere(psychology, activeUserId)
+    ? [
+        ...NAV_BY_ROLE[activeRole],
+        { id: 'safeguarding' as NavSection, label: 'Safeguarding', shortLabel: 'Safeguard', icon: LifeBuoy },
+      ]
+    : NAV_BY_ROLE[activeRole];
   const showLibrary = canViewLibrary(activeRole);
   const showLibrarySettings = canManageLibrarySettings(activeRole);
   const isLibraryActive = activeNav.startsWith('library-');
+  const [nutritionGroupOpen, setNutritionGroupOpen] = useState(true);
   const librarySubItems: Array<{
     id:
       | 'library-overview'
@@ -403,9 +434,63 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         <nav className="flex-1 space-y-1 p-2.5" aria-label="Primary navigation">
-          {navItems.map((item) => {
+          {navItems.map((item, idx) => {
             const Icon = item.icon;
             const active = activeNav === item.id;
+            if (item.group) {
+              // Render the whole group once, at its first item.
+              if (navItems.findIndex((n) => n.group === item.group) !== idx) return null;
+              const children = navItems.filter((n) => n.group === item.group);
+              const groupActive = children.some((n) => n.id === activeNav);
+              const open = nutritionGroupOpen || groupActive;
+              return (
+                <div key={`group-${item.group}`} className="space-y-0.5">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => (sidebarCollapsed ? setNav(children[0].id) : setNutritionGroupOpen((o) => !o))}
+                    className={cn(
+                      'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors cursor-pointer',
+                      groupActive
+                        ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
+                    )}
+                    title={sidebarCollapsed ? item.group : undefined}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <Apple className="h-4 w-4 shrink-0" />
+                      {!sidebarCollapsed && <span className="truncate">{item.group}</span>}
+                    </span>
+                    {!sidebarCollapsed &&
+                      (open ? (
+                        <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                      ) : (
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                      ))}
+                  </button>
+                  {!sidebarCollapsed && open && (
+                    <div className="ml-4 space-y-0.5 border-l border-slate-200 pl-3 dark:border-slate-800">
+                      {children.map((sub) => (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          aria-current={activeNav === sub.id ? 'page' : undefined}
+                          onClick={() => setNav(sub.id)}
+                          className={cn(
+                            'flex min-h-[36px] w-full items-center rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                            activeNav === sub.id
+                              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
+                          )}
+                        >
+                          {sub.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            }
             return (
               <button
                 key={item.id}
@@ -814,7 +899,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-1.5">
             <span>Khelo Tech</span>
             <ChevronRight className="h-3.5 w-3.5" />
-            <span>{activeRole}</span>
+            {/* 08f Part E: grouped items read Khelo Tech › {group} › {child} */}
+            <span>{navItems.find((n) => n.id === activeNav)?.group ?? activeRole}</span>
             <ChevronRight className="h-3.5 w-3.5" />
             <span className="font-medium text-slate-900 dark:text-slate-100">
               {NAV_TITLES[activeNav]}

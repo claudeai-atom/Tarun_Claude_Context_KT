@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
   CartesianGrid,
-  Legend,
+  LabelList,
   Line,
   LineChart,
   ResponsiveContainer,
   Tooltip as RechartsTooltip,
   XAxis,
   YAxis,
+  type LabelProps,
 } from 'recharts';
 import {
   formatResultValue,
@@ -29,6 +30,102 @@ import type {
   TrainingSession,
 } from '../../types/ams';
 import { ChartCard } from '../library/LibraryPrimitives';
+import { ShowAllList, StatTile } from './NutritionPrimitives';
+
+// Existing hues kept; series are told apart by line style + a direct label, never hue alone.
+const SERIES_STYLE = {
+  solid: { stroke: '#4f46e5', dash: undefined as string | undefined },
+  dashed: { stroke: '#0284c7', dash: '6 4' },
+  dotted: { stroke: '#64748b', dash: '2 3' },
+} as const;
+
+const AXIS_TICK = { fontSize: 12, fill: '#475569' };
+const AXIS_LABEL_STYLE = { fontSize: 12, fill: '#475569' };
+
+/** Direct label drawn only beside the last point of a line (series name). */
+function lastPointLabel(name: string, lastIndex: number, color: string, dy = 0) {
+  return function LastPointLabel(props: LabelProps) {
+    if (props.index !== lastIndex) return <g />;
+    const x = Number(props.x ?? 0);
+    const y = Number(props.y ?? 0);
+    return (
+      <text x={x + 8} y={y + dy} dy={4} fontSize={12} fontWeight={600} fill={color}>
+        {name}
+      </text>
+    );
+  };
+}
+
+/** Shown in place of a line when there are fewer points than the minimum. */
+function NotEnoughDataFallback({
+  latestValue,
+  latestDate,
+  message,
+  extra,
+}: {
+  latestValue?: ReactNode;
+  latestDate?: string;
+  message: string;
+  extra?: string;
+}) {
+  return (
+    <div className="space-y-2">
+      {latestValue !== undefined && latestDate && (
+        <StatTile value={latestValue} label={`Latest, ${latestDate}`} />
+      )}
+      <p className="text-sm text-slate-600 dark:text-slate-300">{message}</p>
+      {extra && <p className="text-xs text-slate-600 dark:text-slate-300">{extra}</p>}
+    </div>
+  );
+}
+
+/** Plain list-style table: header row + first 8 rows, then "Show all (n)". */
+function TrendTable<T>({
+  columns,
+  rows,
+  rowKey,
+  renderCells,
+}: {
+  columns: { label: string; align?: 'right' }[];
+  rows: T[];
+  rowKey: (row: T) => string;
+  renderCells: (row: T) => ReactNode[];
+}) {
+  const gridStyle = { gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` };
+  return (
+    <div className="text-sm">
+      <div
+        className="grid gap-2 border-b border-slate-200 pb-1.5 text-xs font-medium text-slate-600 dark:border-slate-800 dark:text-slate-300"
+        style={gridStyle}
+      >
+        {columns.map((c) => (
+          <div key={c.label} className={c.align === 'right' ? 'text-right' : undefined}>
+            {c.label}
+          </div>
+        ))}
+      </div>
+      <ShowAllList
+        items={rows}
+        renderItem={(row) => (
+          <div
+            key={rowKey(row)}
+            className="grid gap-2 border-b border-slate-100 py-1.5 dark:border-slate-800"
+            style={gridStyle}
+          >
+            {renderCells(row).map((cell, i) => (
+              <div
+                key={columns[i]?.label ?? i}
+                className={`min-w-0 break-words ${columns[i]?.align === 'right' ? 'text-right' : ''}`}
+              >
+                {cell}
+              </div>
+            ))}
+          </div>
+        )}
+      />
+    </div>
+  );
+}
 
 export function NutritionTrendsRow({
   athlete,
@@ -173,13 +270,18 @@ export function NutritionTrendsRow({
   const currentAvail = availabilityPoints[availabilityPoints.length - 1];
   const latestAnthroPoint = activeAnthro?.points[activeAnthro.points.length - 1];
 
+  const hooperLast = hooperPoints.length - 1;
+  const loadLast = loadPoints.length - 1;
+  const availLast = availabilityPoints.length - 1;
+  const fitDays = availabilityPoints.filter((p) => p.status === 'Fit').length;
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
           Nutrition trends
         </h3>
-        <span className="text-[11px] text-slate-500">
+        <span className="text-xs text-slate-600 dark:text-slate-300">
           Separate monitoring trends with source and date · No combined score
         </span>
       </div>
@@ -188,31 +290,73 @@ export function NutritionTrendsRow({
         {/* 1. Hooper trend */}
         <ChartCard
           title="Morning Check (Hooper)"
-          subtitle={`Source: Morning Check${
-            latestHooper ? ` · Latest ${formatDateCompact(latestHooper.date)}` : ''
-          }`}
+          subtitle="Source: Morning Check · 1–7 scale, higher = greater strain"
           summary={
-            hooperPoints.length === 0
+            !latestHooper
               ? 'No Morning Check entries in the last 14 days.'
-              : `${hooperPoints.length} check-in days recorded (1–7 scale, higher = greater strain).`
+              : `Latest Sleep ${latestHooper.Sleep}, Fatigue ${latestHooper.Fatigue}, Soreness ${latestHooper.Soreness} on ${formatDateCompact(latestHooper.date)}; ${hooperPoints.length} entries in 14 days.`
           }
           chartSlot={
             hooperPoints.length < 4 ? (
-              <div className="flex h-[200px] items-center justify-center rounded-lg border border-dashed border-slate-200 text-xs text-slate-500 dark:border-slate-800">
-                Not enough data (at least 4 entries needed for a trend line)
-              </div>
+              <NotEnoughDataFallback
+                latestValue={
+                  latestHooper
+                    ? `Sleep ${latestHooper.Sleep} · Fatigue ${latestHooper.Fatigue} · Soreness ${latestHooper.Soreness}`
+                    : undefined
+                }
+                latestDate={latestHooper ? formatDateCompact(latestHooper.date) : undefined}
+                message="Not enough data (at least 4 entries needed for a trend line)"
+              />
             ) : (
-              <div className="h-[220px]">
+              <div className="h-[240px]">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={hooperPoints}>
+                  <LineChart
+                    data={hooperPoints}
+                    accessibilityLayer
+                    margin={{ top: 12, right: 72, bottom: 20, left: 4 }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="label" tick={{ fontSize: 10 }} />
-                    <YAxis domain={[1, 7]} tick={{ fontSize: 10 }} />
+                    <XAxis
+                      dataKey="label"
+                      tick={AXIS_TICK}
+                      label={{ value: 'Date (MM-DD)', position: 'insideBottom', offset: -12, style: AXIS_LABEL_STYLE }}
+                    />
+                    <YAxis
+                      domain={[1, 7]}
+                      tick={AXIS_TICK}
+                      width={44}
+                      label={{ value: 'Score (1–7)', angle: -90, position: 'insideLeft', style: AXIS_LABEL_STYLE }}
+                    />
                     <RechartsTooltip />
-                    <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Line type="monotone" dataKey="Sleep" stroke="#4f46e5" strokeWidth={2} />
-                    <Line type="monotone" dataKey="Fatigue" stroke="#0284c7" strokeWidth={1.75} />
-                    <Line type="monotone" dataKey="Soreness" stroke="#64748b" strokeWidth={1.75} />
+                    <Line
+                      type="monotone"
+                      dataKey="Sleep"
+                      stroke={SERIES_STYLE.solid.stroke}
+                      strokeWidth={2}
+                      isAnimationActive={false}
+                    >
+                      <LabelList content={lastPointLabel('Sleep', hooperLast, SERIES_STYLE.solid.stroke, -10)} />
+                    </Line>
+                    <Line
+                      type="monotone"
+                      dataKey="Fatigue"
+                      stroke={SERIES_STYLE.dashed.stroke}
+                      strokeDasharray={SERIES_STYLE.dashed.dash}
+                      strokeWidth={2}
+                      isAnimationActive={false}
+                    >
+                      <LabelList content={lastPointLabel('Fatigue', hooperLast, SERIES_STYLE.dashed.stroke, 2)} />
+                    </Line>
+                    <Line
+                      type="monotone"
+                      dataKey="Soreness"
+                      stroke={SERIES_STYLE.dotted.stroke}
+                      strokeDasharray={SERIES_STYLE.dotted.dash}
+                      strokeWidth={2}
+                      isAnimationActive={false}
+                    >
+                      <LabelList content={lastPointLabel('Soreness', hooperLast, SERIES_STYLE.dotted.stroke, 14)} />
+                    </Line>
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -220,72 +364,74 @@ export function NutritionTrendsRow({
           }
           tableSlot={
             hooperPoints.length === 0 ? (
-              <div className="py-6 text-center text-xs text-slate-500">Not enough data</div>
+              <p className="py-6 text-center text-sm text-slate-600 dark:text-slate-300">Not enough data</p>
             ) : (
-              <div className="max-h-[220px] overflow-y-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 text-[11px] text-slate-500 dark:border-slate-800">
-                    <tr>
-                      <th className="py-1.5 pr-3">Date</th>
-                      <th className="py-1.5 px-2 text-right">Sleep</th>
-                      <th className="py-1.5 px-2 text-right">Fatigue</th>
-                      <th className="py-1.5 px-2 text-right">Soreness</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {[...hooperPoints].reverse().map((row) => (
-                      <tr key={row.date}>
-                        <td className="py-1.5 pr-3 font-mono tabular-nums">{row.date}</td>
-                        <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                          {row.Sleep}
-                        </td>
-                        <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                          {row.Fatigue}
-                        </td>
-                        <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                          {row.Soreness}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <TrendTable
+                columns={[
+                  { label: 'Date' },
+                  { label: 'Sleep', align: 'right' },
+                  { label: 'Fatigue', align: 'right' },
+                  { label: 'Soreness', align: 'right' },
+                ]}
+                rows={[...hooperPoints].reverse()}
+                rowKey={(row) => row.date}
+                renderCells={(row) => [
+                  <span className="font-mono tabular-nums">{row.date}</span>,
+                  <span className="font-mono tabular-nums">{row.Sleep}</span>,
+                  <span className="font-mono tabular-nums">{row.Fatigue}</span>,
+                  <span className="font-mono tabular-nums">{row.Soreness}</span>,
+                ]}
+              />
             )
           }
         />
 
         {/* 2. Session load trend ("Load, not calories") */}
         <ChartCard
-          title="Session load · Load, not calories"
-          subtitle={`Source: Staff-rated Load (public sessions)${
-            latestLoad ? ` · Latest ${formatDateCompact(latestLoad.date)}` : ` · ${today}`
-          }`}
+          title="Session load"
+          subtitle="Load, not calories"
           summary={
-            loadPoints.length === 0
+            !latestLoad
               ? 'No rated public sessions recorded in the last 28 days.'
-              : `${loadPoints.length} training days with staff-rated effort × minutes (AU). Load, not calories.`
+              : `Latest Load ${latestLoad.Load} AU on ${formatDateCompact(latestLoad.date)}; ${loadPoints.length} training days with staff-rated effort × minutes (public sessions) in 28 days.`
           }
           chartSlot={
             loadPoints.length < 4 ? (
-              <div className="flex h-[200px] items-center justify-center rounded-lg border border-dashed border-slate-200 text-xs text-slate-500 dark:border-slate-800">
-                Not enough data (at least 4 session days needed for a trend line)
-              </div>
+              <NotEnoughDataFallback
+                latestValue={latestLoad ? `${latestLoad.Load} AU` : undefined}
+                latestDate={latestLoad ? formatDateCompact(latestLoad.date) : undefined}
+                message="Not enough data (at least 4 session days needed for a trend line)"
+              />
             ) : (
-              <div className="h-[220px]">
+              <div className="h-[240px]">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={loadPoints}>
+                  <LineChart
+                    data={loadPoints}
+                    accessibilityLayer
+                    margin={{ top: 12, right: 72, bottom: 20, left: 4 }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="label" tick={{ fontSize: 10 }} />
-                    <YAxis tick={{ fontSize: 10 }} />
+                    <XAxis
+                      dataKey="label"
+                      tick={AXIS_TICK}
+                      label={{ value: 'Date (MM-DD)', position: 'insideBottom', offset: -12, style: AXIS_LABEL_STYLE }}
+                    />
+                    <YAxis
+                      tick={AXIS_TICK}
+                      width={52}
+                      label={{ value: 'Load (AU)', angle: -90, position: 'insideLeft', style: AXIS_LABEL_STYLE }}
+                    />
                     <RechartsTooltip />
-                    <Legend wrapperStyle={{ fontSize: 11 }} />
                     <Line
                       type="monotone"
                       dataKey="Load"
                       name="Load (AU)"
-                      stroke="#4f46e5"
+                      stroke={SERIES_STYLE.solid.stroke}
                       strokeWidth={2}
-                    />
+                      isAnimationActive={false}
+                    >
+                      <LabelList content={lastPointLabel('Load', loadLast, SERIES_STYLE.solid.stroke)} />
+                    </Line>
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -293,32 +439,22 @@ export function NutritionTrendsRow({
           }
           tableSlot={
             loadPoints.length === 0 ? (
-              <div className="py-6 text-center text-xs text-slate-500">Not enough data</div>
+              <p className="py-6 text-center text-sm text-slate-600 dark:text-slate-300">Not enough data</p>
             ) : (
-              <div className="max-h-[220px] overflow-y-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 text-[11px] text-slate-500 dark:border-slate-800">
-                    <tr>
-                      <th className="py-1.5 pr-3">Date</th>
-                      <th className="py-1.5 px-2 text-right">Sessions</th>
-                      <th className="py-1.5 pl-2 text-right">Load (AU)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {[...loadPoints].reverse().map((row) => (
-                      <tr key={row.date}>
-                        <td className="py-1.5 pr-3 font-mono tabular-nums">{row.date}</td>
-                        <td className="py-1.5 px-2 text-right font-mono tabular-nums">
-                          {row.sessions}
-                        </td>
-                        <td className="py-1.5 pl-2 text-right font-mono tabular-nums">
-                          {row.Load} AU
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <TrendTable
+                columns={[
+                  { label: 'Date' },
+                  { label: 'Sessions', align: 'right' },
+                  { label: 'Load (AU)', align: 'right' },
+                ]}
+                rows={[...loadPoints].reverse()}
+                rowKey={(row) => row.date}
+                renderCells={(row) => [
+                  <span className="font-mono tabular-nums">{row.date}</span>,
+                  <span className="font-mono tabular-nums">{row.sessions}</span>,
+                  <span className="font-mono tabular-nums">{row.Load} AU</span>,
+                ]}
+              />
             )
           }
         />
@@ -326,24 +462,35 @@ export function NutritionTrendsRow({
         {/* 3. Availability trend */}
         <ChartCard
           title="Training availability"
-          subtitle={`Source: Availability · ${formatDateCompact(today)}`}
-          summary={`Current status: ${currentAvail?.status ?? 'Fit'} (2 = Fit, 1 = Restricted, 0 = Unfit).`}
+          subtitle="Source: Availability · last 10 days"
+          summary={`Current status: ${currentAvail?.status ?? 'Fit'} on ${formatDateCompact(today)}; Fit on ${fitDays} of ${availabilityPoints.length} days (2 = Fit, 1 = Restricted, 0 = Unfit).`}
           chartSlot={
             availabilityPoints.length < 4 ? (
-              <div className="flex h-[200px] items-center justify-center rounded-lg border border-dashed border-slate-200 text-xs text-slate-500 dark:border-slate-800">
-                Not enough data
-              </div>
+              <NotEnoughDataFallback
+                latestValue={currentAvail?.status}
+                latestDate={currentAvail ? formatDateCompact(currentAvail.date) : undefined}
+                message="Not enough data"
+              />
             ) : (
-              <div className="h-[220px]">
+              <div className="h-[240px]">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={availabilityPoints}>
+                  <LineChart
+                    data={availabilityPoints}
+                    accessibilityLayer
+                    margin={{ top: 12, right: 96, bottom: 20, left: 4 }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="label" tick={{ fontSize: 10 }} />
+                    <XAxis
+                      dataKey="label"
+                      tick={AXIS_TICK}
+                      label={{ value: 'Date (MM-DD)', position: 'insideBottom', offset: -12, style: AXIS_LABEL_STYLE }}
+                    />
                     <YAxis
                       domain={[0, 2]}
                       ticks={[0, 1, 2]}
                       tickFormatter={(v) => (v === 2 ? 'Fit' : v === 1 ? 'Restr' : 'Unfit')}
-                      tick={{ fontSize: 10 }}
+                      tick={AXIS_TICK}
+                      width={52}
                     />
                     <RechartsTooltip
                       formatter={(val) =>
@@ -360,47 +507,39 @@ export function NutritionTrendsRow({
                       name="Availability"
                       stroke="#475569"
                       strokeWidth={2}
-                    />
+                      isAnimationActive={false}
+                    >
+                      <LabelList content={lastPointLabel('Availability', availLast, '#475569')} />
+                    </Line>
                   </LineChart>
                 </ResponsiveContainer>
               </div>
             )
           }
           tableSlot={
-            <div className="max-h-[220px] overflow-y-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 text-[11px] text-slate-500 dark:border-slate-800">
-                  <tr>
-                    <th className="py-1.5 pr-3">Date</th>
-                    <th className="py-1.5 pl-2">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {[...availabilityPoints].reverse().map((row) => (
-                    <tr key={row.date}>
-                      <td className="py-1.5 pr-3 font-mono tabular-nums">{row.date}</td>
-                      <td className="py-1.5 pl-2">{row.status}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <TrendTable
+              columns={[{ label: 'Date' }, { label: 'Status' }]}
+              rows={[...availabilityPoints].reverse()}
+              rowKey={(row) => row.date}
+              renderCells={(row) => [
+                <span className="font-mono tabular-nums">{row.date}</span>,
+                <span>{row.status}</span>,
+              ]}
+            />
           }
         />
 
         {/* 4. Published Anthropometry */}
         <ChartCard
           title="Published anthropometry"
-          subtitle={`Source: Sports Science Library${
-            latestAnthroPoint ? ` · Latest ${latestAnthroPoint.label}` : ''
-          }`}
+          subtitle="Source: Sports Science Library"
           headerExtra={
             anthroSeriesList.length > 1 ? (
               <select
                 aria-label="Select anthropometry measure"
                 value={activeAnthro?.test.id ?? ''}
                 onChange={(e) => setSelectedAnthroId(e.target.value)}
-                className="h-7 rounded-lg border border-slate-200 bg-white px-2 text-[11px] dark:border-slate-700 dark:bg-slate-800"
+                className="min-h-[48px] md:min-h-[44px] max-w-full rounded-lg border border-slate-200 bg-white px-2 text-sm dark:border-slate-700 dark:bg-slate-800"
               >
                 {anthroSeriesList.map((s) => (
                   <option key={s.test.id} value={s.test.id}>
@@ -413,38 +552,53 @@ export function NutritionTrendsRow({
           summary={
             !activeAnthro
               ? 'Not published — no published body measures in Sports Science Library.'
-              : `Latest: ${latestAnthroPoint?.formatted ?? '—'} on ${latestAnthroPoint?.label} (${latestAnthroPoint?.method}).`
+              : `Latest: ${latestAnthroPoint?.formatted ?? '—'} on ${latestAnthroPoint?.label} (${latestAnthroPoint?.method}); ${activeAnthro.points.length} published result${activeAnthro.points.length === 1 ? '' : 's'}.`
           }
           chartSlot={
             !activeAnthro ? (
-              <div className="flex h-[200px] items-center justify-center rounded-lg border border-dashed border-slate-200 text-xs text-slate-500 dark:border-slate-800">
-                Not published
-              </div>
+              <p className="py-6 text-center text-sm text-slate-600 dark:text-slate-300">Not published</p>
             ) : activeAnthro.points.length < 4 ? (
-              <div className="flex h-[200px] flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-slate-200 px-4 text-center text-xs text-slate-500 dark:border-slate-800">
-                <span>
-                  Not enough data for line chart ({activeAnthro.points.length} published result
-                  {activeAnthro.points.length === 1 ? '' : 's'}; 4 needed)
-                </span>
-                <span className="text-[11px] text-slate-400">
-                  Switch to Table view to see all published values, dates, and methods.
-                </span>
-              </div>
+              <NotEnoughDataFallback
+                latestValue={latestAnthroPoint?.formatted}
+                latestDate={latestAnthroPoint?.label}
+                message={`Not enough data for line chart (${activeAnthro.points.length} published result${
+                  activeAnthro.points.length === 1 ? '' : 's'
+                }; 4 needed)`}
+                extra="Switch to Table view to see all published values, dates, and methods."
+              />
             ) : (
-              <div className="h-[220px]">
+              <div className="h-[240px]">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={activeAnthro.points}>
+                  <LineChart
+                    data={activeAnthro.points}
+                    accessibilityLayer
+                    margin={{ top: 12, right: 24, bottom: 20, left: 4 }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="label" tick={{ fontSize: 10 }} />
-                    <YAxis tick={{ fontSize: 10 }} />
+                    <XAxis
+                      dataKey="label"
+                      tick={AXIS_TICK}
+                      label={{ value: 'Date', position: 'insideBottom', offset: -12, style: AXIS_LABEL_STYLE }}
+                    />
+                    <YAxis
+                      tick={AXIS_TICK}
+                      width={52}
+                      label={{
+                        value: activeAnthro.test.unit,
+                        angle: -90,
+                        position: 'insideLeft',
+                        style: AXIS_LABEL_STYLE,
+                      }}
+                    />
                     <RechartsTooltip />
                     <Line
                       type="monotone"
                       dataKey="value"
                       name={`${activeAnthro.test.name} (${activeAnthro.test.unit})`}
-                      stroke="#4f46e5"
+                      stroke={SERIES_STYLE.solid.stroke}
                       strokeWidth={2}
                       connectNulls
+                      isAnimationActive={false}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -453,112 +607,60 @@ export function NutritionTrendsRow({
           }
           tableSlot={
             !activeAnthro ? (
-              <div className="py-6 text-center text-xs text-slate-500">Not published</div>
+              <p className="py-6 text-center text-sm text-slate-600 dark:text-slate-300">Not published</p>
             ) : (
-              <div className="max-h-[220px] overflow-y-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 text-[11px] text-slate-500 dark:border-slate-800">
-                    <tr>
-                      <th className="py-1.5 pr-3">Date</th>
-                      <th className="py-1.5 px-2">Value</th>
-                      <th className="py-1.5 pl-2">Method</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {[...activeAnthro.points].reverse().map((pt) => (
-                      <tr key={pt.id}>
-                        <td className="py-1.5 pr-3 font-mono tabular-nums">{pt.date}</td>
-                        <td className="py-1.5 px-2 font-mono font-semibold tabular-nums">
-                          {pt.formatted}
-                        </td>
-                        <td className="py-1.5 pl-2 text-slate-500">{pt.method}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <TrendTable
+                columns={[{ label: 'Date' }, { label: 'Value' }, { label: 'Method' }]}
+                rows={[...activeAnthro.points].reverse()}
+                rowKey={(pt) => pt.id}
+                renderCells={(pt) => [
+                  <span className="font-mono tabular-nums">{pt.date}</span>,
+                  <span className="font-mono font-semibold tabular-nums">{pt.formatted}</span>,
+                  <span className="text-slate-600 dark:text-slate-300">{pt.method}</span>,
+                ]}
+              />
             )
           }
         />
       </div>
 
-      {/* 5. Nutrition check-up goals */}
-      <ChartCard
-        title="Nutrition check-up goals"
-        subtitle={`Source: Nutrition check-up${
-          latestCheckupWithGoals?.submittedAt
-            ? ` · ${formatDateCompact(latestCheckupWithGoals.submittedAt.slice(0, 10))}`
-            : ''
-        }`}
-        summary={
-          goalPoints.length === 0
+      {/* 5. Nutrition check-up goals (list, no chart) */}
+      <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 dark:border-slate-800 dark:bg-slate-900">
+        <div className="space-y-0.5">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            Nutrition check-up goals
+          </h3>
+          <p className="text-xs text-slate-600 dark:text-slate-300">
+            {`Source: Nutrition check-up${
+              latestCheckupWithGoals?.submittedAt
+                ? ` · ${formatDateCompact(latestCheckupWithGoals.submittedAt.slice(0, 10))}`
+                : ''
+            }`}
+          </p>
+        </div>
+        <p className="text-xs text-slate-700 dark:text-slate-300">
+          {goalPoints.length === 0
             ? 'No nutrition check-up goals set yet.'
-            : `${goalPoints.length} active goal${goalPoints.length === 1 ? '' : 's'} with measure and target date.`
-        }
-        minHeightClass="min-h-[140px]"
-        chartSlot={
-          goalPoints.length >= 4 ? (
-            <div className="h-[180px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={goalPoints}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="label" tick={{ fontSize: 10 }} />
-                  <YAxis tick={{ fontSize: 10 }} />
-                  <RechartsTooltip />
-                  <Line type="monotone" dataKey="index" name="Goal" stroke="#4f46e5" strokeWidth={2} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {goalPoints.length === 0 ? (
-                <div className="py-6 text-center text-xs text-slate-500">Not enough data</div>
-              ) : (
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {goalPoints.map((g) => (
-                    <div
-                      key={g.label}
-                      className="rounded-lg border border-slate-200 p-2.5 text-xs dark:border-slate-800"
-                    >
-                      <div className="font-semibold text-slate-900 dark:text-slate-100">
-                        {g.description}
-                      </div>
-                      <div className="mt-1 text-[11px] text-slate-500">
-                        Measure: {g.measure || '—'} · Target date:{' '}
-                        <span className="font-mono tabular-nums">{g.targetDate || '—'}</span>
-                      </div>
-                    </div>
-                  ))}
+            : `${goalPoints.length} active goal${goalPoints.length === 1 ? '' : 's'} with measure and target date.`}
+        </p>
+        {goalPoints.length === 0 ? (
+          <p className="py-4 text-center text-sm text-slate-600 dark:text-slate-300">Not enough data</p>
+        ) : (
+          <ShowAllList
+            items={goalPoints}
+            className="divide-y divide-slate-100 dark:divide-slate-800"
+            renderItem={(g) => (
+              <div key={g.label} className="py-2.5 text-sm">
+                <div className="font-medium text-slate-900 dark:text-slate-100">{g.description}</div>
+                <div className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                  Measure: {g.measure || '—'} · Target date:{' '}
+                  <span className="font-mono tabular-nums">{g.targetDate || '—'}</span>
                 </div>
-              )}
-            </div>
-          )
-        }
-        tableSlot={
-          goalPoints.length === 0 ? (
-            <div className="py-6 text-center text-xs text-slate-500">Not enough data</div>
-          ) : (
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 text-[11px] text-slate-500 dark:border-slate-800">
-                <tr>
-                  <th className="py-1.5 pr-3">Goal</th>
-                  <th className="py-1.5 px-2">Measure</th>
-                  <th className="py-1.5 pl-2">Target date</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {goalPoints.map((g) => (
-                  <tr key={g.label}>
-                    <td className="py-1.5 pr-3 font-medium">{g.description}</td>
-                    <td className="py-1.5 px-2 text-slate-600 dark:text-slate-300">{g.measure}</td>
-                    <td className="py-1.5 pl-2 font-mono tabular-nums">{g.targetDate}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )
-        }
-      />
+              </div>
+            )}
+          />
+        )}
+      </section>
     </div>
   );
 }

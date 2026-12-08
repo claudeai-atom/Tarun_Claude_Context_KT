@@ -26,7 +26,7 @@ import type {
 } from '../types/ams';
 import { NOT_TESTED_REASONS, ROSTER_SPORTS } from '../types/ams';
 import { isRehabSession, isSessionPrivate } from './privacy';
-import { addDays, parseClock, timeToMinutes } from './utils';
+import { addDays, diffDays, parseClock, timeToMinutes } from './utils';
 
 // ==========================================
 // Permission helpers (Stages 1 - 3)
@@ -1088,6 +1088,10 @@ export function isResultWithinEditWindow(
   lateRequests: LateEntryRequest[] = []
 ): boolean {
   if (result.origin === 'Imported') return false;
+  // 08f: an ad-hoc result has no session; its edit window is 7 days from recordedAt.
+  if (result.origin === 'Ad hoc') {
+    return diffDays(result.recordedAt.slice(0, 10), parseClock(demoClock).date) <= 7;
+  }
   if (!result.sessionId) return false;
   const sess = sessions.find((s) => s.id === result.sessionId);
   if (!sess) return false;
@@ -2509,6 +2513,21 @@ export function getAnthropometryGroup(test: LibraryTest): AnthropometryGroup | n
     return 'Breadths';
   }
   return 'Body size';
+}
+
+/**
+ * 08f Part C: who may record an ad-hoc body measure (outside a round). Admin, or a Nutritionist
+ * whose active nutrition assignment covers the athlete. Extends [REC-01].
+ */
+export function canRecordAdHocBodyMeasure(
+  role: Role,
+  test: LibraryTest,
+  athleteId: string,
+  state: { activeUserId: string; nutritionistCoversAthlete: (nutritionistId: string, athleteId: string) => boolean }
+): boolean {
+  if (getAnthropometryGroup(test) === null) return false;
+  if (role === 'Admin') return true;
+  return role === 'Nutritionist' && state.nutritionistCoversAthlete(state.activeUserId, athleteId);
 }
 
 export function getAthletePublishedResults(

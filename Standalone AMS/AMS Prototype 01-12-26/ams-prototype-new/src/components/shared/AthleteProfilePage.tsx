@@ -92,7 +92,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { canCoachSeeAthleteForRequest } from '../../lib/nutritionRules';
 import { AthleteNutritionTab } from '../nutrition/AthleteNutritionTab';
 import { CoachNutritionView } from '../nutrition/CoachNutritionView';
+import { NutritionProfileReadOnly } from '../nutrition/NutritionProfileReadOnly';
 import { CoachNutritionRequestControl } from '../nutrition/NutritionRequestModal';
+import {
+  CoachPsychSupportBlock,
+  PsychologyTabGate,
+  PsychReferControl,
+  useCanSeePsychologyTab,
+} from '../psychology/PsychProfileBits';
 import { MarkAvailabilityModal } from './MarkAvailabilityModal';
 import { WeeklyLoadVsPlanCard } from './WeeklyLoadVsPlanCard';
 
@@ -159,15 +166,19 @@ export function AthleteProfilePage() {
       Boolean(athlete) &&
       canCoachSeeAthleteForRequest(athlete!, activeUserId, rosters));
 
+  // Psychology tab for the Psychologist role; content gated inside (PM decision 2026-12-03).
+  const canSeePsychTab = useCanSeePsychologyTab(athlete);
+
   useEffect(() => {
     const initial =
-      athleteProfileInitialTab === 'nutrition' && !canSeeNutritionTab
+      (athleteProfileInitialTab === 'nutrition' && !canSeeNutritionTab) ||
+      (athleteProfileInitialTab === 'psychology' && !canSeePsychTab)
         ? 'overview'
         : athleteProfileInitialTab || 'overview';
     setActiveTab(initial);
     setPerfSubTab('overview');
     setSelectedDetailTestId('');
-  }, [selectedAthleteId, athleteProfileInitialTab, canSeeNutritionTab]);
+  }, [selectedAthleteId, athleteProfileInitialTab, canSeeNutritionTab, canSeePsychTab]);
 
   if (!athlete) {
     return (
@@ -547,8 +558,11 @@ export function AthleteProfilePage() {
             </Button>
           )}
           <CoachNutritionRequestControl athlete={athlete} />
+          <PsychReferControl athlete={athlete} />
         </div>
       </div>
+
+      <CoachPsychSupportBlock athlete={athlete} />
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="flex-wrap h-auto">
@@ -561,6 +575,7 @@ export function AthleteProfilePage() {
           {canSeeNutritionTab && (
             <TabsTrigger value="nutrition">Nutrition</TabsTrigger>
           )}
+          {canSeePsychTab && <TabsTrigger value="psychology">Psychology</TabsTrigger>}
         </TabsList>
 
         {/* 1. OVERVIEW */}
@@ -1993,9 +2008,17 @@ export function AthleteProfilePage() {
           <TabsContent value="nutrition" className="space-y-4 text-xs">
             {activeRole === 'Coach' ? (
               <CoachNutritionView athlete={athlete} />
+            ) : activeRole === 'Nutritionist' ? (
+              <NutritionProfileReadOnly athlete={athlete} />
             ) : (
               <AthleteNutritionTab athlete={athlete} />
             )}
+          </TabsContent>
+        )}
+
+        {canSeePsychTab && (
+          <TabsContent value="psychology" className="space-y-4">
+            <PsychologyTabGate athlete={athlete} />
           </TabsContent>
         )}
       </Tabs>

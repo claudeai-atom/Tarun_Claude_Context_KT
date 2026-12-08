@@ -1,21 +1,9 @@
-import {
-  Archive,
-  CheckCircle2,
-  Clock,
-  CopyPlus,
-  Edit3,
-  Eye,
-  Lock,
-  Plus,
-  Trash2,
-} from 'lucide-react';
+import { Edit3, Eye, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import {
-  canRoleApproveOrRetireTemplate,
-  canRoleEditTemplates,
-} from '../../lib/nutritionRules';
+import { canRoleEditTemplates } from '../../lib/nutritionRules';
 import { showActionToast, showErrorToast } from '../../lib/toast';
 import { formatDateCompact } from '../../lib/utils';
+import { formatMealTiming, formatQuantity } from '../../lib/nutritionUnits';
 import { useAmsStore } from '../../store/useAmsStore';
 import {
   ALLERGEN_OPTIONS,
@@ -39,21 +27,45 @@ import {
   type DataTableColumn,
 } from '../library/LibraryPrimitives';
 import { Button } from '../ui/button';
-import { Card, CardContent } from '../ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
+import { MealTimingPicker, NutritionStatusChip, QuantityInput, type NutritionStatusKind } from './NutritionPrimitives';
+import { SquadPlanSheet, type SquadPlanPreset } from './SquadPlanSheet';
+
+const TEMPLATE_STATUS_KIND: Record<NutritionTemplate['status'], NutritionStatusKind> = {
+  Active: 'confirmed',
+  Retired: 'no-data',
+};
+
+const FIELD_CLS =
+  'w-full min-h-[48px] md:min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800';
+const ROW_BTN_CLS = 'min-h-[48px] md:min-h-[44px]';
 
 export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolean }) {
   const {
     activeRole,
     nutritionTemplates,
+    nutritionPlans,
+    athletes,
     saveNutritionTemplate,
-    createNewVersionFromApprovedTemplate,
-    approveNutritionTemplate,
     retireNutritionTemplate,
+    updatePlansFromTemplate,
   } = useAmsStore();
+  const [squadPreset, setSquadPreset] = useState<SquadPlanPreset | null>(null);
+  const [updateTarget, setUpdateTarget] = useState<NutritionTemplate | null>(null);
+  // C9: plans built from an older version of an Active template.
+  const stalePlansFor = (t: NutritionTemplate) =>
+    nutritionPlans.filter(
+      (p) =>
+        (p.status === 'Published' || p.status === 'Draft') &&
+        (p.sourceTemplates ?? []).some((st) => st.templateId === t.id && st.version < t.version)
+    );
+  const staleTemplates = nutritionTemplates
+    .filter((t) => t.status === 'Active')
+    .map((t) => ({ t, plans: stalePlansFor(t) }))
+    .filter((x) => x.plans.length > 0);
 
+  // The Nutritionist creates, edits and retires templates. No approval step.
   const canEdit = canRoleEditTemplates(activeRole);
-  const canApproveOrRetire = canRoleApproveOrRetireTemplate(activeRole);
 
   const [showRetired, setShowRetired] = useState(false);
   const [builderOpen, setBuilderOpen] = useState(false);
@@ -62,7 +74,6 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
 
   // Builder state
   const [editingTemplateId, setEditingTemplateId] = useState<string | undefined>(undefined);
-  const [editingFromApproved, setEditingFromApproved] = useState(false);
   const [builderTab, setBuilderTab] = useState<'base' | 'prefs' | 'notes'>('base');
   const [name, setName] = useState('');
   const [dayType, setDayType] = useState<NutritionDayType>('Hard');
@@ -79,23 +90,18 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }, [nutritionTemplates, showRetired]);
 
-  if (!canApproveOrRetire) {
+  if (!canEdit) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-          <Lock className="h-5 w-5 text-slate-500 mb-2" />
-          <h3 className="text-sm font-semibold">Not available</h3>
-          <p className="mt-1 text-xs text-slate-500">
-            Only Nutritionist and Admin can view nutrition templates.
-          </p>
-        </CardContent>
-      </Card>
+      <LibraryEmptyState
+        variant="not-available"
+        title="Not available"
+        description="Only a Nutritionist can manage nutrition templates."
+      />
     );
   }
 
   const openCreateBuilder = () => {
     setEditingTemplateId(undefined);
-    setEditingFromApproved(false);
     setBuilderTab('base');
     setName('');
     setDayType('Hard');
@@ -104,7 +110,7 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
       {
         id: `slot-${Date.now()}`,
         slotName: 'Breakfast',
-        timeOffset: '08:00',
+        timing: { mode: 'Clock', time: '08:00' },
         items: [],
       },
     ]);
@@ -121,7 +127,6 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
 
   const openEditBuilder = (tpl: NutritionTemplate) => {
     setEditingTemplateId(tpl.id);
-    setEditingFromApproved(tpl.status === 'Approved');
     setBuilderTab('base');
     setName(tpl.name);
     setDayType(tpl.dayType);
@@ -148,7 +153,7 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
       {
         id: `slot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         slotName: 'Meal slot',
-        timeOffset: '',
+        timing: { mode: 'Relative', anchor: 'Before training', minutes: 60 },
         items: [],
       },
     ]);
@@ -158,7 +163,8 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
     const newItem: NutritionMealItem = {
       id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       foodGroup: '',
-      householdPortion: '',
+      quantity: 100,
+      unit: 'g',
       allergenTags: [],
       preferenceTag: preference,
     };
@@ -221,9 +227,10 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
       return;
     }
     showActionToast(
-      editingFromApproved
-        ? 'Created new Draft version from approved template.'
-        : 'Template saved.'
+      editingTemplateId
+        ? 'Template updated. Plans already published keep their own copy.'
+        : 'Template saved. It is ready to use in plans.',
+      false
     );
     setBuilderOpen(false);
   };
@@ -235,7 +242,7 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
       render: (t) => (
         <div>
           <div className="font-medium text-slate-900 dark:text-slate-100">{t.name}</div>
-          <div className="text-[11px] text-slate-500">
+          <div className="text-xs text-slate-600 dark:text-slate-300">
             {t.slots.length} meal slot{t.slots.length === 1 ? '' : 's'}
           </div>
         </div>
@@ -255,19 +262,7 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
       key: 'status',
       header: 'Status',
       render: (t) => (
-        <StatusChip
-          label={t.status}
-          tone={t.status === 'Approved' ? 'indigo' : 'neutral'}
-          icon={
-            t.status === 'Approved' ? (
-              <CheckCircle2 className="h-3 w-3" />
-            ) : t.status === 'Retired' ? (
-              <Archive className="h-3 w-3" />
-            ) : (
-              <Clock className="h-3 w-3" />
-            )
-          }
-        />
+        <NutritionStatusChip kind={TEMPLATE_STATUS_KIND[t.status]} label={t.status} />
       ),
     },
     {
@@ -282,89 +277,52 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
       render: (t) => <span>{t.authorName}</span>,
     },
     {
-      key: 'approved',
-      header: 'Approved by',
-      render: (t) =>
-        t.approvedByName ? (
-          <div className="text-[11px] text-slate-600 dark:text-slate-300">
-            <div>{t.approvedByName}</div>
-            <div className="font-mono text-slate-400">
-              {t.approvedAt ? formatDateCompact(t.approvedAt.slice(0, 10)) : ''}
-            </div>
-          </div>
-        ) : (
-          <span className="text-slate-400">—</span>
-        ),
-    },
-    {
       key: 'actions',
       header: 'Actions',
       render: (t) => (
         <div
-          className="flex flex-wrap items-center gap-1.5"
+          className="flex flex-wrap items-center gap-2"
           onClick={(e) => e.stopPropagation()}
         >
           <Button
             type="button"
             size="sm"
             variant="outline"
-            className="h-7 text-[11px]"
+            className={ROW_BTN_CLS}
             onClick={() => setViewTemplate(t)}
           >
-            <Eye className="h-3 w-3" />
+            <Eye className="h-4 w-4" aria-hidden="true" />
             <span>View</span>
           </Button>
-          {canEdit && t.status === 'Draft' && (
+          {canEdit && t.status === 'Active' && (
             <Button
               type="button"
               size="sm"
               variant="outline"
-              className="h-7 text-[11px]"
+              className={ROW_BTN_CLS}
               onClick={() => openEditBuilder(t)}
             >
-              <Edit3 className="h-3 w-3" />
+              <Edit3 className="h-4 w-4" aria-hidden="true" />
               <span>Edit</span>
             </Button>
           )}
-          {canEdit && t.status === 'Approved' && (
+          {canEdit && t.status === 'Active' && (
             <Button
               type="button"
               size="sm"
               variant="outline"
-              className="h-7 text-[11px]"
-              onClick={() => {
-                const res = createNewVersionFromApprovedTemplate(t.id);
-                if (!res.ok) {
-                  showErrorToast(res.error ?? 'Could not create new version.');
-                  return;
-                }
-                showActionToast('Created new Draft version.');
-              }}
+              className={ROW_BTN_CLS}
+              onClick={() => setSquadPreset({ templateId: t.id })}
             >
-              <CopyPlus className="h-3 w-3" />
-              <span>New version</span>
+              Apply to athletes
             </Button>
           )}
-          {canApproveOrRetire && t.status === 'Draft' && (
-            <Button
-              type="button"
-              size="sm"
-              className="h-7 text-[11px]"
-              onClick={() => {
-                const res = approveNutritionTemplate(t.id);
-                if (!res.ok) showErrorToast(res.error ?? 'Could not approve template.');
-                else showActionToast('Template approved.');
-              }}
-            >
-              Approve
-            </Button>
-          )}
-          {canApproveOrRetire && t.status !== 'Retired' && (
+          {canEdit && t.status !== 'Retired' && (
             <Button
               type="button"
               size="sm"
               variant="outline"
-              className="h-7 text-[11px]"
+              className={ROW_BTN_CLS}
               onClick={() => setRetireTarget(t)}
             >
               Retire
@@ -376,15 +334,15 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
   ];
 
   return (
-    <div className="space-y-4 text-xs">
+    <div className="space-y-4 text-sm">
       {!embedded && (
         <PageHeader
           title="Templates"
-          subtitle="Demo data · Food groups and household portions only — no nutrient values or calories. Retired templates stay hidden from plan selection."
+          subtitle="Demo data · Food groups with metric amounts (g, ml, piece) and timings. No calories. Retired templates stay hidden from plan selection."
           actions={
             canEdit ? (
-              <Button type="button" size="sm" onClick={openCreateBuilder}>
-                <Plus className="h-3.5 w-3.5" />
+              <Button type="button" className={ROW_BTN_CLS} onClick={openCreateBuilder}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>Create template</span>
               </Button>
             ) : undefined
@@ -392,12 +350,28 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
         />
       )}
 
+      {canEdit &&
+        staleTemplates.map(({ t, plans }) => (
+          <div
+            key={t.id}
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 px-4 py-3 dark:border-indigo-900 dark:bg-indigo-950/30"
+          >
+            <span className="font-medium text-slate-900 dark:text-slate-100">
+              {plans.length} {plans.length === 1 ? 'plan uses' : 'plans use'} the previous version of {t.name}
+            </span>
+            <Button type="button" className={ROW_BTN_CLS} onClick={() => setUpdateTarget(t)}>
+              Update plans
+            </Button>
+          </div>
+        ))}
+
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <StatusChip label="Demo data" tone="neutral" />
-          <label className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 cursor-pointer">
+          <label className="inline-flex min-h-[48px] md:min-h-[44px] items-center gap-2 text-slate-600 dark:text-slate-300 cursor-pointer">
             <input
               type="checkbox"
+              className="h-4 w-4"
               checked={showRetired}
               onChange={(e) => setShowRetired(e.target.checked)}
             />
@@ -405,8 +379,8 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
           </label>
         </div>
         {embedded && canEdit && (
-          <Button type="button" size="sm" onClick={openCreateBuilder}>
-            <Plus className="h-3.5 w-3.5" />
+          <Button type="button" className={ROW_BTN_CLS} onClick={openCreateBuilder}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Create template</span>
           </Button>
         )}
@@ -420,17 +394,17 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
         renderPhoneCard={(t) => ({
           title: t.name,
           subtitle: `${t.dayType} · ${t.preference} · v${t.version}`,
-          badge: <StatusChip label={t.status} tone={t.status === 'Approved' ? 'indigo' : 'neutral'} />,
+          badge: <NutritionStatusChip kind={TEMPLATE_STATUS_KIND[t.status]} label={t.status} />,
           facts: [
             { label: 'Author', value: t.authorName },
-            { label: 'Approved by', value: t.approvedByName ?? '—' },
+            { label: 'Updated', value: formatDateCompact(t.updatedAt.slice(0, 10)) },
           ],
         })}
         emptySlot={
           <LibraryEmptyState
             variant="nothing-yet"
             title="No templates shown"
-            description="Approved templates can be selected when creating an athlete nutrition plan."
+            description="Create a template once and reuse it when building athlete plans."
           />
         }
       />
@@ -448,33 +422,18 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
         footer={
           viewTemplate && (
             <>
-              {canEdit && viewTemplate.status === 'Approved' && (
+              {canEdit && viewTemplate.status === 'Active' && (
                 <Button
                   type="button"
-                  size="sm"
                   variant="outline"
+                  className={ROW_BTN_CLS}
                   onClick={() => {
                     openEditBuilder(viewTemplate);
                     setViewTemplate(null);
                   }}
                 >
-                  <Edit3 className="h-3.5 w-3.5" />
-                  <span>Edit as new Draft version</span>
-                </Button>
-              )}
-              {canApproveOrRetire && viewTemplate.status === 'Draft' && (
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => {
-                    const res = approveNutritionTemplate(viewTemplate.id);
-                    if (res.ok) {
-                      showActionToast('Template approved.');
-                      setViewTemplate(null);
-                    }
-                  }}
-                >
-                  Approve template
+                  <Edit3 className="h-4 w-4" aria-hidden="true" />
+                  <span>Edit template</span>
                 </Button>
               )}
             </>
@@ -482,15 +441,19 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
         }
       >
         {viewTemplate && (
-          <div className="space-y-4">
+          <div className="space-y-4 text-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <NutritionStatusChip
+                kind={TEMPLATE_STATUS_KIND[viewTemplate.status]}
+                label={viewTemplate.status}
+              />
+              <span className="font-mono text-xs text-slate-600 dark:text-slate-300">
+                v{viewTemplate.version}
+              </span>
+            </div>
             <div className="rounded-lg border border-slate-200 p-3 space-y-1 dark:border-slate-800">
               <div>Author: {viewTemplate.authorName}</div>
-              <div>
-                Approved by: {viewTemplate.approvedByName ?? 'Not yet approved'}
-                {viewTemplate.approvedAt
-                  ? ` (${viewTemplate.approvedAt.replace('T', ' ')})`
-                  : ''}
-              </div>
+              <div>Last updated: {viewTemplate.updatedAt.replace('T', ' ')}</div>
               {viewTemplate.retiredByName && (
                 <div>
                   Retired by: {viewTemplate.retiredByName} (
@@ -508,7 +471,7 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold">{slot.slotName}</span>
-                    <span className="text-[11px] text-slate-500">{slot.timeOffset}</span>
+                    <span className="text-xs text-slate-600 dark:text-slate-300">{formatMealTiming(slot.timing)}</span>
                   </div>
                   {slot.items.map((it) => (
                     <div
@@ -516,8 +479,8 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
                       className="rounded border border-slate-100 bg-slate-50 px-2.5 py-1.5 dark:border-slate-800 dark:bg-slate-800/40"
                     >
                       <div className="font-medium">{it.foodGroup}</div>
-                      <div className="text-[11px] text-slate-500">
-                        Portion: {it.householdPortion} · Preference: {it.preferenceTag}
+                      <div className="text-xs text-slate-600 dark:text-slate-300">
+                        Amount: {formatQuantity(it.quantity, it.unit)} · Preference: {it.preferenceTag}
                         {it.allergenTags.length > 0
                           ? ` · Allergens: ${it.allergenTags.join(', ')}`
                           : ''}
@@ -560,25 +523,23 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
         open={builderOpen}
         onClose={() => setBuilderOpen(false)}
         title={
-          editingFromApproved
-            ? 'New template version (Draft)'
-            : editingTemplateId
+          editingTemplateId
             ? 'Edit template'
             : 'Create template'
         }
-        subtitle="Food groups, household portions, and allergen tags only. Zero nutrient values or calories."
+        subtitle="Food groups, metric amounts, timings and allergen tags. No calories."
         footer={
           <>
             <Button
               type="button"
-              size="sm"
               variant="outline"
+              className={ROW_BTN_CLS}
               onClick={() => setBuilderOpen(false)}
             >
               Cancel
             </Button>
-            <Button type="button" size="sm" onClick={handleSaveTemplate}>
-              {editingFromApproved ? 'Save as new Draft version' : 'Save Draft template'}
+            <Button type="button" className={ROW_BTN_CLS} onClick={handleSaveTemplate}>
+              {editingTemplateId ? 'Save changes' : 'Save template'}
             </Button>
           </>
         }
@@ -587,30 +548,39 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
           value={builderTab}
           onValueChange={(v) => setBuilderTab(v as 'base' | 'prefs' | 'notes')}
         >
-          <TabsList>
-            <TabsTrigger value="base">Base day</TabsTrigger>
-            <TabsTrigger value="prefs">Preference version</TabsTrigger>
-            <TabsTrigger value="notes">Notes</TabsTrigger>
+          <TabsList className="flex w-full flex-wrap h-auto">
+            <TabsTrigger value="base" className="min-h-[44px] text-sm">Base day</TabsTrigger>
+            <TabsTrigger value="prefs" className="min-h-[44px] text-sm">Preference version</TabsTrigger>
+            <TabsTrigger value="notes" className="min-h-[44px] text-sm">Notes</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="base" className="mt-3 space-y-3">
+          <TabsContent value="base" className="mt-3 space-y-4 text-sm">
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              Required fields are marked *
+            </p>
             <div className="space-y-1">
-              <label className="font-medium block">Template name *</label>
+              <label htmlFor="tpl-name" className="text-sm font-medium block">
+                Template name *
+              </label>
               <input
+                id="tpl-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g., Moderate day egg"
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
+                className={FIELD_CLS}
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-4">
               <div className="space-y-1">
-                <label className="font-medium block">Day type</label>
+                <label htmlFor="tpl-day-type" className="text-sm font-medium block">
+                  Day type
+                </label>
                 <select
+                  id="tpl-day-type"
                   value={dayType}
                   onChange={(e) => setDayType(e.target.value as NutritionDayType)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 dark:border-slate-700 dark:bg-slate-800"
+                  className={FIELD_CLS}
                 >
                   {NUTRITION_DAY_TYPES.map((d) => (
                     <option key={d} value={d}>
@@ -620,13 +590,16 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="font-medium block">Preference</label>
+                <label htmlFor="tpl-preference" className="text-sm font-medium block">
+                  Preference
+                </label>
                 <select
+                  id="tpl-preference"
                   value={preference}
                   onChange={(e) =>
                     setPreference(e.target.value as NutritionTemplatePreference)
                   }
-                  className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 dark:border-slate-700 dark:bg-slate-800"
+                  className={FIELD_CLS}
                 >
                   {NUTRITION_TEMPLATE_PREFERENCES.map((p) => (
                     <option key={p} value={p}>
@@ -637,10 +610,10 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
               <span className="font-semibold">Meal slots &amp; food groups</span>
-              <Button type="button" size="sm" variant="outline" onClick={addSlot}>
-                <Plus className="h-3.5 w-3.5" />
+              <Button type="button" variant="outline" className={ROW_BTN_CLS} onClick={addSlot}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>Add meal slot</span>
               </Button>
             </div>
@@ -651,8 +624,10 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
                   key={slot.id}
                   className="rounded-lg border border-slate-200 p-3 space-y-2.5 dark:border-slate-800"
                 >
-                  <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
+                  <div className="grid grid-cols-[1fr_auto] gap-2 items-start">
+                    <div className="grid grid-cols-1 gap-2">
                     <input
+                      aria-label="Slot name"
                       value={slot.slotName}
                       onChange={(e) =>
                         setSlots((prev) =>
@@ -662,29 +637,25 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
                         )
                       }
                       placeholder="Slot name"
-                      className="rounded border border-slate-200 bg-white px-2.5 py-1.5 font-medium dark:border-slate-700 dark:bg-slate-800"
+                      className={`${FIELD_CLS} font-medium`}
                     />
-                    <input
-                      value={slot.timeOffset}
-                      onChange={(e) =>
-                        setSlots((prev) =>
-                          prev.map((s) =>
-                            s.id === slot.id ? { ...s, timeOffset: e.target.value } : s
-                          )
-                        )
+                    <MealTimingPicker
+                      label="Meal timing"
+                      value={slot.timing}
+                      onChange={(timing) =>
+                        setSlots((prev) => prev.map((s) => (s.id === slot.id ? { ...s, timing } : s)))
                       }
-                      placeholder="Time offset (e.g., 45 min before)"
-                      className="rounded border border-slate-200 bg-white px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-800"
                     />
+                    </div>
                     <button
                       type="button"
                       onClick={() =>
                         setSlots((prev) => prev.filter((s) => s.id !== slot.id))
                       }
                       aria-label="Remove slot"
-                      className="p-1 text-slate-400 hover:text-slate-800 cursor-pointer"
+                      className="inline-flex h-12 w-12 md:h-11 md:w-11 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
 
@@ -693,33 +664,33 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
                       key={item.id}
                       className="rounded border border-slate-200 bg-slate-50/60 p-2.5 space-y-2 dark:border-slate-700 dark:bg-slate-800/40"
                     >
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                      <div className="grid grid-cols-1 gap-2">
                         <input
+                          aria-label="Food group"
                           value={item.foodGroup}
                           onChange={(e) =>
                             updateItem(slot.id, item.id, { foodGroup: e.target.value })
                           }
                           placeholder="Food group"
-                          className="rounded border border-slate-200 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900"
+                          className={FIELD_CLS}
                         />
-                        <input
-                          value={item.householdPortion}
-                          onChange={(e) =>
-                            updateItem(slot.id, item.id, {
-                              householdPortion: e.target.value,
-                            })
+                        <QuantityInput
+                          label="Amount"
+                          quantity={item.quantity}
+                          unit={item.unit}
+                          onChange={({ quantity, unit }) =>
+                            updateItem(slot.id, item.id, { quantity: quantity ?? 0, unit })
                           }
-                          placeholder="Household portion (text)"
-                          className="rounded border border-slate-200 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900"
                         />
                         <select
+                          aria-label="Preference tag"
                           value={item.preferenceTag}
                           onChange={(e) =>
                             updateItem(slot.id, item.id, {
                               preferenceTag: e.target.value as NutritionTemplatePreference,
                             })
                           }
-                          className="rounded border border-slate-200 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900"
+                          className={FIELD_CLS}
                         >
                           {NUTRITION_TEMPLATE_PREFERENCES.map((p) => (
                             <option key={p} value={p}>
@@ -728,12 +699,12 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
                           ))}
                         </select>
                       </div>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] text-slate-500">Allergens:</span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Allergens:</span>
                         {ALLERGEN_OPTIONS.map((alg) => (
                           <label
                             key={alg}
-                            className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] cursor-pointer dark:border-slate-700 dark:bg-slate-900"
+                            className="inline-flex min-h-[48px] md:min-h-[44px] items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs cursor-pointer dark:border-slate-700 dark:bg-slate-900"
                           >
                             <input
                               type="checkbox"
@@ -751,10 +722,10 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="h-7 text-[11px]"
+                    className={ROW_BTN_CLS}
                     onClick={() => addItemToSlot(slot.id)}
                   >
-                    <Plus className="h-3 w-3" />
+                    <Plus className="h-4 w-4" aria-hidden="true" />
                     <span>Add food item</span>
                   </Button>
                 </div>
@@ -762,11 +733,14 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
             </div>
           </TabsContent>
 
-          <TabsContent value="prefs" className="mt-3 space-y-3">
+          <TabsContent value="prefs" className="mt-3 space-y-4 text-sm">
             {preferenceVariants.map((pv) => (
               <div key={pv.preference} className="space-y-1">
-                <label className="font-medium block">{pv.preference} adaptation</label>
+                <label htmlFor={`tpl-pref-${pv.preference}`} className="text-sm font-medium block">
+                  {pv.preference} adaptation
+                </label>
                 <textarea
+                  id={`tpl-pref-${pv.preference}`}
                   rows={2}
                   value={pv.summary}
                   onChange={(e) =>
@@ -779,20 +753,23 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
                     )
                   }
                   placeholder={`How this template adapts for ${pv.preference}...`}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
                 />
               </div>
             ))}
           </TabsContent>
 
-          <TabsContent value="notes" className="mt-3 space-y-2">
-            <label className="font-medium block">Template notes</label>
+          <TabsContent value="notes" className="mt-3 space-y-2 text-sm">
+            <label htmlFor="tpl-notes" className="text-sm font-medium block">
+              Template notes
+            </label>
             <textarea
+              id="tpl-notes"
               rows={5}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Practical guidance for when to choose this template..."
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
             />
           </TabsContent>
         </Tabs>
@@ -803,17 +780,44 @@ export function NutritionTemplatesPage({ embedded = false }: { embedded?: boolea
         onOpenChange={(o) => {
           if (!o) setRetireTarget(null);
         }}
-        title={`Retire "${retireTarget?.name ?? 'template'}"?`}
+        title={`Retire ${retireTarget?.name ?? 'template'}?`}
         description="Retired templates are hidden from new plan selection. Existing published plans remain unchanged."
         confirmLabel="Retire template"
         onConfirm={() => {
           if (!retireTarget) return;
           const res = retireNutritionTemplate(retireTarget.id);
-          if (res.ok) showActionToast('Template retired.');
+          if (res.ok) showActionToast('Template retired.', false);
           else showErrorToast(res.error ?? 'Could not retire template.');
           setRetireTarget(null);
         }}
       />
+
+      <ConfirmDialog
+        open={Boolean(updateTarget)}
+        onOpenChange={(o) => {
+          if (!o) setUpdateTarget(null);
+        }}
+        title={`Update plans to ${updateTarget?.name ?? 'template'} v${updateTarget?.version ?? ''}?`}
+        description={(() => {
+          if (!updateTarget) return '';
+          const plans = stalePlansFor(updateTarget);
+          const skip = plans.filter((p) => p.customised).map((p) => athletes.find((a) => a.id === p.athleteId)?.name ?? p.athleteId);
+          const n = plans.length - skip.length;
+          return `${n} ${n === 1 ? 'plan gets' : 'plans get'} a new version from the updated template.${
+            skip.length > 0 ? ` Customised plans are skipped: ${skip.join(', ')}.` : ''
+          }`;
+        })()}
+        confirmLabel="Update plans"
+        onConfirm={() => {
+          if (!updateTarget) return;
+          const res = updatePlansFromTemplate(updateTarget.id);
+          if (res.ok) showActionToast(`Updated ${res.updated} · Skipped ${res.skipped} customised`, false);
+          else showErrorToast(res.error ?? 'Could not update plans.');
+          setUpdateTarget(null);
+        }}
+      />
+
+      <SquadPlanSheet preset={squadPreset} onClose={() => setSquadPreset(null)} />
     </div>
   );
 }

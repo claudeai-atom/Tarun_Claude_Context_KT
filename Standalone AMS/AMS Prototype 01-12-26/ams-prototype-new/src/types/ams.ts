@@ -1,3 +1,4 @@
+import type { NutritionFoodUnit, NutritionMealTiming, NutritionTargetUnit } from '../lib/nutritionUnits';
 export type Role =
   | 'Admin'
   | 'Coach'
@@ -123,6 +124,13 @@ export interface Roster {
   teamManagerIds: string[];
   athleteIds: string[];
   athleteRosterRankingEnabled?: boolean;
+  /** Centre the roster belongs to (defaults to the main centre). */
+  centreId?: string;
+}
+
+export interface Centre {
+  id: string;
+  name: string;
 }
 
 export interface Venue {
@@ -175,6 +183,8 @@ export interface Athlete {
   guardianContact?: string;
   status?: 'Active' | 'Deactivated';
   photoUrl?: string;
+  // 08f: informational only (consent is collected offline by the centre); nothing reads it as a gate.
+  dataConsentOnFile?: { recorded: boolean; recordedByName: string; recordedAt: string };
 }
 
 export interface HooperEntry {
@@ -1133,7 +1143,8 @@ export interface TestResult {
   roundId?: string;
   batchId?: string;
   importBatchId?: string;
-  origin: 'Session' | 'Imported';
+  origin: 'Session' | 'Imported' | 'Ad hoc'; // 08f: 'Ad hoc' = recorded outside a round
+  adHocSource?: 'Nutrition check-up';
   athleteId: string;
   testId: string;
   testVersion: number;
@@ -1278,9 +1289,6 @@ export interface NutritionSupportRequest {
   decidedByName?: string;
   notTakenForwardReason?: string;
   assignmentId?: string;
-  // When Coach submits a request, Athlete receives a neutral prompt before consent/sharing
-  athleteAgreementStatus?: 'Pending' | 'Agreed' | 'Declined';
-  athleteAgreementAt?: string;
 }
 
 export interface NutritionAssignment {
@@ -1308,33 +1316,6 @@ export interface NutritionRosterJoinPrompt {
   status: 'Pending' | 'Added' | 'Not now';
   decidedAt?: string;
   decidedByName?: string;
-}
-
-export type NutritionConsentChoice =
-  | 'Pending'
-  | 'Accepted'
-  | 'Not now'
-  | 'Withdrawn';
-
-export interface NutritionConsentRecord {
-  athleteId: string;
-  choice: NutritionConsentChoice;
-  // Set when guardian consent is recorded by Admin for an under-18 athlete
-  guardianConsent?: {
-    date: string; // YYYY-MM-DD
-    givenBy: string;
-    reference: string;
-    recordedById: string;
-    recordedByName: string;
-    recordedAt: string;
-    recordedWhileUnder18: boolean;
-  };
-  acceptedAt?: string;
-  acceptedByUnder18Guardian?: boolean;
-  withdrawnAt?: string;
-  // If athlete turned 18 after guardian consent, adult re-consent is required
-  turned18ReconsentPending?: boolean;
-  coachViewEnabled: boolean; // default true in Stage 1 (Stage 3 admin toggle)
 }
 
 export type FoodPreferenceOption =
@@ -1482,9 +1463,10 @@ export const NUTRITION_READINESS_STAGES: NutritionReadinessStage[] = [
 
 export interface NutritionRecallRow {
   id: string;
-  time: string;
+  time: string; // HH:mm, 15-min steps (08f)
   whatEaten: string;
-  howMuch: string;
+  quantity?: number; // 08f Part D: metric amount (was howMuch: string)
+  unit: NutritionFoodUnit;
 }
 
 export interface NutritionCheckupGoal {
@@ -1582,26 +1564,25 @@ export interface NutritionDismissedPrompt {
   dismissedByName: string;
 }
 
+// 08f Part D: target names come from lib/nutritionUnits (no Energy / kcal; timing lives in meal timing).
 export type NutritionTargetName =
-  | 'Energy'
   | 'Carbohydrate'
   | 'Protein'
   | 'Fat'
   | 'Fluid'
-  | 'Before training'
-  | 'During training'
-  | 'After training'
+  | 'Sodium'
+  | 'Caffeine'
+  | 'Fibre'
   | 'Other';
 
 export const NUTRITION_TARGET_NAMES: NutritionTargetName[] = [
-  'Energy',
   'Carbohydrate',
   'Protein',
   'Fat',
   'Fluid',
-  'Before training',
-  'During training',
-  'After training',
+  'Sodium',
+  'Caffeine',
+  'Fibre',
   'Other',
 ];
 
@@ -1610,8 +1591,12 @@ export interface NutritionTarget {
   athleteId: string;
   name: NutritionTargetName;
   customName?: string;
-  valueOrRange: string;
-  unit: string;
+  // 08f Part D: structured metric value (was valueOrRange: string)
+  valueKind: 'Single' | 'Range';
+  value?: number;
+  min?: number;
+  max?: number;
+  unit: NutritionTargetUnit;
   source: string;
   reason: string; // required
   isWeightLossTarget?: boolean;
@@ -1668,12 +1653,15 @@ export const NUTRITION_TEMPLATE_PREFERENCES: NutritionTemplatePreference[] = [
   'Jain',
 ];
 
-export type NutritionTemplateStatus = 'Draft' | 'Approved' | 'Retired';
+// No approval step: a saved template is Active (usable in plans) until the Nutritionist retires it.
+export type NutritionTemplateStatus = 'Active' | 'Retired';
 
 export interface NutritionMealItem {
   id: string;
   foodGroup: string;
-  householdPortion: string;
+  // 08f Part D: metric amount (was householdPortion: string)
+  quantity: number;
+  unit: NutritionFoodUnit;
   allergenTags: AllergenOption[];
   preferenceTag: NutritionTemplatePreference;
   doNotFollow?: boolean;
@@ -1683,7 +1671,7 @@ export interface NutritionMealItem {
 export interface NutritionMealSlot {
   id: string;
   slotName: string;
-  timeOffset: string;
+  timing: NutritionMealTiming; // 08f Part D (was timeOffset: string)
   items: NutritionMealItem[];
   swapNotes?: string;
 }
@@ -1706,9 +1694,6 @@ export interface NutritionTemplate {
   authorName: string;
   createdAt: string;
   updatedAt: string;
-  approvedById?: string;
-  approvedByName?: string;
-  approvedAt?: string;
   retiredById?: string;
   retiredByName?: string;
   retiredAt?: string;
@@ -1718,6 +1703,27 @@ export interface NutritionTemplate {
 }
 
 export type NutritionPlanStatus = 'Draft' | 'Published' | 'Ended';
+
+// 08f Part F: one "Apply squad plan" run (templates applied to many athletes at once).
+export interface NutritionSquadBatch {
+  id: string;
+  createdById: string;
+  createdByName: string;
+  createdAt: string;
+  rosterIds: string[];
+  athleteIds: string[];
+  templateByDayType: Partial<Record<NutritionDayType, string>>;
+  goal: string;
+  startDate: string;
+  reviewDate: string;
+  onExisting: 'Skip' | 'Replace';
+  outcomes: Array<{
+    athleteId: string;
+    outcome: 'Published' | 'Draft' | 'Skipped' | 'Excluded';
+    reason: string;
+    planId?: string;
+  }>;
+}
 
 export interface NutritionPlanDayVersion {
   id: string;
@@ -1738,7 +1744,11 @@ export interface NutritionPlanVersionSnapshot {
   targetSnapshots: Array<{
     id: string;
     name: string;
-    valueOrRange: string;
+    formatted: string; // e.g. "1.6 g/kg/day (using 76.4 kg, 20 Nov)"
+    valueKind: 'Single' | 'Range';
+    value?: number;
+    min?: number;
+    max?: number;
     unit: string;
     reason: string;
   }>;
@@ -1785,6 +1795,14 @@ export interface NutritionPlan {
   endedAt?: string;
   endReason?: string;
   versions: NutritionPlanVersionSnapshot[];
+  // 08f Part F: squad plan + allergen review tick
+  batchId?: string;
+  sourceTemplateVersion?: number;
+  // Which template (and version) built each day version, so "Update plans" (C9) can find stale plans.
+  sourceTemplates?: Array<{ dayType: NutritionDayType; templateId: string; version: number }>;
+  customised?: boolean;
+  allergenReviewedBy?: string;
+  allergenReviewedAt?: string;
 }
 
 // ============================================================================
@@ -1873,3 +1891,5 @@ export interface NutritionInstructionAck {
   instructionKey: string;
   ackedAt: string;
 }
+
+export * from './psychology';

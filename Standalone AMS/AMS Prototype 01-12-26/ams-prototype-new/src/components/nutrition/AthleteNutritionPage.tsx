@@ -1,28 +1,154 @@
-import {
-  Apple,
-  CheckCircle2,
-  Clock,
-  Info,
-  Lock,
-  ShieldCheck,
-} from 'lucide-react';
-import { useEffect, useState } from 'react';
+// Athlete "Nutrition" (prompt 08e Part D, 08f Part A). Work out the stage, then render ONLY that stage's screen:
+// Not assigned → Starter form (skippable) → Waiting for plan → Active (Today | Week | About me).
+// 08f: no in-app consent anywhere; the centre collects consent offline. Access = assignment only.
+import { Apple, Check, Info, Lock, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
 import {
   getActiveAssignmentsForAthlete,
-  getAthleteConsentStatus,
   getOpenRequestForAthlete,
   getPublishedPlanForAthlete,
   hasEverHadAssignmentForAthlete,
 } from '../../lib/nutritionRules';
-import { showActionToast, showErrorToast } from '../../lib/toast';
 import { cn, formatDateCompact, parseClock } from '../../lib/utils';
 import { useAmsStore } from '../../store/useAmsStore';
-import { ConfirmDialog, StatusChip } from '../library/LibraryPrimitives';
+import type { Athlete, NutritionStarterForm } from '../../types/ams';
+import { PageHeader } from '../library/LibraryPrimitives';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { AthleteNutritionTodayView } from './AthleteNutritionTodayView';
+import { NutritionStatusChip, useNutritionUiState } from './NutritionPrimitives';
 import { NutritionRequestModal } from './NutritionRequestModal';
 import { StarterFormWizard } from './StarterFormWizard';
+
+const SETUP_STEPS = ['About you', 'Your plan'] as const;
+
+/** Small 3-step header for the setup stages only. */
+function SetupSteps({ current }: { current: 0 | 1 }) {
+  return (
+    <ol className="grid grid-cols-2 gap-2" aria-label="Setup steps">
+      {SETUP_STEPS.map((label, i) => {
+        const done = i < current;
+        const active = i === current;
+        return (
+          <li
+            key={label}
+            aria-current={active ? 'step' : undefined}
+            className={cn(
+              'flex min-h-[48px] items-center gap-2 rounded-xl border px-3 text-sm font-medium',
+              active
+                ? 'border-indigo-600 bg-indigo-50 text-indigo-900 dark:border-indigo-500 dark:bg-indigo-950/60 dark:text-indigo-100'
+                : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
+            )}
+          >
+            <span
+              aria-hidden
+              className={cn(
+                'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs',
+                done ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 dark:border-slate-600'
+              )}
+            >
+              {done ? <Check className="h-3.5 w-3.5" /> : i + 1}
+            </span>
+            <span>{label}</span>
+            <span className="sr-only">{done ? '(done)' : active ? '(current)' : '(to do)'}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** Read-only "Who sees your nutrition data" (08f): no buttons, nothing to accept. */
+function WhoCanSeeTable({ nutritionist, coachNames, coachView }: { nutritionist?: { name: string }; coachNames: string[]; coachView: string }) {
+  const coachSees =
+    coachView === 'Plan and follow-up'
+      ? 'Your plan summary and how often you log meals'
+      : coachView === 'Follow-up only'
+      ? 'How often you log meals (not what you eat)'
+      : '';
+  return (
+    <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+      <div className="flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100">
+        <ShieldCheck className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+        <span>Who sees your nutrition data</span>
+      </div>
+      <table className="w-full table-fixed border-collapse text-left">
+        <thead>
+          <tr className="border-b border-slate-200 dark:border-slate-700">
+            <th scope="col" className="w-2/5 py-1.5 pr-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+              Who
+            </th>
+            <th scope="col" className="py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+              What they see
+            </th>
+          </tr>
+        </thead>
+        <tbody className="align-top text-slate-700 dark:text-slate-300">
+          <tr className="border-b border-slate-100 dark:border-slate-800">
+            <td className="break-words py-2 pr-2">
+              <strong className="text-slate-900 dark:text-slate-100">Nutritionist</strong>
+              {nutritionist ? ` (${nutritionist.name})` : ''}
+            </td>
+            <td className="break-words py-2">Your plan, meal logs, allergies and body measures.</td>
+          </tr>
+          <tr>
+            <td className="break-words py-2 pr-2">
+              <strong className="text-slate-900 dark:text-slate-100">Coach</strong>
+              {coachNames.length > 0 ? ` (${coachNames.join(', ')})` : ''}
+            </td>
+            <td className="break-words py-2">{coachSees || 'Nothing from Nutrition'}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="pt-1 text-slate-600 dark:text-slate-300">Psychology notes are never included.</p>
+    </div>
+  );
+}
+
+/** Read-only summary of the starter-form answers. */
+export function AnswersSummary({ form }: { form: NutritionStarterForm }) {
+  const rows: Array<[string, string]> = [
+    [
+      'Food preference',
+      form.foodPreference
+        ? form.foodPreference === 'Other'
+          ? `Other: ${form.foodPreferenceOther || 'not given'}`
+          : form.foodPreference
+        : 'Not given',
+    ],
+    [
+      'Allergies and intolerances',
+      form.noKnownAllergies
+        ? 'None known'
+        : form.allergies.length === 0
+        ? 'Not given'
+        : form.allergies
+            .map((a) => `${a.allergen === 'Other' ? a.otherAllergen || 'Other' : a.allergen} (${a.severity})`)
+            .join(', '),
+    ],
+    ['Foods to avoid', form.foodsToAvoid.trim() || 'None listed'],
+    ['Daily routine', form.dailyRoutine.trim() || 'Not given'],
+    ['Meal times', form.mealTimes.trim() || 'Not given'],
+    [
+      'Supplements',
+      form.noSupplementsTaken
+        ? 'None taken'
+        : form.supplements.length === 0
+        ? 'None listed'
+        : form.supplements.map((s) => s.what || 'Item').join(', '),
+    ],
+  ];
+  return (
+    <dl className="divide-y divide-slate-100 text-sm dark:divide-slate-800">
+      {rows.map(([k, v]) => (
+        <div key={k} className="py-2.5">
+          <dt className="text-xs font-medium text-slate-600 dark:text-slate-300">{k}</dt>
+          <dd className="mt-0.5 text-slate-900 dark:text-slate-100">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 export function AthleteNutritionPage() {
   const {
@@ -34,39 +160,36 @@ export function AthleteNutritionPage() {
     rosters,
     nutritionAssignments,
     nutritionRequests,
-    nutritionConsents,
     nutritionPlans,
     nutritionAdminSettings,
-    respondCoachNutritionNotice,
-    acceptNutritionConsent,
-    declineNutritionConsent,
-    withdrawNutritionConsent,
+    nutritionStarterForms,
   } = useAmsStore();
 
   const [requestOpen, setRequestOpen] = useState(false);
-  const [withdrawConfirmOpen, setWithdrawConfirmOpen] = useState(false);
-  const [section, setSection] = useState<'today' | 'week' | 'profile'>('today');
+  // 08f: the starter form is skippable ("Skip for now"); the athlete can come back to it from About me.
+  const [skippedFor, setSkippedFor] = useNutritionUiState<string[]>('athlete_starter_skipped', []);
+  const [section, setSection] = useState<'today' | 'week' | 'about'>('today');
+  const [editingAnswers, setEditingAnswers] = useState(false);
 
   if (activeRole !== 'Athlete') {
     return (
       <Card>
         <CardContent className="flex flex-col items-center justify-center py-14 text-center">
-          <Lock className="h-6 w-6 text-slate-500 mb-2" />
+          <Lock className="mb-2 h-6 w-6 text-slate-500" />
           <h2 className="text-base font-semibold">Not available</h2>
-          <p className="mt-1 text-xs text-slate-500">
-            Only Athlete can open My Nutrition.
-          </p>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Only Athlete can open My Nutrition.</p>
         </CardContent>
       </Card>
     );
   }
 
-  const activeUser = users.find((u) => u.id === activeUserId);
-  const athlete = athletes.find((a) => a.id === activeUser?.athleteId);
+  const athlete: Athlete | undefined = athletes.find(
+    (a) => a.id === users.find((u) => u.id === activeUserId)?.athleteId
+  );
   if (!athlete) {
     return (
       <Card>
-        <CardContent className="py-12 text-center text-xs text-slate-500">
+        <CardContent className="py-12 text-center text-sm text-slate-600 dark:text-slate-300">
           Athlete profile not found.
         </CardContent>
       </Card>
@@ -74,101 +197,184 @@ export function AthleteNutritionPage() {
   }
 
   const { date: today } = parseClock(demoClock);
-  const activeAssignments = getActiveAssignmentsForAthlete(
-    athlete,
-    nutritionAssignments,
-    rosters,
-    today
-  );
-  const primaryAssignment = activeAssignments[0];
-  const assignedNutritionist = primaryAssignment
-    ? users.find((u) => u.id === primaryAssignment.nutritionistId)
-    : undefined;
-  const hadPriorAssignment = hasEverHadAssignmentForAthlete(
-    athlete,
-    nutritionAssignments,
-    rosters
-  );
-
-  const consentState = getAthleteConsentStatus(athlete, nutritionConsents, today);
+  const primaryAssignment = getActiveAssignmentsForAthlete(athlete, nutritionAssignments, rosters, today)[0];
+  const nutritionist = primaryAssignment ? users.find((u) => u.id === primaryAssignment.nutritionistId) : undefined;
+  const hadPriorAssignment = hasEverHadAssignmentForAthlete(athlete, nutritionAssignments, rosters);
   const publishedPlan = getPublishedPlanForAthlete(athlete.id, nutritionPlans);
+  const form = nutritionStarterForms[athlete.id];
   const openRequest = getOpenRequestForAthlete(athlete.id, nutritionRequests);
-  const myRequests = [...nutritionRequests]
+  const myRequests = nutritionRequests
     .filter((r) => r.athleteId === athlete.id)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const pendingCoachNotice = myRequests.find(
-    (r) =>
-      r.requestedByRole === 'Coach' &&
-      r.status === 'Waiting' &&
-      r.athleteAgreementStatus === 'Pending'
+  // 08f: a coach request goes straight to Admin; the athlete just sees a read-only notice.
+  const coachNotice = myRequests.find((r) => r.requestedByRole === 'Coach' && r.status === 'Waiting');
+  const coachNames = Array.from(
+    new Set(
+      rosters
+        .filter((r) => r.id === athlete.rosterId || r.athleteIds.includes(athlete.id))
+        .flatMap((r) => r.coachIds.map((cid) => users.find((u) => u.id === cid)?.name))
+        .filter((n): n is string => Boolean(n))
+    )
   );
 
-  useEffect(() => {
-    setSection(consentState.hasActiveConsent && publishedPlan ? 'today' : 'profile');
-  }, [athlete.id, consentState.hasActiveConsent, Boolean(publishedPlan)]);
-
-  const athleteCoachNames = rosters
-    .filter((r) => r.id === athlete.rosterId || r.athleteIds.includes(athlete.id))
-    .flatMap((r) =>
-      r.coachIds
-        .map((cid) => users.find((u) => u.id === cid)?.name)
-        .filter((n): n is string => Boolean(n))
-    );
-
-  const showConsentCard = Boolean(primaryAssignment) || Boolean(consentState.record);
+  const skipped = skippedFor.includes(athlete.id);
+  const stage: 'not-assigned' | 'starter' | 'waiting' | 'active' = !primaryAssignment
+    ? 'not-assigned'
+    : publishedPlan
+    ? 'active'
+    : form?.status !== 'Submitted' && !skipped
+    ? 'starter'
+    : 'waiting';
 
   return (
-    <div className="space-y-4 w-full max-w-full overflow-x-hidden pb-24 sm:pb-6">
-      {/* Header Card */}
-      <Card>
-        <CardHeader className="pb-3">
+    <div className="w-full max-w-full space-y-4 overflow-x-clip pb-24 md:pb-6">
+      <PageHeader title="Nutrition" subtitle={nutritionist ? `Your nutritionist: ${nutritionist.name}` : undefined} />
+
+      {stage === 'starter' && <SetupSteps current={0} />}
+      {stage === 'waiting' && <SetupSteps current={1} />}
+
+      {stage === 'not-assigned' && (
+        <>
+          {coachNotice && (
+            <Card className="border-indigo-200 dark:border-indigo-900">
+              <CardContent className="flex items-start gap-2.5 pt-4 text-sm">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden />
+                <div className="space-y-1">
+                  <div className="font-semibold text-slate-900 dark:text-slate-100">
+                    Coach {coachNotice.requestedByName} requested nutrition support for you.
+                  </div>
+                  <div className="text-xs text-slate-600 dark:text-slate-300">
+                    Requested {formatDateCompact(coachNotice.createdAt.slice(0, 10))}. Your centre Admin will decide.
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {hadPriorAssignment && (
+            <Card>
+              <CardContent className="py-4 text-sm">
+                <div className="font-semibold text-slate-900 dark:text-slate-100">Review pending</div>
+                <p className="mt-1 text-slate-600 dark:text-slate-300">
+                  Your nutrition support period ended or your roster changed. Your centre can set up a new assignment if needed.
+                </p>
+              </CardContent>
+            </Card>
+          )}
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">Request nutrition support</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              {openRequest ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/40">
+                  <div>
+                    <div className="font-medium text-slate-900 dark:text-slate-100">
+                      Waiting since {formatDateCompact(openRequest.createdAt.slice(0, 10))}
+                    </div>
+                    <div className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">Reason: {openRequest.reason}</div>
+                  </div>
+                  <NutritionStatusChip kind="waiting" label={openRequest.status} />
+                </div>
+              ) : (
+                <>
+                  <p className="text-slate-600 dark:text-slate-300">
+                    You do not have a nutritionist yet. Ask your centre for one.
+                  </p>
+                  <Button type="button" className="min-h-[48px] w-full sm:w-auto" onClick={() => setRequestOpen(true)}>
+                    <Apple className="h-4 w-4" />
+                    <span>Request nutrition support</span>
+                  </Button>
+                </>
+              )}
+            </CardContent>
+          </Card>
+        </>
+      )}
+
+      {stage === 'starter' && (
+        <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Apple className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                <span>Nutrition</span>
-              </CardTitle>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Demo data · Today&apos;s meals, weekly summary, consent, and starter form.
-              </p>
-            </div>
-            <StatusChip
-              label={
-                primaryAssignment
-                  ? consentState.hasActiveConsent
-                    ? publishedPlan
-                      ? `Plan v${publishedPlan.version}`
-                      : 'Plan being prepared.'
-                    : 'Consent required'
-                  : hadPriorAssignment
-                  ? 'Review pending'
-                  : 'Not assigned'
-              }
-              tone={consentState.hasActiveConsent && primaryAssignment ? 'indigo' : 'neutral'}
-              icon={
-                consentState.hasActiveConsent && primaryAssignment ? (
-                  <CheckCircle2 className="h-3 w-3 shrink-0" />
-                ) : (
-                  <Clock className="h-3 w-3 shrink-0" />
-                )
-              }
-            />
+            <p className="text-sm text-slate-700 dark:text-slate-200">
+              Tell your nutritionist about your food. Takes about 5 minutes.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-[48px] w-full sm:w-auto"
+              onClick={() => setSkippedFor([...skippedFor, athlete.id])}
+            >
+              Skip for now
+            </Button>
           </div>
-          {/* Phone-first 48px Sub-navigation */}
-          <div className="mt-3 grid grid-cols-3 gap-2">
+          <StarterFormWizard athleteId={athlete.id} />
+        </div>
+      )}
+
+      {stage === 'waiting' && !(form?.status === 'Submitted') && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">Your nutritionist is preparing your plan.</CardTitle>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              You skipped the starter form. Filling it in helps your nutritionist plan around your food.
+            </p>
+          </CardHeader>
+          <CardContent>
+            <Button
+              type="button"
+              className="min-h-[48px] w-full sm:w-auto"
+              onClick={() => setSkippedFor(skippedFor.filter((id) => id !== athlete.id))}
+            >
+              Fill in the starter form
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {stage === 'waiting' && form?.status === 'Submitted' && (
+        editingAnswers && !form.checkupOpened ? (
+          <StarterFormWizard athleteId={athlete.id} onDoneEditing={() => setEditingAnswers(false)} onSubmitted={() => setEditingAnswers(false)} />
+        ) : (
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">Your nutritionist is preparing your plan.</CardTitle>
+              <p className="text-sm text-slate-600 dark:text-slate-300">Here is what you told them.</p>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <AnswersSummary form={form} />
+              {!form.checkupOpened ? (
+                <Button type="button" variant="outline" className="min-h-[48px] w-full sm:w-auto" onClick={() => setEditingAnswers(true)}>
+                  Edit my answers
+                </Button>
+              ) : (
+                <p className="text-xs text-slate-600 dark:text-slate-300">
+                  Your check-up has started, so changes go through your nutritionist.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        )
+      )}
+
+      {stage === 'active' && (
+        <>
+          <div className="grid grid-cols-3 gap-2" role="tablist" aria-label="Nutrition sections">
             {(
               [
                 { id: 'today', label: 'Today' },
                 { id: 'week', label: 'Week' },
-                { id: 'profile', label: 'Profile & Consent' },
+                { id: 'about', label: 'About me' },
               ] as const
             ).map((t) => (
               <button
                 key={t.id}
                 type="button"
+                role="tab"
+                aria-selected={section === t.id}
                 onClick={() => setSection(t.id)}
                 className={cn(
-                  'min-h-[48px] rounded-xl border px-2 py-2 text-xs font-semibold cursor-pointer transition-colors',
+                  'min-h-[48px] cursor-pointer rounded-xl border px-2 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600',
                   section === t.id
                     ? 'border-indigo-600 bg-indigo-50 text-indigo-900 dark:border-indigo-500 dark:bg-indigo-950/60 dark:text-indigo-100'
                     : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
@@ -178,283 +384,35 @@ export function AthleteNutritionPage() {
               </button>
             ))}
           </div>
-        </CardHeader>
-      </Card>
 
-      {/* Coach Request Notice */}
-      {pendingCoachNotice && (
-        <Card className="border-indigo-200 dark:border-indigo-900">
-          <CardContent className="pt-4 space-y-3 text-xs">
-            <div className="flex items-start gap-2.5">
-              <Info className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
-              <div className="space-y-1">
-                <div className="font-semibold text-slate-900 dark:text-slate-100">
-                  Your coach asked for nutrition support. Nothing is shared until you agree.
-                </div>
-                <div className="text-slate-500">
-                  Requested {formatDateCompact(pendingCoachNotice.createdAt.slice(0, 10))}
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <Button
-                type="button"
-                className="min-h-[48px] w-full sm:w-auto"
-                onClick={() => {
-                  const res = respondCoachNutritionNotice(
-                    pendingCoachNotice.id,
-                    'Agreed'
-                  );
-                  if (res.ok) showActionToast('Request confirmed.');
-                  else showErrorToast(res.error ?? 'Could not update notice.');
-                }}
-              >
-                Agree
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-[48px] w-full sm:w-auto"
-                onClick={() => {
-                  const res = respondCoachNutritionNotice(
-                    pendingCoachNotice.id,
-                    'Declined'
-                  );
-                  if (res.ok) showActionToast('Request declined.');
-                  else showErrorToast(res.error ?? 'Could not update notice.');
-                }}
-              >
-                Not now
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+          {(section === 'today' || section === 'week') && <AthleteNutritionTodayView athlete={athlete} mode={section} />}
 
-      {(section === 'today' || section === 'week') && (
-        <AthleteNutritionTodayView athlete={athlete} mode={section} />
-      )}
-
-      {section === 'profile' && (
-        <>
-
-      {/* Plan Status Notice when assignment ended or left roster */}
-      {!primaryAssignment && hadPriorAssignment && (
-        <Card>
-          <CardContent className="py-4 text-xs">
-            <div className="font-semibold text-slate-900 dark:text-slate-100">
-              Review pending
-            </div>
-            <p className="mt-1 text-slate-500">
-              Your active nutrition support period ended or your roster changed. Your centre can set up a new assignment if needed.
-            </p>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Request Nutrition Support (hidden once Nutritionist is assigned) */}
-      {!primaryAssignment && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Nutrition support request</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 text-xs">
-            {openRequest ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/40">
-                <div>
-                  <div className="font-medium text-slate-900 dark:text-slate-100">
-                    Waiting since {formatDateCompact(openRequest.createdAt.slice(0, 10))}
-                  </div>
-                  <div className="text-slate-500 mt-0.5">
-                    Category: {openRequest.reason}
-                  </div>
-                </div>
-                <StatusChip
-                  label={openRequest.status}
-                  tone="indigo"
-                  icon={<Clock className="h-3 w-3" />}
-                />
-              </div>
-            ) : (
-              <>
-                {myRequests[0] && (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/40">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium">Latest request</span>
-                      <StatusChip
-                        label={myRequests[0].status}
-                        tone="neutral"
-                        icon={
-                          myRequests[0].status === 'Assigned' ? (
-                            <CheckCircle2 className="h-3 w-3 shrink-0" />
-                          ) : (
-                            <Clock className="h-3 w-3 shrink-0" />
-                          )
-                        }
-                      />
-                    </div>
-                  </div>
-                )}
-                <Button
-                  type="button"
-                  className="min-h-[48px] w-full sm:w-auto"
-                  onClick={() => setRequestOpen(true)}
-                >
-                  <Apple className="h-4 w-4" />
-                  <span>Request nutrition support</span>
-                </Button>
-              </>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Consent Card (Under-18 vs Adult vs Turned-18 vs Withdrawn vs Accepted) */}
-      {showConsentCard && (
-        <Card>
-          <CardHeader className="border-b border-slate-100 dark:border-slate-800">
-            <CardTitle className="text-sm">Who can see my nutrition information</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-4 space-y-4 text-xs">
-            {/* Withdrawn notice */}
-            {consentState.status === 'Withdrawn' && (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-slate-800 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
-                <div className="font-semibold">Consent withdrawn</div>
-                <p className="mt-1 text-slate-600 dark:text-slate-300">
-                  Your earlier records are kept until your centre decides how to handle them.
-                </p>
-              </div>
-            )}
-
-            {/* Turned 18 prompt */}
-            {consentState.status === 'Re-consent at 18' && (
-              <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-indigo-950 dark:border-indigo-800 dark:bg-indigo-950/30 dark:text-indigo-100">
-                <div className="font-semibold">
-                  You are now 18. Please review and accept again.
-                </div>
-              </div>
-            )}
-
-            {/* Who can see notice details */}
-            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
-              <div className="flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100">
-                <ShieldCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                <span>Shared only when consent is active:</span>
-              </div>
-              <ul className="space-y-1.5 pl-6 list-disc text-slate-700 dark:text-slate-300">
-                <li>
-                  <strong>Nutritionist</strong>
-                  {assignedNutritionist ? ` (${assignedNutritionist.name})` : ''}
-                </li>
-                {nutritionAdminSettings.coachView !== 'Off' && (
-                  <li>
-                    <strong>Coach</strong>
-                    {athleteCoachNames.length > 0
-                      ? ` (${Array.from(new Set(athleteCoachNames)).join(', ')})`
-                      : ''}
-                  </li>
-                )}
-              </ul>
-              <p className="pt-1 text-slate-600 dark:text-slate-300">
-                Your Nutritionist reads your morning check answers and training load. Psychology notes are never included.
-              </p>
-            </div>
-
-            {/* Under 18 vs Adult action */}
-            {consentState.isUnder18 && !consentState.hasActiveConsent ? (
-              <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                <Clock className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>Waiting for guardian consent recorded by your centre.</span>
-              </div>
-            ) : !consentState.hasActiveConsent ? (
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <Button
-                  type="button"
-                  className="min-h-[48px] w-full sm:w-auto"
-                  onClick={() => {
-                    const res = acceptNutritionConsent(athlete.id);
-                    if (res.ok) showActionToast('Consent accepted.');
-                    else showErrorToast(res.error ?? 'Could not accept consent.');
-                  }}
-                >
-                  <CheckCircle2 className="h-4 w-4" />
-                  <span>Accept</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="min-h-[48px] w-full sm:w-auto"
-                  onClick={() => {
-                    const res = declineNutritionConsent(athlete.id);
-                    if (res.ok) showActionToast('Saved as Not now.');
-                    else showErrorToast(res.error ?? 'Could not save choice.');
-                  }}
-                >
-                  Not now
-                </Button>
-              </div>
-            ) : (
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-medium">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  <span>
-                    Consent active
-                    {consentState.record?.guardianConsent
-                      ? ` (Guardian ref: ${consentState.record.guardianConsent.reference})`
-                      : ''}
-                  </span>
-                </div>
-                {!consentState.isUnder18 && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="min-h-[48px] w-full sm:w-auto"
-                    onClick={() => setWithdrawConfirmOpen(true)}
-                  >
-                    Withdraw consent
-                  </Button>
-                )}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Starter form unlocked ONLY after consent */}
-      {consentState.hasActiveConsent ? (
-        <StarterFormWizard athleteId={athlete.id} />
-      ) : (
-        <Card>
-          <CardContent className="py-5 text-xs text-slate-500">
-            The Starter form unlocks once nutrition support consent is active.
-          </CardContent>
-        </Card>
-      )}
+          {section === 'about' && (
+            <>
+              {form && (
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base">What you told your nutritionist</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <AnswersSummary form={form} />
+                  </CardContent>
+                </Card>
+              )}
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-base">Who sees your nutrition data</CardTitle>
+                </CardHeader>
+                <CardContent className="text-sm">
+                  <WhoCanSeeTable nutritionist={nutritionist} coachNames={coachNames} coachView={nutritionAdminSettings.coachView} />
+                </CardContent>
+              </Card>
+            </>
+          )}
         </>
       )}
 
-      <NutritionRequestModal
-        open={requestOpen}
-        onClose={() => setRequestOpen(false)}
-        fixedAthlete={athlete}
-      />
-
-      <ConfirmDialog
-        open={withdrawConfirmOpen}
-        onOpenChange={setWithdrawConfirmOpen}
-        title="Withdraw consent?"
-        description="This stops new use and coach view at once. Your earlier records are kept until your centre decides how to handle them."
-        confirmLabel="Withdraw consent"
-        onConfirm={() => {
-          const res = withdrawNutritionConsent(athlete.id);
-          if (res.ok) {
-            showActionToast('Consent withdrawn.');
-          } else {
-            showErrorToast(res.error ?? 'Could not withdraw consent.');
-          }
-          setWithdrawConfirmOpen(false);
-        }}
-      />
+      <NutritionRequestModal open={requestOpen} onClose={() => setRequestOpen(false)} fixedAthlete={athlete} />
     </div>
   );
 }

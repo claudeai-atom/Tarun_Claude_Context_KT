@@ -1,3 +1,6 @@
+// Nutrition › Requests (08f Part E, formerly "Nutrition queue"): coach review requests and the
+// Nutritionist's athletes with what is waiting. Rows open the athlete inside Nutrition › Athletes,
+// never the shared athlete profile. 08f: no consent state.
 import { Flag } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -18,13 +21,12 @@ import {
 } from '../library/LibraryPrimitives';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { NutritionStatusChip, useNutritionUiState } from './NutritionPrimitives';
+import { NutritionStatusChip, openAthleteInNutritionWorkspace } from './NutritionPrimitives';
 
 interface QueueRow {
   athlete: Athlete;
   rosterName: string;
   age: number;
-  consented: boolean;
   starterStatus: 'Not started' | 'Draft' | 'Submitted';
   planStatus: string;
   waitingSinceDate: string;
@@ -38,27 +40,26 @@ export function NutritionQueuePage() {
     athletes,
     rosters,
     nutritionAssignments,
-    nutritionConsents,
     nutritionStarterForms,
     nutritionPlans,
     nutritionFollowUps,
     nutritionCoachReviewRequests,
     markCoachReviewRequestReviewed,
-    openAthleteProfile,
+    setNav,
     recordNutritionAccess,
   } = useAmsStore();
+  // Work happens inside the Nutritionist's Nutrition section, never on the shared athlete profile.
+  const openInWorkspace = (athleteId: string) =>
+    openAthleteInNutritionWorkspace(athleteId, 'nutrition-queue', setNav);
 
-  const [needsActionOnly, setNeedsActionOnly] = useNutritionUiState<boolean>(
-    'queue_needs_action',
-    false
-  );
-  const [rosterFilter, setRosterFilter] = useNutritionUiState<string>('queue_roster', 'ALL');
-  const [formFilter, setFormFilter] = useNutritionUiState<string>('queue_form', 'ALL');
+  const [needsActionOnly, setNeedsActionOnly] = useState(false);
+  const [rosterFilter, setRosterFilter] = useState('ALL');
+  const [formFilter, setFormFilter] = useState('ALL');
   const [search, setSearch] = useState('');
 
   useEffect(() => {
     if (activeRole === 'Nutritionist') {
-      recordNutritionAccess('Opened Nutrition queue');
+      recordNutritionAccess('Opened Nutrition requests');
     }
   }, [activeRole, activeUserId]);
 
@@ -73,7 +74,6 @@ export function NutritionQueuePage() {
         ath,
         activeUserId,
         nutritionAssignments,
-        nutritionConsents,
         rosters,
         today
       );
@@ -83,23 +83,19 @@ export function NutritionQueuePage() {
       const roster = rosters.find((r) => r.id === ath.rosterId);
       const form = nutritionStarterForms[ath.id];
       const starterStatus: QueueRow['starterStatus'] = form?.status ?? 'Not started';
-      const waitingSinceDate =
-        access.consentState.record?.acceptedAt?.slice(0, 10) ??
-        access.assignment.startDate;
+      const waitingSinceDate = access.assignment.startDate;
       const planStatus = getAthleteDisplayPlanStatus({
         athlete: ath,
         assignments: nutritionAssignments,
         plans: nutritionPlans,
         rosters,
         today,
-        consented: access.consented,
       });
 
       items.push({
         athlete: ath,
         rosterName: roster?.name ?? 'Unassigned',
         age: getAgeOnDate(ath.dateOfBirth, today),
-        consented: access.consented,
         starterStatus,
         planStatus,
         waitingSinceDate,
@@ -113,7 +109,6 @@ export function NutritionQueuePage() {
     athletes,
     activeUserId,
     nutritionAssignments,
-    nutritionConsents,
     rosters,
     nutritionStarterForms,
     nutritionPlans,
@@ -126,17 +121,12 @@ export function NutritionQueuePage() {
       if (q && !row.athlete.name.toLowerCase().includes(q)) return false;
       if (needsActionOnly) {
         const needs =
-          !row.consented ||
           row.starterStatus !== 'Submitted' ||
           !row.planStatus.startsWith('Published');
         if (!needs) return false;
       }
       if (rosterFilter !== 'ALL' && row.athlete.rosterId !== rosterFilter) return false;
-      if (formFilter === 'Consent pending') return !row.consented;
-      if (formFilter !== 'ALL') {
-        if (!row.consented) return false;
-        if (row.starterStatus !== formFilter) return false;
-      }
+      if (formFilter !== 'ALL' && row.starterStatus !== formFilter) return false;
       return true;
     });
   }, [rows, search, needsActionOnly, rosterFilter, formFilter]);
@@ -146,7 +136,7 @@ export function NutritionQueuePage() {
       <LibraryEmptyState
         variant="not-available"
         title="Not available"
-        description="Only Nutritionist can view the Nutrition queue."
+        description="Only Nutritionist can view Nutrition requests."
       />
     );
   }
@@ -170,23 +160,20 @@ export function NutritionQueuePage() {
       key: 'roster',
       header: 'Roster',
       render: (row) => (
-        <span className="text-sm">{row.consented ? row.rosterName : '—'}</span>
+        <span className="text-sm">{row.rosterName}</span>
       ),
     },
     {
       key: 'age',
       header: 'Age',
       render: (row) => (
-        <span className="font-mono text-sm tabular-nums">{row.consented ? row.age : '—'}</span>
+        <span className="font-mono text-sm tabular-nums">{row.age}</span>
       ),
     },
     {
       key: 'starter',
       header: 'Starter form',
       render: (row) => {
-        if (!row.consented) {
-          return <NutritionStatusChip kind="waiting" label="Consent pending" />;
-        }
         return (
           <NutritionStatusChip
             kind={
@@ -198,10 +185,8 @@ export function NutritionQueuePage() {
             }
             label={
               row.starterStatus === 'Submitted'
-                ? 'Submitted'
-                : row.starterStatus === 'Draft'
-                ? 'Draft'
-                : 'Needs action'
+                ? 'Starter form submitted'
+                : `Starter form: ${row.starterStatus}`
             }
           />
         );
@@ -225,12 +210,10 @@ export function NutritionQueuePage() {
     },
     {
       key: 'waiting',
-      header: 'Waiting since',
+      header: 'Assigned since',
       render: (row) => (
         <span className="font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
-          {row.consented
-            ? `Waiting since ${formatDateCompact(row.waitingSinceDate)}`
-            : 'Consent pending'}
+          {`Assigned since ${formatDateCompact(row.waitingSinceDate)}`}
         </span>
       ),
     },
@@ -243,8 +226,8 @@ export function NutritionQueuePage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Nutrition queue"
-        subtitle="Who needs nutrition support next, and what is waiting?"
+        title="Requests"
+        subtitle="Coach review requests, and which of your athletes need something next."
       />
 
       {waitingCoachReviews.length > 0 && (
@@ -279,9 +262,9 @@ export function NutritionQueuePage() {
                       size="sm"
                       variant="outline"
                       className="min-h-[44px] cursor-pointer"
-                      onClick={() => openAthleteProfile(req.athleteId, 'nutrition')}
+                      onClick={() => openInWorkspace(req.athleteId)}
                     >
-                      Open profile
+                      Open
                     </Button>
                     <Button
                       type="button"
@@ -289,7 +272,7 @@ export function NutritionQueuePage() {
                       className="min-h-[44px] cursor-pointer"
                       onClick={() => {
                         markCoachReviewRequestReviewed(req.id);
-                        showActionToast('Marked reviewed.');
+                        showActionToast('Marked reviewed.', false);
                       }}
                     >
                       Mark reviewed
@@ -336,7 +319,7 @@ export function NutritionQueuePage() {
               ))}
             </select>
             <select
-              aria-label="Filter by starter form or consent status"
+              aria-label="Filter by starter form status"
               value={formFilter}
               onChange={(e) => setFormFilter(e.target.value)}
               className="min-h-[44px] rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
@@ -345,7 +328,6 @@ export function NutritionQueuePage() {
               <option value="Not started">Starter form: Not started</option>
               <option value="Draft">Starter form: Draft</option>
               <option value="Submitted">Starter form: Submitted</option>
-              <option value="Consent pending">Consent pending</option>
             </select>
           </div>
         }
@@ -392,13 +374,11 @@ export function NutritionQueuePage() {
         rows={filteredRows}
         columns={columns}
         rowKey={(r) => r.athlete.id}
-        onRowClick={(r) => openAthleteProfile(r.athlete.id, 'nutrition')}
+        onRowClick={(r) => openInWorkspace(r.athlete.id)}
         renderPhoneCard={(r) => ({
           title: r.athlete.name,
-          subtitle: r.consented ? `${r.rosterName} · Age ${r.age}` : 'Consent pending',
-          badge: !r.consented ? (
-            <NutritionStatusChip kind="waiting" label="Consent pending" />
-          ) : (
+          subtitle: `${r.rosterName} · Age ${r.age}`,
+          badge: (
             <NutritionStatusChip
               kind={
                 r.starterStatus === 'Submitted'
@@ -409,20 +389,16 @@ export function NutritionQueuePage() {
               }
               label={
                 r.starterStatus === 'Submitted'
-                  ? 'Submitted'
-                  : r.starterStatus === 'Draft'
-                  ? 'Draft'
-                  : 'Needs action'
+                  ? 'Starter form submitted'
+                  : `Starter form: ${r.starterStatus}`
               }
             />
           ),
           facts: [
             { label: 'Plan', value: r.planStatus },
             {
-              label: 'Waiting since',
-              value: r.consented
-                ? `Waiting since ${formatDateCompact(r.waitingSinceDate)}`
-                : 'Consent pending',
+              label: 'Assigned since',
+              value: formatDateCompact(r.waitingSinceDate),
             },
           ],
         })}
@@ -431,7 +407,7 @@ export function NutritionQueuePage() {
             <LibraryEmptyState
               variant="nothing-yet"
               title="No athletes are assigned to you yet."
-              description="No athletes are assigned to you yet. Admin assigns athletes to Nutritionists."
+              description="Admin assigns athletes to Nutritionists."
             />
           ) : (
             <LibraryEmptyState

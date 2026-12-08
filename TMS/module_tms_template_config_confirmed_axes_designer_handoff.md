@@ -1,6 +1,6 @@
 ---
 name: module-tms-template-config-confirmed-axes-designer-handoff
-description: Designer handoff, 2026-11-26. Requirement and configuration for the TMS Scoring Template axes confirmed so far - A1 Points, A2 Time, A3 Distance, A4 Mass, A5 Count, B1 Single value, B2 Nested units - plus the Format and scoring-screen behaviour that goes with them. Lists what is NOT confirmed so it is not designed by accident.
+description: Designer handoff, 2026-11-26. Requirement and configuration for the TMS Scoring Template axes confirmed so far - A1 Points, A2 Time, A3 Distance, A4 Mass, A5 Count, B1 Single value, B2 Nested units, B5 Whole field (added 2026-12-07) - plus the Format and scoring-screen behaviour that goes with them. Lists what is NOT confirmed so it is not designed by accident.
 metadata:
   type: project
 ---
@@ -16,9 +16,9 @@ Status date 2026-11-26. Supersedes the per-axis text in [[module-tms-template-co
 5. **V1 records the FINAL score only.** No scoring events, no reduced points, no extra-time or shootout scores.
 6. Values are stored as integers in the smallest unit.
 
-## 1. Template stepper (B1 and B2 templates)
+## 1. Template stepper (B1, B2 and B5 templates)
 Three steps: **1 Nature - 2 Configure - 3 Review**. Linear, completed steps clickable, Next disabled until the step is valid, inline errors (icon + text) with focus on the first error, autosave Draft on Next, unsaved-changes guard on Cancel/Back.
-(Templates for B3/B4/B6 have an extra Match Tiebreak step; those are not confirmed yet and are out of this handoff.)
+(B5 also uses these three steps - it has no tiebreak config. Templates for B3/B4/B6 have an extra Match Tiebreak step; those are not confirmed yet and are out of this handoff.)
 
 ### Step 1 - Nature
 | Field | Rule |
@@ -30,7 +30,7 @@ Three steps: **1 Nature - 2 Configure - 3 Review**. Linear, completed steps clic
 
 ### Step 3 - Review
 - Left: plain-English summary of every setting (direction printed in words, e.g. "Fewer wins"), rule source at top, missing items flagged.
-- Right: **dry run** using the same entry body and compute path as the real scoring screen (section 5): a sample two-sided match, shows derived winner and margin. Buttons: Reset.
+- Right: **dry run** using the same entry body and compute path as the real scoring screen (section 5): a sample two-sided match, shows derived winner and margin. **B5:** a sample field of 4-6 participants with typed values, one tie and one DNF, shows the derived ranks (1, 1, 3 ...) and the unranked row. Buttons: Reset.
 - Save as Draft always allowed. **Activate requires**: all steps valid, rule source complete, one dry run completed this session.
 - Drafts do not appear in the Assign picker.
 
@@ -85,11 +85,23 @@ Validation logic (drives entry and the live preview):
 - A B2 match can never end level.
 - Out of V1: units not won by racing to a target (snooker frames, boxing rounds); tennis 10-point deciding tiebreak; recording points inside games.
 
+### B5 Whole field (N participants, one final value each) - confirmed 2026-12-07
+Every participant in the event gets **one final value**; the field is ranked by Block A's direction. Examples: track races, swimming races, time trials, road race, archery ranking round (typed total), judged events once A6 is confirmed.
+
+**Block B adds no fields.** The template is Block A only. Show one line of read-only text in its place: "Each participant gets one final [Block A label]. [Higher/Lower] ranks first. Equal values share a place."
+
+Fixed behaviour (not fields):
+- **One typed final value.** The scorer types the total however the sport builds it (golf rounds, diving dives, archery arrows). Recording the parts is out of V1 (gap: "sum of parts").
+- **Ties share a place**, standard competition ranking: 1, 1, 3. No tiebreak field, no secondary metric in V1 (archery 10s/Xs, show-jumping time: gap).
+- **Manual order only at a cut.** If a tie falls across a **medal place** or the **last qualifying place** of the stage, the scoring screen asks for an order plus an optional "Decided by" note (max 40 characters, e.g. "Swim-off"). Same pattern as a level B1 score. Ties elsewhere stand.
+- **DNS / DNF / DQ** are always available on the scoring screen, never template config. Those participants are unranked and listed below the ranked ones. There is no fouls/statuses block (Block C) for B5.
+- Runs in **Leaderboard** format only, never Elimination or Round Robin. Heats are Format config.
+
 ## 4. Legal pairings for the confirmed axes
 | Axis A | B1 | B2 |
 |---|---|---|
 | A1 Points | common (football, basketball) | common (volleyball, tennis) |
-| A2 Time | common (100m, swimming) | rare |
+| A2 Time | rare (corrected 2026-12-07: track and swimming races are whole-field, B5, not B1) | rare |
 | A3 Distance | rare (single-throw contests) | not legal |
 | A4 Mass | rare (single lift) | not legal |
 | A5 Count | common (total hits) | rare |
@@ -101,6 +113,13 @@ Uncommon pairings still generate the form, with a one-line "Uncommon combination
 - **Winner** is derived: higher wins for A1/A4; **lower wins for A2**; A5 follows the chosen direction.
 - **Level B1 score**: if the stage has "Draws allowed" = Yes it publishes as a draw. If No, a required **Winner** select appears plus an **optional free-text "Decided by" note** (max 40 characters, e.g. "Penalties"); no scores for the decider; no library. The audit log records "winner set manually on a level score". Cannot publish until a winner exists (or a draw is legal). Elimination never allows a draw.
 - **Non-played results** (walkover, retired, disqualification) are **not template config**: one consistent handling on this screen for every template. Not designed here.
+
+## 5a. Scoring screen for B5 (confirmed 2026-12-07)
+- One row per participant in the heat/event: name, **one value box** at Block A's format and precision, and a status menu (DNS / DNF / DQ). A status clears and disables the value.
+- **Rank updates live** as values are typed, marked "Preview". It becomes official only on **Publish**.
+- Ranking: Block A direction (A2 lower first; A5 as chosen); equal values share a place (1, 1, 3); status rows unranked at the bottom.
+- **Tie at a cut:** if tied participants straddle a medal place or the stage's last qualifying place, Publish is blocked until the scorer sets their order (drag or select) and optionally a "Decided by" note. Audit log records "order set manually on a tie". All other ties stand.
+- Publish requires every participant to have a value or a status.
 
 ## 6. Round Robin stage config and standings (Format level, not template)
 | Field | Rule |
@@ -116,7 +135,7 @@ Standings table columns: Played, Won, Drawn, Lost, Score for, Score against, Dif
 |---|---|
 | A6 Judged | proposed (label, decimal places, optional range), awaiting confirmation |
 | A7 None / B7 Direct outcome | not reviewed (only change: "keep partial score on Retired" removed) |
-| B3 Best of attempts, B4 Progressive bar, B5 Whole field, B6 Aggregate legs | not reviewed in detail. Settled only: these run in **Leaderboard** format, never Elimination or Round Robin. Open: countback order fixed vs configurable, first place / all places, live rank vs "Update Rank" button |
-| Fouls and statuses (Block C) | exists for B3/B4/B5, not reviewed in this pass |
+| B3 Best of attempts, B4 Progressive bar, B6 Aggregate legs | not reviewed in detail. Settled only: these run in **Leaderboard** format, never Elimination or Round Robin. Open: countback order fixed vs configurable, first place / all places. (Live rank closed by B5: live preview, final on Publish.) |
+| Fouls and statuses (Block C) | removed from B5 (2026-12-07); for B3/B4 still to review - proposed fixed Foul/Pass with no settings |
 | Template versioning by effective date | proposed only |
 | Heats, groups, advancement | Format config, spec exists, not part of this handoff |

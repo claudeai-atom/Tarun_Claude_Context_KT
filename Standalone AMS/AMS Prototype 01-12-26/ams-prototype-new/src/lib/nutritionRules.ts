@@ -2,6 +2,7 @@ import {
   getCaseEffectiveAvailability,
   moreRestrictiveAvailability,
 } from './caseRules';
+import { formatTargetValue, isPerKgUnit } from './nutritionUnits';
 import { addDays, diffDays } from './utils';
 import type {
   AllergenOption,
@@ -16,7 +17,6 @@ import type {
   NutritionAssignment,
   NutritionCheckup,
   NutritionCoachHideRecord,
-  NutritionConsentRecord,
   NutritionDayType,
   NutritionDismissedPrompt,
   NutritionFollowUpState,
@@ -26,6 +26,7 @@ import type {
   NutritionPlan,
   NutritionPlanDayVersion,
   NutritionReviewPromptType,
+  NutritionSquadBatch,
   NutritionStarterForm,
   NutritionSupportRequest,
   NutritionTarget,
@@ -65,27 +66,14 @@ export function getAthleteAvailabilityOnDate(
 
 export type AssignmentLifecycleStatus = 'Active' | 'Ends soon' | 'Ended';
 
-export type EffectiveConsentStatus =
-  | 'Accepted'
-  | 'Pending'
-  | 'Guardian pending'
-  | 'Not now'
-  | 'Withdrawn'
-  | 'Re-consent at 18';
-
 export const NUTRITION_OPEN_QUESTIONS: Array<{ question: string; status: string }> = [
-  {
-    question:
-      'What happens to earlier nutrition records after an athlete withdraws consent (retention period vs deletion)?',
-    status: 'Not specified',
-  },
   {
     question:
       'Whether standalone requests vs centre-managed assignments follow different approval rules',
     status: 'Not specified',
   },
   {
-    question: 'Supported languages for consent notices and starter form screens',
+    question: 'Supported languages for starter form screens',
     status: 'Not specified',
   },
   {
@@ -123,10 +111,6 @@ export const NUTRITION_OPEN_QUESTIONS: Array<{ question: string; status: string 
   },
   {
     question: 'Late meal entry window (48 hours) and default coverage limit (50%) policy',
-    status: 'Not specified',
-  },
-  {
-    question: 'Guardian view access for athlete plans and meal logs (assumed none)',
     status: 'Not specified',
   },
 ];
@@ -186,11 +170,9 @@ export function isAssignmentCoveringAthlete(
     return assignment.athleteId === athlete.id;
   }
   if (!assignment.rosterId) return false;
-  // Must currently belong to the roster AND be explicitly included in coveredAthleteIds
-  return (
-    isAthleteInRoster(athlete, assignment.rosterId, rosters) &&
-    assignment.coveredAthleteIds.includes(athlete.id)
-  );
+  // A roster assignment covers the roster's CURRENT members (live), so a new joiner is
+  // covered without an Admin prompt. 08f: no consent step; access = assignment only.
+  return isAthleteInRoster(athlete, assignment.rosterId, rosters);
 }
 
 export function getActiveAssignmentsForAthlete(
@@ -199,7 +181,14 @@ export function getActiveAssignmentsForAthlete(
   rosters: Roster[],
   today: string
 ): NutritionAssignment[] {
-  return assignments.filter((a) => isAssignmentCoveringAthlete(a, athlete, rosters, today));
+  // One active Nutritionist per athlete: an individual assignment wins over a roster one,
+  // and among roster assignments the earlier one wins. The covering assignment is first.
+  return assignments
+    .filter((a) => isAssignmentCoveringAthlete(a, athlete, rosters, today))
+    .sort((a, b) => {
+      if (a.targetType !== b.targetType) return a.targetType === 'Athlete' ? -1 : 1;
+      return a.assignedAt.localeCompare(b.assignedAt);
+    });
 }
 
 export function hasEverHadAssignmentForAthlete(
@@ -217,114 +206,22 @@ export function hasEverHadAssignmentForAthlete(
   });
 }
 
-export function getAthleteConsentStatus(
-  athlete: Athlete,
-  consents: Record<string, NutritionConsentRecord>,
-  today: string
-): {
-  age: number;
-  isUnder18: boolean;
-  status: EffectiveConsentStatus;
-  hasActiveConsent: boolean;
-  record: NutritionConsentRecord | undefined;
-} {
-  const age = getAgeOnDate(athlete.dateOfBirth, today);
-  const isUnder18 = age < 18;
-  const record = consents[athlete.id];
-
-  if (!record) {
-    return {
-      age,
-      isUnder18,
-      status: isUnder18 ? 'Guardian pending' : 'Pending',
-      hasActiveConsent: false,
-      record: undefined,
-    };
-  }
-
-  if (record.choice === 'Withdrawn') {
-    return {
-      age,
-      isUnder18,
-      status: 'Withdrawn',
-      hasActiveConsent: false,
-      record,
-    };
-  }
-
-  if (record.choice === 'Not now') {
-    return {
-      age,
-      isUnder18,
-      status: isUnder18 ? 'Guardian pending' : 'Not now',
-      hasActiveConsent: false,
-      record,
-    };
-  }
-
-  if (record.choice === 'Accepted') {
-    // Turning 18 rule: if guardian consent was recorded while under 18 and athlete is now >= 18,
-    // consent does NOT switch on automatically — require adult re-consent.
-    if ((record.acceptedByUnder18Guardian || record.turned18ReconsentPending) && !isUnder18) {
-      return {
-        age,
-        isUnder18,
-        status: 'Re-consent at 18',
-        hasActiveConsent: false,
-        record,
-      };
-    }
-    return {
-      age,
-      isUnder18,
-      status: 'Accepted',
-      hasActiveConsent: true,
-      record,
-    };
-  }
-
-  return {
-    age,
-    isUnder18,
-    status: isUnder18 ? 'Guardian pending' : 'Pending',
-    hasActiveConsent: false,
-    record,
-  };
-}
-
 export function canNutritionistViewAthleteProfile(
   athlete: Athlete,
   nutritionistId: string,
   assignments: NutritionAssignment[],
-  consents: Record<string, NutritionConsentRecord>,
   rosters: Roster[],
   today: string
 ): {
   assigned: boolean;
-  consented: boolean;
   canViewData: boolean;
   assignment: NutritionAssignment | undefined;
-  consentState: ReturnType<typeof getAthleteConsentStatus>;
 } {
-  const activeForUser = getActiveAssignmentsForAthlete(
-    athlete,
-    assignments,
-    rosters,
-    today
-  ).filter((a) => a.nutritionistId === nutritionistId);
-
+  // 08f: no consent anywhere. Access for a Nutritionist = the covering active assignment is theirs.
   const anyActive = getActiveAssignmentsForAthlete(athlete, assignments, rosters, today);
-  const assignment = activeForUser[0] ?? anyActive[0];
-  const assigned = Boolean(assignment);
-  const consentState = getAthleteConsentStatus(athlete, consents, today);
-
-  return {
-    assigned,
-    consented: consentState.hasActiveConsent,
-    canViewData: assigned && consentState.hasActiveConsent,
-    assignment,
-    consentState,
-  };
+  const assignment = anyActive[0];
+  const assigned = Boolean(assignment) && assignment.nutritionistId === nutritionistId;
+  return { assigned, canViewData: assigned, assignment };
 }
 
 export function getOpenRequestForAthlete(
@@ -332,26 +229,6 @@ export function getOpenRequestForAthlete(
   requests: NutritionSupportRequest[]
 ): NutritionSupportRequest | undefined {
   return requests.find((r) => r.athleteId === athleteId && r.status === 'Waiting');
-}
-
-export function getCoachCooldownDaysRemaining(
-  athleteId: string,
-  requests: NutritionSupportRequest[],
-  today: string
-): number {
-  const declined = requests
-    .filter(
-      (r) =>
-        r.athleteId === athleteId &&
-        r.requestedByRole === 'Coach' &&
-        r.athleteAgreementStatus === 'Declined' &&
-        Boolean(r.athleteAgreementAt)
-    )
-    .sort((a, b) => (b.athleteAgreementAt ?? '').localeCompare(a.athleteAgreementAt ?? ''));
-  if (declined.length === 0) return 0;
-  const declinedDate = declined[0].athleteAgreementAt!.slice(0, 10);
-  const elapsed = diffDays(declinedDate, today);
-  return elapsed < 30 ? 30 - elapsed : 0;
 }
 
 export function maskAdminCount(count: number): string {
@@ -469,10 +346,6 @@ export const NUTRITION_AUTHORITY_ORDER: string[] = [
 export const NUTRITION_REFERENCE_SOURCE_LINE =
   '2016 joint position paper (Academy of Nutrition and Dietetics, Dietitians of Canada, ACSM). Adult athlete ranges. Check the current statement before use.';
 
-export function canRoleApproveOrRetireTemplate(role: Role): boolean {
-  return role === 'Admin' || role === 'Nutritionist';
-}
-
 export function canRoleEditTemplates(role: Role): boolean {
   return role === 'Nutritionist';
 }
@@ -486,7 +359,6 @@ export function isTargetAllowedForAthlete(
   input: {
     name: NutritionTargetName;
     customName?: string;
-    valueOrRange: string;
     unit: string;
     reason: string;
     isWeightLossTarget?: boolean;
@@ -498,7 +370,7 @@ export function isTargetAllowedForAthlete(
     return { allowed: true };
   }
 
-  const combinedText = `${input.customName ?? ''} ${input.valueOrRange} ${input.unit} ${input.reason}`;
+  const combinedText = `${input.customName ?? ''} ${input.unit} ${input.reason}`;
   if (input.isWeightLossTarget || WEIGHT_LOSS_PATTERN.test(combinedText)) {
     return {
       allowed: false,
@@ -506,11 +378,8 @@ export function isTargetAllowedForAthlete(
     };
   }
 
-  const hasDigit = /\d/.test(input.valueOrRange);
-  if (
-    (input.name === 'Energy' && hasDigit) ||
-    CALORIE_UNIT_OR_VALUE_PATTERN.test(`${input.valueOrRange} ${input.unit}`)
-  ) {
+  // 08f: no kcal anywhere; a typed "Other" name or reason may still mention calories.
+  if (CALORIE_UNIT_OR_VALUE_PATTERN.test(`${input.customName ?? ''} ${input.unit}`)) {
     return {
       allowed: false,
       message: 'Not allowed for athletes under 18 in this version.',
@@ -620,12 +489,13 @@ export interface PlanPublishCheckItem {
     | 'noAllergyConflict'
     | 'noPreferenceConflict'
     | 'targetReasons'
-    | 'under18Respected'
-    | 'consentPresent';
+    | 'under18Respected';
   label: string;
   passed: boolean;
   reason?: string;
-  jumpTarget: 'profile' | 'meals' | 'targets' | 'consent';
+  // 08f: a 'warning' item never blocks publish (e.g. unconfirmed allergies).
+  severity?: 'block' | 'warning';
+  jumpTarget: 'profile' | 'meals' | 'targets';
 }
 
 export function evaluatePlanPublishChecks(params: {
@@ -634,13 +504,12 @@ export function evaluatePlanPublishChecks(params: {
   athleteTargets: NutritionTarget[];
   athlete: Athlete;
   today: string;
-  consentState: ReturnType<typeof getAthleteConsentStatus>;
 }): {
   allPassed: boolean;
   checks: PlanPublishCheckItem[];
   firstBlockingReason?: string;
 } {
-  const { plan, starterForm, athleteTargets, athlete, today, consentState } = params;
+  const { plan, starterForm, athleteTargets, athlete, today } = params;
   const conflicts = findPlanConflicts(plan, starterForm);
   const linkedTargets = athleteTargets.filter((t) => plan.targetIds.includes(t.id));
   const targetsToCheck = linkedTargets.length > 0 ? linkedTargets : athleteTargets;
@@ -657,19 +526,19 @@ export function evaluatePlanPublishChecks(params: {
       key: 'allergiesConfirmed',
       label: 'Allergies confirmed by the Nutritionist',
       passed: Boolean(starterForm?.allergiesConfirmed),
-      reason: starterForm?.allergiesConfirmed
-        ? undefined
-        : 'Allergies must be confirmed by the Nutritionist on the Nutrition profile.',
+      reason: starterForm?.allergiesConfirmed ? undefined : 'Allergies not confirmed (warning only).',
+      severity: 'warning', // 08f: allergies never block
       jumpTarget: 'profile',
     },
     {
       key: 'noAllergyConflict',
-      label: 'No allergy conflict in meals',
-      passed: conflicts.allergyConflicts.length === 0,
+      label: 'Known allergens in meals reviewed',
+      // 08f: a clash is a tick ("Reviewed"), not a block on the flow.
+      passed: conflicts.allergyConflicts.length === 0 || Boolean(plan.allergenReviewedBy),
       reason:
-        conflicts.allergyConflicts.length === 0
+        conflicts.allergyConflicts.length === 0 || plan.allergenReviewedBy
           ? undefined
-          : `Allergy conflict in ${conflicts.allergyConflicts[0].foodGroup} (${conflicts.allergyConflicts[0].matchedAllergens.join(', ')}).`,
+          : `Tick Reviewed for ${conflicts.allergyConflicts[0].matchedAllergens.join(', ')} (in ${conflicts.allergyConflicts[0].foodGroup}).`,
       jumpTarget: 'meals',
     },
     {
@@ -702,18 +571,9 @@ export function evaluatePlanPublishChecks(params: {
           : 'Not allowed for athletes under 18 in this version.',
       jumpTarget: 'targets',
     },
-    {
-      key: 'consentPresent',
-      label: 'Consent present',
-      passed: consentState.hasActiveConsent,
-      reason: consentState.hasActiveConsent
-        ? undefined
-        : 'Active athlete or guardian consent is required before publishing.',
-      jumpTarget: 'consent',
-    },
   ];
 
-  const firstFailed = checks.find((c) => !c.passed);
+  const firstFailed = checks.find((c) => !c.passed && c.severity !== 'warning');
   return {
     allPassed: !firstFailed,
     checks,
@@ -817,12 +677,13 @@ export function cloneSlotsForDraft(slots: NutritionMealSlot[], clearDoNotFollow 
   return slots.map((slot, sIdx) => ({
     id: `slot-${sIdx}-${Math.random().toString(36).slice(2, 7)}`,
     slotName: slot.slotName,
-    timeOffset: slot.timeOffset,
+    timing: { ...slot.timing },
     swapNotes: clearDoNotFollow ? '' : slot.swapNotes,
     items: slot.items.map((item, iIdx) => ({
       id: `item-${sIdx}-${iIdx}-${Math.random().toString(36).slice(2, 7)}`,
       foodGroup: item.foodGroup,
-      householdPortion: item.householdPortion,
+      quantity: item.quantity,
+      unit: item.unit,
       allergenTags: [...item.allergenTags],
       preferenceTag: item.preferenceTag,
       ...(clearDoNotFollow ? {} : { doNotFollow: item.doNotFollow, doNotFollowReason: item.doNotFollowReason }),
@@ -1100,10 +961,8 @@ export function getAthleteDisplayPlanStatus(params: {
   plans: NutritionPlan[];
   rosters: Roster[];
   today: string;
-  consented: boolean;
 }): string {
-  const { athlete, assignments, plans, rosters, today, consented } = params;
-  if (!consented) return '—';
+  const { athlete, assignments, plans, rosters, today } = params;
 
   const activeAssignments = getActiveAssignmentsForAthlete(athlete, assignments, rosters, today);
   const athletePlans = plans
@@ -1363,7 +1222,6 @@ export function canCoachViewAthleteNutrition(params: {
   coachUserId: string;
   rosters: Roster[];
   assignments: NutritionAssignment[];
-  consents: Record<string, NutritionConsentRecord>;
   coachHides: Record<string, NutritionCoachHideRecord>;
   adminSettings: NutritionAdminSettings;
   today: string;
@@ -1376,7 +1234,6 @@ export function canCoachViewAthleteNutrition(params: {
     coachUserId,
     rosters,
     assignments,
-    consents,
     coachHides,
     adminSettings,
     today,
@@ -1390,8 +1247,7 @@ export function canCoachViewAthleteNutrition(params: {
   }
   const hasAssignment =
     getActiveAssignmentsForAthlete(athlete, assignments, rosters, today).length > 0;
-  const consentState = getAthleteConsentStatus(athlete, consents, today);
-  if (!hasAssignment || !consentState.hasActiveConsent) {
+  if (!hasAssignment) {
     return { status: 'no-support', mode: adminSettings.coachView };
   }
   if (coachHides[athlete.id]?.hidden) {
@@ -1401,3 +1257,248 @@ export function canCoachViewAthleteNutrition(params: {
 }
 
 
+
+/**
+ * Nutritionist workspace "next best action" (08f Part A). Not a lock: every assigned athlete
+ * can be opened, and check-up / targets are optional so they never appear as a stage.
+ */
+export type NutritionistStage = 'Create a plan' | 'Draft plan' | 'Following plan';
+
+export type NutritionistStageGroup = 'needs-action' | 'following';
+
+export function getNutritionistStage(params: {
+  athlete: Athlete;
+  starterForm: NutritionStarterForm | undefined;
+  plans: NutritionPlan[];
+}): {
+  stage: NutritionistStage;
+  nextAction: string;
+  group: NutritionistStageGroup;
+  canOpen: true;
+  allergiesUnconfirmed: boolean;
+  warnings: string[];
+} {
+  const { athlete, starterForm, plans } = params;
+  const allergiesUnconfirmed = !starterForm?.allergiesConfirmed;
+  const warnings = allergiesUnconfirmed ? ['Allergies not confirmed'] : [];
+  const athletePlans = plans.filter((p) => p.athleteId === athlete.id);
+  const base = { canOpen: true as const, allergiesUnconfirmed, warnings };
+  if (athletePlans.some((p) => p.status === 'Published')) {
+    return { ...base, stage: 'Following plan', nextAction: 'Check meal logs and follow-up', group: 'following' };
+  }
+  if (athletePlans.some((p) => p.status === 'Draft')) {
+    return { ...base, stage: 'Draft plan', nextAction: 'Review and publish the draft plan', group: 'needs-action' };
+  }
+  return { ...base, stage: 'Create a plan', nextAction: 'Create a plan', group: 'needs-action' };
+}
+
+/**
+ * 08f Part C: latest published body mass (kg) from the Sports Science Library, used by the
+ * workspace Overview, the check-up Body step and g/kg target units.
+ */
+export function getLatestBodyMass(
+  athleteId: string,
+  testResults: TestResult[],
+  libraryTests: LibraryTest[]
+): { value: number; date: string; testId: string; testName: string } | null {
+  const massTestIds = new Set(
+    libraryTests
+      .filter((t) => t.type === 'Body measure' && t.unit === 'kg' && /body mass/i.test(t.quality ?? t.name))
+      .map((t) => t.id)
+  );
+  const latest = testResults
+    .filter(
+      (r) =>
+        r.athleteId === athleteId &&
+        massTestIds.has(r.testId) &&
+        r.state === 'Published' &&
+        !r.supersededById &&
+        !r.notTestedReason &&
+        typeof r.finalValue === 'number'
+    )
+    .map((r) => ({ r, date: r.performedDate ?? r.publishedAt?.slice(0, 10) ?? r.recordedAt.slice(0, 10) }))
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (!latest) return null;
+  const test = libraryTests.find((t) => t.id === latest.r.testId);
+  return { value: latest.r.finalValue as number, date: latest.date, testId: latest.r.testId, testName: test?.name ?? 'Body mass' };
+}
+
+/**
+ * 08f Part D: "1.6 g/kg/day (using 76.4 kg, 20 Nov)" — per-kg targets show the body mass they use.
+ */
+export function formatNutritionTarget(
+  t: { valueKind: 'Single' | 'Range'; value?: number; min?: number; max?: number; unit: string },
+  bodyMass?: { value: number; date: string } | null
+): string {
+  const base = formatTargetValue(t, t.unit);
+  if (!base || !isPerKgUnit(t.unit) || !bodyMass) return base;
+  const [, m, d] = bodyMass.date.split('-');
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${base} (using ${bodyMass.value.toFixed(1)} kg, ${Number(d)} ${months[Number(m) - 1] ?? m})`;
+}
+
+// ============================================================================
+// 08f Part F: squad plan preview (pure). Conflict rules C2–C8; C9–C13 live in store actions.
+// ============================================================================
+
+export interface SquadPlanInput {
+  nutritionistId: string;
+  rosterIds: string[];
+  athleteIds: string[]; // the athletes ticked in step 1 (already limited to the chosen rosters)
+  templateByDayType: NutritionSquadBatch['templateByDayType'];
+  goal: string;
+  startDate: string;
+  reviewDate: string;
+  onExisting: 'Skip' | 'Replace';
+  includeCustomisedIds?: string[];
+}
+
+export interface SquadPlanPreviewRow {
+  athleteId: string;
+  athleteName: string;
+  status: 'Ready' | 'Needs fix' | 'Skipped' | 'Excluded';
+  reason: string;
+  notes: string[]; // non-blocking, e.g. "Allergies not confirmed"
+  existingPlan?: NutritionPlan;
+  customised: boolean;
+  dayVersions: NutritionPlanDayVersion[];
+  sourceTemplates: NonNullable<NutritionPlan['sourceTemplates']>;
+}
+
+/** Template slots for an athlete's preference: the template itself if it fits, else a matching variant. */
+export function pickTemplateSlotsForPreference(
+  tpl: NutritionTemplate,
+  pref: FoodPreferenceOption | undefined
+): { slots: NutritionMealSlot[]; matched: boolean } {
+  if (!pref || pref === 'Other' || tpl.preference === pref || isFoodPreferenceCompatible(pref, tpl.preference)) {
+    return { slots: tpl.slots, matched: true };
+  }
+  const variant = tpl.preferenceVariants.find((v) => v.preference === pref && v.slots.length > 0);
+  if (variant) return { slots: variant.slots, matched: true };
+  return { slots: tpl.slots, matched: false };
+}
+
+export function buildSquadDayVersions(
+  templateByDayType: SquadPlanInput['templateByDayType'],
+  templates: NutritionTemplate[],
+  pref: FoodPreferenceOption | undefined
+): {
+  dayVersions: NutritionPlanDayVersion[];
+  sourceTemplates: NonNullable<NutritionPlan['sourceTemplates']>;
+  unmatched: NutritionDayType[];
+} {
+  const dayVersions: NutritionPlanDayVersion[] = [];
+  const sourceTemplates: NonNullable<NutritionPlan['sourceTemplates']> = [];
+  const unmatched: NutritionDayType[] = [];
+  (Object.entries(templateByDayType) as Array<[NutritionDayType, string | undefined]>).forEach(([dayType, tplId]) => {
+    const tpl = tplId ? templates.find((t) => t.id === tplId && t.status === 'Active') : undefined;
+    if (!tpl) return;
+    const { slots, matched } = pickTemplateSlotsForPreference(tpl, pref);
+    if (!matched) unmatched.push(dayType);
+    dayVersions.push({ id: `dv-${dayType}-${Math.random().toString(36).slice(2, 7)}`, dayType, slots: cloneSlotsForDraft(slots, true) });
+    sourceTemplates.push({ dayType, templateId: tpl.id, version: tpl.version });
+  });
+  return { dayVersions, sourceTemplates, unmatched };
+}
+
+export function previewSquadPlan(
+  input: SquadPlanInput,
+  state: {
+    athletes: Athlete[];
+    rosters: Roster[];
+    assignments: NutritionAssignment[];
+    templates: NutritionTemplate[];
+    plans: NutritionPlan[];
+    starterForms: Record<string, NutritionStarterForm>;
+    targets: NutritionTarget[];
+    nutritionistNames: Record<string, string>;
+    today: string;
+  }
+): SquadPlanPreviewRow[] {
+  const seen = new Set<string>(); // C7: an athlete in two selected rosters appears once
+  const rows: SquadPlanPreviewRow[] = [];
+  for (const athleteId of input.athleteIds) {
+    if (seen.has(athleteId)) continue;
+    seen.add(athleteId);
+    const athlete = state.athletes.find((a) => a.id === athleteId);
+    if (!athlete) continue;
+    const form = state.starterForms[athlete.id];
+    const base = {
+      athleteId,
+      athleteName: athlete.name,
+      notes: form?.allergiesConfirmed ? [] : ['Allergies not confirmed'],
+      customised: false,
+      dayVersions: [] as NutritionPlanDayVersion[],
+      sourceTemplates: [] as NonNullable<NutritionPlan['sourceTemplates']>,
+    };
+
+    // C2: no active assignment to this Nutritionist (including covered by another).
+    const cover = getActiveAssignmentsForAthlete(athlete, state.assignments, state.rosters, state.today)[0];
+    if (!cover || cover.nutritionistId !== input.nutritionistId) {
+      rows.push({
+        ...base,
+        status: 'Excluded',
+        reason: cover ? `Covered by ${state.nutritionistNames[cover.nutritionistId] ?? 'another Nutritionist'}` : 'Not assigned to you',
+      });
+      continue;
+    }
+
+    // C5 / C6: an existing Published or Draft plan.
+    const existing =
+      state.plans.find((p) => p.athleteId === athleteId && p.status === 'Draft') ??
+      state.plans.find((p) => p.athleteId === athleteId && p.status === 'Published');
+    const customised = Boolean(existing?.customised);
+    if (existing) {
+      const ticked = input.includeCustomisedIds?.includes(athleteId) ?? false;
+      if (customised && !ticked) {
+        rows.push({ ...base, customised, existingPlan: existing, status: 'Skipped', reason: `Customised plan (v${existing.version}) — tick to include` });
+        continue;
+      }
+      if (input.onExisting === 'Skip' && !(customised && ticked)) {
+        rows.push({ ...base, customised, existingPlan: existing, status: 'Skipped', reason: `Has a plan (v${existing.version})` });
+        continue;
+      }
+    }
+
+    const built = buildSquadDayVersions(input.templateByDayType, state.templates, form?.foodPreference);
+    const problems: string[] = [];
+    // C4: no template variant matches the athlete's preference.
+    if (built.unmatched.length > 0) problems.push(`No ${form?.foodPreference} version`);
+    // C3: allergen tags intersect the athlete's allergies (created as Draft; publishing needs "Reviewed").
+    const conflicts = findPlanConflicts({ dayVersions: built.dayVersions }, form);
+    conflicts.allergyConflicts.slice(0, 2).forEach((c) => problems.push(`Contains ${c.matchedAllergens.join(', ')} in ${c.slotName}`));
+    // C8: existing under-18 / publish validations.
+    const candidate = {
+      ...(existing ?? ({} as NutritionPlan)),
+      athleteId,
+      goal: input.goal,
+      dayVersions: built.dayVersions,
+      targetIds: state.targets.filter((t) => t.athleteId === athleteId).map((t) => t.id),
+      allergenReviewedBy: undefined,
+    } as NutritionPlan;
+    const checks = evaluatePlanPublishChecks({
+      plan: candidate,
+      starterForm: form,
+      athleteTargets: state.targets.filter((t) => t.athleteId === athleteId),
+      athlete,
+      today: state.today,
+    }).checks.filter((c) => !c.passed && c.severity !== 'warning' && c.key !== 'noAllergyConflict' && c.key !== 'noPreferenceConflict');
+    checks.forEach((c) => c.reason && problems.push(c.reason));
+
+    rows.push({
+      ...base,
+      customised,
+      existingPlan: existing,
+      dayVersions: built.dayVersions,
+      sourceTemplates: built.sourceTemplates,
+      status: problems.length > 0 ? 'Needs fix' : 'Ready',
+      reason:
+        problems.length > 0
+          ? problems.join(' · ')
+          : existing
+          ? `Replaces v${existing.version} with a new version`
+          : 'New plan',
+    });
+  }
+  return rows.sort((a, b) => a.athleteName.localeCompare(b.athleteName));
+}

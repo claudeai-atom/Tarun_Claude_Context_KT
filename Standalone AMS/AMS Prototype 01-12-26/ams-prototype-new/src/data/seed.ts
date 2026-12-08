@@ -1,7 +1,10 @@
 import { addDays, createSeededRng, formatDurationMins } from '../lib/utils';
 import { createLibrarySeedData, type LibrarySeedData } from './librarySeed';
 import { createNutritionSeedData, type NutritionSeedSlice } from './nutritionSeed';
+import { createPsychologySeedData } from './psychologySeed';
 import type {
+  Centre,
+  PsychologyState,
   AppNotification,
   Athlete,
   AthleteSportDetail,
@@ -111,6 +114,8 @@ export interface SeedState extends LibrarySeedData, NutritionSeedSlice {
   notifications: AppNotification[];
   settings: CentreSettings;
   performanceResults: PerformanceResult[];
+  centres: Centre[];
+  psychology: PsychologyState;
 }
 
 export function createSeedData(): SeedState {
@@ -211,6 +216,13 @@ export function createSeedData(): SeedState {
       isPersona: true,
     },
     {
+      id: 'user-psych-perf',
+      name: 'Rahul Bhatt',
+      roles: ['Psychologist'],
+      title: 'Performance Psychologist',
+      isPersona: true,
+    },
+    {
       id: 'user-siddharth',
       name: 'Dr. Siddharth Nair',
       roles: ['Medic'],
@@ -253,6 +265,14 @@ export function createSeedData(): SeedState {
       roles: ['Nutritionist'],
       title: 'Performance Nutritionist',
       isPersona: true,
+    },
+    // 08f Part G: second Nutritionist so the squad-plan "Covered by" exclusion is visible.
+    {
+      id: 'user-nutri2',
+      name: 'Farah Qureshi',
+      roles: ['Nutritionist'],
+      title: 'Sports Dietitian',
+      isPersona: false,
     },
   ];
 
@@ -688,6 +708,22 @@ export function createSeedData(): SeedState {
       permittedActivities: [],
       sportDetails: [{ sport: 'Weightlifting', weightClass: '81 kg', level: 'Senior' }],
     },
+    {
+      // Psychology demo: under-16 athlete (youth screening set, guardian consent pending)
+      id: 'ath-arnav',
+      name: 'Arnav Thakur',
+      age: 15,
+      dateOfBirth: '2011-06-14',
+      gender: 'Male',
+      isMinor: true,
+      sport: 'Weightlifting',
+      rosterId: 'roster-weightlifting',
+      primaryMedicId: 'user-meera',
+      availability: 'Fit',
+      permittedActivities: [],
+      guardianContact: 'Guardian: Mr. S. Thakur',
+      sportDetails: [{ sport: 'Weightlifting', weightClass: '61 kg', level: 'Youth' }],
+    },
   ];
 
   const FOOTBALL_POSITIONS = ['Forward', 'Midfielder', 'Defender', 'Goalkeeper'];
@@ -791,7 +827,15 @@ export function createSeedData(): SeedState {
       athleteIds: athletes
         .filter((a) => a.rosterId === 'roster-weightlifting' && a.status !== 'Deactivated')
         .map((a) => a.id),
+      centreId: 'centre-north',
     },
+  ];
+  for (const r of rosters) {
+    if (!r.centreId) r.centreId = 'centre-main';
+  }
+  const centres: Centre[] = [
+    { id: 'centre-main', name: 'Main Centre' },
+    { id: 'centre-north', name: 'North Satellite Centre' },
   ];
 
   // Seed 28 days of Hooper entries deterministically
@@ -1054,31 +1098,6 @@ export function createSeedData(): SeedState {
           endDate: addDays(TODAY_DATE, 18),
           focus: 'Isometric & eccentric loading milestones',
           color: 'emerald',
-        },
-      ],
-      audit: [],
-    },
-    {
-      id: 'prog-psych-mindset',
-      name: 'Competition Focus & Performance Mindset',
-      sport: 'Badminton',
-      status: 'Ongoing',
-      ownerId: 'user-kavya',
-      ownerRole: 'Psychologist',
-      collaboratorIds: [],
-      rosterIds: [],
-      individualAthleteIds: ['ath-riya', 'ath-aarav'],
-      startDate: addDays(TODAY_DATE, -7),
-      endDate: addDays(TODAY_DATE, 28),
-      schedulePattern: 'Confidential 1-on-1 Performance Psychology',
-      phases: [
-        {
-          id: 'phase-psy-1',
-          name: 'Arousal Regulation & Pre-Point Routines',
-          startDate: addDays(TODAY_DATE, -7),
-          endDate: addDays(TODAY_DATE, 28),
-          focus: 'Between-point reset cues and confidence anchoring',
-          color: 'violet',
         },
       ],
       audit: [],
@@ -1817,29 +1836,6 @@ export function createSeedData(): SeedState {
       supervisorRole: 'Coach',
       createdById: 'user-vikram',
       createdByRole: 'Coach',
-    }
-  );
-
-  // 4. PRIVATE PSYCHOLOGY SESSION TODAY (09:00-09:45) — overlaps Riya Menon's 08:15-09:45 Badminton session!
-  // Only Dr. Kavya Nair (Psychologist) and Riya Menon (Athlete) see details; everyone else sees "Unavailable" lock block.
-  createHistoricalSession(
-    'sess-tue-psych-riya',
-    'Pre-Tournament Anxiety Reset & Imagery',
-    'Psychology',
-    badRoster,
-    'venue-hall',
-    'user-kavya',
-    TODAY_DATE,
-    '09:00',
-    '09:45',
-    'prog-psych-mindset',
-    {
-      athleteIdsOverride: ['ath-riya'],
-      supervisorRole: 'Psychologist',
-      createdById: 'user-kavya',
-      createdByRole: 'Psychologist',
-      isPrivate: true,
-      collectLoad: false,
     }
   );
 
@@ -3658,17 +3654,15 @@ export function createSeedData(): SeedState {
   ];
 
   const performanceResults: PerformanceResult[] = [
-    // Riya Menon (Badminton): Test + Competition + Psychology test
+    // Riya Menon (Badminton): Test + Competition
     { id: 'perf-1', athleteId: 'ath-riya', date: addDays(TODAY_DATE, -25), category: 'Test', metricName: 'CMJ Height', value: 38.4, unit: 'cm', note: 'Force plate baseline' },
     { id: 'perf-2', athleteId: 'ath-riya', date: addDays(TODAY_DATE, -12), category: 'Test', metricName: 'CMJ Height', value: 39.8, unit: 'cm', note: 'Mid-block re-test' },
     { id: 'perf-3', athleteId: 'ath-riya', date: addDays(TODAY_DATE, -3), category: 'Test', metricName: 'CMJ Height', value: 41.2, unit: 'cm', note: 'Personal best' },
     { id: 'perf-4', athleteId: 'ath-riya', date: addDays(TODAY_DATE, -8), category: 'Competition', metricName: 'National Ranking Win Rate', value: 78, unit: '%', note: 'Quarterfinal finish' },
-    { id: 'perf-5', athleteId: 'ath-riya', date: addDays(TODAY_DATE, -4), category: 'Psychology', metricName: 'CSAI-2R Cognitive Confidence', value: 31, unit: 'pts', note: 'Pre-event self-confidence subscale', isPsychologyTest: true },
-    // Aarav Singh (Football): Test + Psychology test
+    // Aarav Singh (Football): Test
     { id: 'perf-6', athleteId: 'ath-aarav', date: addDays(TODAY_DATE, -24), category: 'Test', metricName: 'Yo-Yo IR1 Distance', value: 1840, unit: 'm', note: 'Pre-injury baseline' },
     { id: 'perf-7', athleteId: 'ath-aarav', date: addDays(TODAY_DATE, -10), category: 'Test', metricName: 'IMTP Peak Force', value: 2680, unit: 'N', note: 'Lower-body isometric check' },
     { id: 'perf-8', athleteId: 'ath-aarav', date: addDays(TODAY_DATE, -2), category: 'Test', metricName: 'IMTP Peak Force', value: 2810, unit: 'N', note: 'Asymmetry reduced to 6%' },
-    { id: 'perf-9', athleteId: 'ath-aarav', date: addDays(TODAY_DATE, -5), category: 'Psychology', metricName: 'ACL-RSI Return Confidence', value: 74, unit: '%', note: 'Return-to-play readiness check', isPsychologyTest: true },
     // Devansh Kulkarni (Football)
     { id: 'perf-10', athleteId: 'ath-dev', date: addDays(TODAY_DATE, -20), category: 'Test', metricName: 'Yo-Yo IR1 Distance', value: 1960, unit: 'm' },
     { id: 'perf-11', athleteId: 'ath-dev', date: addDays(TODAY_DATE, -6), category: 'Test', metricName: 'Yo-Yo IR1 Distance', value: 2040, unit: 'm', note: 'Squad highest' },
@@ -3698,6 +3692,7 @@ export function createSeedData(): SeedState {
 
   const librarySeed = createLibrarySeedData(athletes, TODAY_DATE);
   const nutritionSeed = createNutritionSeedData(TODAY_DATE);
+  const psychology = createPsychologySeedData(TODAY_DATE);
 
   return {
     users,
@@ -3714,5 +3709,7 @@ export function createSeedData(): SeedState {
     performanceResults,
     ...librarySeed,
     ...nutritionSeed,
+    centres,
+    psychology,
   };
 }

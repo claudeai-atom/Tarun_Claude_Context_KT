@@ -26,6 +26,8 @@ One place for every source the Standalone AMS documents lean on, with how it was
 | INT-12 | `Shrey's  files/2026-11-27-ams-test-assessment-flow-context-v1.md` v1.0 | Subject of `review_test_assessment_flow.md` | Read in full 2026-11-29; the files it cites were not opened | Read; draft, mostly proposals, labelled Gujarat AMS |
 | INT-14 | `nutrition_flow.md` v0.2 and `FRD_nutrition_flow.md` v1.0 (2026-12-02) | Nutrition requirements, permissions, data flow, edge cases, dependencies | Authored this project from INT-13 and PM-52, PM-53 | Read; model-authored, defaults D1-D12 unconfirmed |
 | INT-13 | `Shrey's  files/2026-12-02-ams-nutrition-flow-context-v1.md` v1 | Source of `nutrition_flow.md` | Read in full 2026-12-02; the decision, ideation, research and prototype files it cites were not opened | Read; draft, labelled Gujarat AMS, not clinically or legally reviewed |
+| INT-15 | `psychology_research_and_ideation.md` v0.1 (2026-12-03) | Psychologist flow research and ideas | Authored this project from three research passes | Read; model-authored, not clinically or legally reviewed |
+| INT-16 | `psychology_flow.md` v0.2 (2026-12-03; v0.2 adds journeys and screen states) | Psychology flow draft | Authored from INT-15 and PM-55 | Read; model-authored, not clinically or legally reviewed |
 
 ## 2. PM statements and decisions
 
@@ -84,6 +86,8 @@ One place for every source the Standalone AMS documents lean on, with how it was
 | PM-51 | Add the roster Performance tab now (testing progress, latest results, top 5 per test) | 2026-11-30 | Detail rule S78 is a model default. Not tested with users |
 | PM-52 | Remove from Shrey's nutrition flow what Standalone already has and pick only what is needed | 2026-12-02 | The picks in `nutrition_flow.md` (v1 slice, adult-only calories, coach view default Off) are model proposals awaiting confirmation. No nutrition, medical or legal review |
 | PM-53 | Nutrition: ignore Medic pause (no change to Medic or injury flow for now); flag legal points and park them; park the clinical review flow; coach view on; Admin or Nutritionist approves templates; ignore the unknown-age rule because age is captured at onboarding | 2026-12-02 | "Clinical review flow" read as the Medic plan-review flow and the clinician sign-off. Parked items L-1 to L-9 in `nutrition_flow.md` §12. Removing Medic review leaves a safety gap for athletes with a medical condition (L-6). N-6 (coach weight via PM-35) still undecided |
+| PM-54 | Psychologist flow (Standalone): research first, then ideate. v1 scope = induction screening, referral + support flag, private case notes, questionnaires/tests. Risk = minimal record (action taken and who contacted; no clinical text leaves) | 2026-12-03 | No Shrey file for psychology. Ideas and P-1..P-10 in `psychology_research_and_ideation.md` await decision |
+| PM-55 | Psychologist flow: accept all recommendations P-1 to P-10 (credential gate; clinician-approved youth set; risk fallback to Safeguarding Lead with a timer; coach sees support status and goals only with consent; Psychologist releases results to athlete, settling D37; safeguarding disclosure as a shared flow; free questionnaire set now, others when cleared; English plus existing Hindi PHQ-9/GAD-7; counts-only Admin view) | 2026-12-03 | Numbers and settings in `psychology_flow.md` (4 h fallback, 2 Leads, Step 2 for all) are model defaults, Y-1..Y-8 |
 
 ## 3. External sources (competitor and market)
 
@@ -123,6 +127,33 @@ All external pages below were seen only through search-result summaries unless m
 | EXT-30 | https://explore.teamworks.com/teamworks-sports-emr (footer 2024); search summaries on restriction policies | AMS and EMR presentation | Fetch summary; restriction policies from search summary | Read (marketing); restriction policies: Snippet |
 | EXT-31 | Stamatis et al., mental health screening and mental performance in collegiate sport, Discover Mental Health, 2026, https://pmc.ncbi.nlm.nih.gov/articles/PMC13661828 | Access model for psychology data | Fetch summary, partly truncated | Read in part; perspective article, not validated |
 | EXT-32 | Web search on ISAK anthropometry profiles; results included https://www.ais.gov.au/performance-support/anthropometry and https://www.leedsbeckett.ac.uk/carnegie-school-of-sport/health-and-performance-hub/isak-body-composition-assessment-courses/ | A restricted and a full profile exist, covering skinfolds, girths and breadths | Snippet (search summary; pages not opened; site lists came from unofficial copies) |
+| EXT-33 | Reardon et al., IOC consensus statement on mental health in elite athletes, BJSM 2019 (copy: https://www.psychiatry.wisc.edu/wp-content/uploads/2023/10/2019-Mental-health-in-elite-athletes-International-Olympic-Committee-consensus-statement-2019.pdf) | Emergency action plan, confidentiality as barrier, screening after injury | Read (full text via PDF copy, 2026-12-03) |
+| EXT-34 | Gouttebarge et al., IOC SMHAT-1 and SMHRT-1, https://pmc.ncbi.nlm.nih.gov/articles/PMC7788187 | Screening steps, cut-offs, ages 16+, who administers, licence terms, timing | Read (2026-12-03) |
+| EXT-35 | Blueprint help article on SMHAT-1, https://ebchelp.blueprint.ai/en/articles/9588861-sport-mental-health-assessment-tool-1-smhat-1 | Severity bands, PHQ/GAD notice, APSQ misses cases | Read (vendor help page) |
+| EXT-36 | ThePrint/PTI, SAI athlete wellbeing policy, 20 June 2026, https://theprint.in/sport/there-should-be-zero-stigma-around-mental-health-sports-minister-unveils-athlete-wellbeing-policy/2965365/ | Mandatory induction screening, counsellors | Read (news); SAI policy PDF itself not read (TLS failure) |
+| EXT-37 | Fox Mandal, SAI Athlete Psychological Wellbeing and Support Framework, https://foxmandal.in/news/sai-introduces-athlete-psychological-wellbeing-and-support-framework/ | Dual-layer screening, counsellor panels, Regional Director escalation, POCSO training | Read (law-firm summary) |
+| EXT-38 | NSNIS Patiala Department of Sports Psychology, https://nsnis.org/sports-sciences/department-of-sports-psychology | Current SAI practice; reports discussed with players and coaches | Read |
+| EXT-39 | AIS Mental Health Referral Network, https://ais.gov.au/MHRN | Self-referral, consent-only sharing, safety exception | Read |
+| EXT-40 | AIS AMS help articles on SMHAT-1 (support.sportsintel.ausport.gov.au articles 15082268564623, 16401857436303) | SMHAT-1 module, critical alert, consult sharing, licensed-only | Snippet (403) |
+| EXT-41 | Teamworks/Smartabase help article 26148671393172 | SMHAT-1 module on request | Snippet |
+| EXT-42 | Sharpen DTX integrated clinical triage white paper (emhicglobal.com) | Risk item to clinician alert, same-day safety plan | Read (vendor white paper) |
+| EXT-43 | Feddersen et al. 2022, JASP, psychologists and the Premier League PMA, https://researchonline.ljmu.ac.uk/18184 | Access opacity; note volume used to judge psychologists | Read |
+| EXT-44 | IOC Mental Health in Elite Athletes Toolkit (FIS-hosted copy; exact URL not recorded) | MHEAP, minors' guardian contact policy, consent before involving entourage | Read via research agent; URL to be recorded |
+| EXT-45 | Mental Healthcare Act 2017 s.23, https://www.advocatekhoj.com/library/bareacts/mentalhealthcare/23.php | Confidentiality and its exceptions | Read |
+| EXT-46 | CMHLP, MHCA key terms, https://cmhlp.org/wp-content/uploads/2021/06/MHCA-Key-Terms-Definitions.pdf | Mental health professional, clinical psychologist, minor | Read |
+| EXT-47 | DPDP Rule 10 and Fourth Schedule, https://dpdpa.com/dpdparules/rule10.html, https://www.dpdpa.com/schedule/schedule4.html | Verifiable parental consent; healthcare and education exemptions | Read (unofficial site; verify against gazette) |
+| EXT-48 | DPDP Act s.9 (https://dpdpa.com/dpdpa2023/chapter-2/section9.html); DSCI FAQ on children's data | Behavioural monitoring ban; commencement around 13 May 2027 | Snippet |
+| EXT-49 | POCSO s.19, s.21; Supreme Court 2026 (LiveLaw 2026 SC 659; India Legal Live) | Mandatory reporting; no internal inquiry before reporting | Snippet |
+| EXT-50 | National Sports Governance Act 2025, https://www.indiacode.nic.in/bitstream/123456789/22045/1/a202525.pdf | Safe Sport policy for minors | Snippet (text not read) |
+| EXT-51 | APA Record Keeping Guidelines, https://www.apa.org/practice/guidelines/record-keeping | Retention 7 yrs adult / majority + 3 | Snippet (page did not load); US guidance |
+| EXT-52 | NCAA Mental Health Best Practices, https://www.ncaa.org/sports/2016/5/2/mental-health-best-practices.aspx | Licensed provider for evaluation | Snippet |
+| EXT-53 | PHQ-9, PHQ-A, GAD-7 licence and Hindi versions (hhs.nd.gov PDF; hub.salford.ac.uk; PMC5761030; AAFP 2019; Mendeley jfypy7x7nb) | Free use, cut-offs, Hindi availability, item 9 | Snippet |
+| EXT-54 | WEMWBS commercial licence and translations (warwick.ac.uk) | Paid licence; Hindi version; 11+ | Snippet |
+| EXT-55 | Performance instruments: ABQ (PMC9377218), SAS-2 (Bath), SMTQ (Hogrefe), TOPS (Bangor), PSIS, ACSI-28, CSAI-2R, LEAF-Q | Ages, items, validity | Snippet; licences unknown |
+| EXT-56 | Tele-MANAS, https://findahelpline.com/organizations/tele-manas | Crisis line 14416 / 1800-891-4416 | Snippet; verify on government site |
+| EXT-57 | SAI psychologist job post 2023 (psychologs.com); Rajya Sabha answer 2022 on NCOE psychologists | Staffing; no RCI licence required | Read (post) / Snippet (RS answer) |
+| EXT-58 | HPSNZ EHR user guide, bookdown.org/hpsnz/ehr_user_guide | Discipline-tiered notes | Snippet (403) |
+| EXT-59 | ui-ux-pro-max skill (user-level, local CSV databases: ux-guidelines, products) | UX rules for `psychology_flow.md` v0.2 §7 and §13 | Read (local database, generic guidance, not psychology-specific research) |
 
 ## 4. Claims that need verification
 
@@ -134,6 +165,11 @@ All external pages below were seen only through search-result summaries unless m
 | V4 | ACWR and Hooper cut-offs as evidence-based | `wellness_and_rpe.md` | Flagged there as needing SME or literature check |
 | V5 | The 20-item list is an official SAI or tender requirement | Gap map doc | Not stated by PM; confirm origin |
 | V6 | Finer quality list and athlete field tests DT-20 to DT-46 (selection, qualities, result units) | `assessment_default_library.md` | Model knowledge except test names marked (B)/(R). Verify with a sports scientist and primary protocols before release |
+| V7 | MTQ48 is commercial and restricted to licensed users | `psychology_research_and_ideation.md` §2.5 | Model knowledge |
+| V8 | SAI Framework content (screening cadence, escalation) beyond news coverage; confidentiality and minors not covered | Same, §2.1 | Policy PDF not read; obtain it |
+| V9 | No youth-validated SMHAT-1; PHQ-A swap suitable for under-16 | Same, §2.5 and P-2 | Needs clinical SME |
+| V10 | No AMS product offers a content-free "support in place" signal or referral loop closure | Same, §2.3 | Inferred from absence of public docs |
+| V11 | Licences for ABQ, SAS-2, SMTQ, CSAI-2R, TOPS, ACSI-28 | Same, §2.5 | Unknown; get written permission |
 
 ## 5. How to add a source
 1. Add a row here with the next ID and an honest reliability label.

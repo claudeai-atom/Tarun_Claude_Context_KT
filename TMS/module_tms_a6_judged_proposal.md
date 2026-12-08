@@ -63,11 +63,27 @@ Only A6 x B1 forms. Most judged-score sports rank a whole field (Model), so **B5
 |---|---|---|
 | D1 | Does A6 mean only "the judged number is the result"? | Yes |
 | D2 | How are verdict sports recorded? | A5 Count x B1, label "Votes" |
-| D3 | A6 fields: label, decimals, optional max (no min, no step)? | Yes |
+| D3 | A6 fields: label, decimals, optional max (no min, no step)? | Yes, with decimals extended to 4 (revised 2026-12-07) |
 | D4 | V1 for sum / best-N sports (diving, surfing) | Typed final total, whole field (B5); log sum-of-performances as a Sports Library gap |
 | D5 | Panel-size check and KO/RSC result method for verdict sports | Defer both, but settle result method before offering boxing |
+
+**PM answers 2026-12-05:**
+- **D1 + D2 CONFIRMED** as recommended. A6 = the judged number is the result. Verdict sports (kata, boxing on points, breaking) = A5 Count x B1, label "Votes", More is better.
+- **D3 open:** PM wants the fields checked sport by sport before locking. **Checked 2026-12-07** (12 sports, 11 with primary text; [[module-tms-judged-use-cases]] §2b). **Revised recommendation:**
+  - Metric label: keep.
+  - Decimal places: **whole / 1 / 2 / 3 / 4**. 4 is needed for artistic swimming and yogasana.
+  - Maximum: keep optional, never pre-filled. It is fixed only in surfing, skateboarding, dressage and poomsae. Wushu's nominal 10 can be exceeded by bonus, so the value must come from the rule source.
+  - Floor 0 and higher wins: keep.
+  - No minimum, no step: confirmed. No sport needs them on the final score.
+- **D6 new (from D3):** tied A6 finals. Only diving and ski jumping share the place. Everyone else breaks ties with sub-scores, a rematch or a judges' vote, which TMS cannot compute from a final total. **Recommendation:**
+  - Whole field (B5): a tie is a shared place by default. The scorer may set an order manually, with a required "Decided by" note (e.g. "Higher E score"). This mirrors the confirmed B1 level-score rule.
+  - Head-to-head (poomsae, A6 x B1): the existing B1 level-score rule applies as is.
+  - Belongs with the B5 review (D4).
+- **D4 open:** PM wants B5 reviewed again first, and the sports it applies to checked.
+- **D5 open:** to discuss.
 
 ## Sources
 - WKF Kata Competition Rules v2026.0 (Read), World Boxing Competition Rules Nov 2024 (Read), World Aquatics Competition Regulations Jan 2025, Diving (Read): full entries [S1]-[S3] in [[module-tms-judged-use-cases]].
 - Internal: handoff 2026-11-26, config-by-axis 2026-11-11, consumer matrix, axis guardrails 2026-09-17.
-- Statements marked **Model** are not sourced. PM decisions: none yet.
+- Sport-by-sport field check 2026-12-07: [S16]-[S28] in [[module-tms-judged-use-cases]] (Read). Diving now cites the February 2026 World Aquatics edition (S16).
+- Statements marked **Model** are not sourced. PM decisions: D1 and D2, 2026-12-05.

@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { createPsychologyActions, type PsychologyActions } from './psychologyActions';
+import { psychAssignmentStatus } from '../lib/psychologyRules';
 import {
   buildTemplateStages,
   createSeedData,
@@ -58,6 +60,7 @@ import {
   canManageLibrarySettings,
   canManageRounds,
   canPublishRound,
+  canRecordAdHocBodyMeasure,
   canRecordTestResult,
   canValidateTest,
   canViewLibrary,
@@ -82,23 +85,27 @@ import {
   type PastImportParsedRow,
   type SessionUploadRowResult,
 } from '../lib/libraryRules';
+import { isPerKgUnit } from '../lib/nutritionUnits';
 import {
   applyAllergyRecheckToPlans,
+  formatNutritionTarget,
+  getLatestBodyMass,
   canCoachSeeAthleteForRequest,
-  canRoleApproveOrRetireTemplate,
   canRoleEditTemplates,
   clonePlanWithoutPersonalData,
+  buildSquadDayVersions,
   cloneSlotsForDraft,
+  previewSquadPlan,
+  type SquadPlanInput,
   containsSensitiveNutritionTerms,
   evaluatePlanPublishChecks,
   getActiveAssignmentsForAthlete,
   getAgeOnDate,
   getAssignmentStatus,
-  getAthleteConsentStatus,
-  getCoachCooldownDaysRemaining,
   getOpenRequestForAthlete,
   getPublishedPlanForAthlete,
   getSlotsForDayType,
+  isAthleteInRoster,
   isSlotAllDoNotFollow,
   isTargetAllowedForAthlete,
   isUnder18OnDate,
@@ -146,12 +153,12 @@ import type {
   NutritionCheckup,
   NutritionCheckupType,
   NutritionCoachReviewRequest,
-  NutritionConsentRecord,
   NutritionDayType,
   NutritionFieldAttribution,
   NutritionMealCheckStatus,
   NutritionMealLogEntry,
   NutritionPlan,
+  NutritionSquadBatch,
   NutritionReferenceRow,
   NutritionRequestReason,
   NutritionRosterJoinPrompt,
@@ -210,7 +217,13 @@ export type NavSection =
   | 'nutrition-admin'
   | 'nutrition-queue'
   | 'nutrition'
+  | 'nutrition-templates'
   | 'my-nutrition'
+  | 'psychology-admin'
+  | 'psychology-queue'
+  | 'psychology-tests'
+  | 'my-psychology'
+  | 'safeguarding'
   | 'access-denied';
 
 export interface LibraryResultsContext {
@@ -266,7 +279,7 @@ interface UndoSnapshot {
   data: SeedState & { deletedProgrammeAudits: AuditEntry[] };
 }
 
-export interface AmsStore extends SeedState {
+export interface AmsStore extends SeedState, PsychologyActions {
   demoClock: string;
   activeUserId: string;
   activeRole: Role;
@@ -887,6 +900,17 @@ export interface AmsStore extends SeedState {
     rows: PastImportParsedRow[]
   ) => { ok: boolean; batchId?: string; count?: number; error?: string };
   undoImportBatch: (batchId: string, reason: string) => { ok: boolean; error?: string };
+  // 08f Part C: ad-hoc body measure from the Nutrition check-up, published straight to the Library.
+  recordAdHocBodyMeasure: (input: {
+    athleteId: string;
+    testId: string;
+    value: number;
+    performedDate: string;
+    performedTime: string;
+    method?: string;
+    comment?: string;
+    confirmUnusual?: boolean;
+  }) => { ok: boolean; error?: string; resultId?: string };
   applyBenchmarkRecheck: (
     testId: string,
     benchmarkId: string,
@@ -896,17 +920,18 @@ export interface AmsStore extends SeedState {
   // Nutrition Stage 1
   recordNutritionAccess: (action: string, athleteId?: string) => void;
   assignNutritionist: (input: {
-    targetType: 'Athlete' | 'Roster';
-    athleteId?: string;
-    rosterId?: string;
     nutritionistId: string;
+    rosterIds: string[];
+    athleteIds: string[];
     endDate: string;
     fromRequestId?: string;
-  }) => { ok: boolean; assignmentId?: string; error?: string };
-  respondRosterNutritionPrompt: (
-    promptId: string,
-    decision: 'Added' | 'Not now'
-  ) => { ok: boolean; error?: string };
+  }) => {
+    ok: boolean;
+    created?: number;
+    skippedAthleteNames?: string[];
+    error?: string;
+  };
+  endNutritionAssignment: (assignmentId: string) => { ok: boolean; error?: string };
   submitNutritionRequest: (input: {
     athleteId: string;
     reason: NutritionRequestReason;
@@ -917,19 +942,8 @@ export interface AmsStore extends SeedState {
     decision: 'Not taken forward' | 'Already covered',
     reason?: string
   ) => { ok: boolean; error?: string };
-  respondCoachNutritionNotice: (
-    requestId: string,
-    decision: 'Agreed' | 'Declined'
-  ) => { ok: boolean; error?: string };
-  acceptNutritionConsent: (athleteId: string) => { ok: boolean; error?: string };
-  declineNutritionConsent: (athleteId: string) => { ok: boolean; error?: string };
-  withdrawNutritionConsent: (athleteId: string) => { ok: boolean; error?: string };
-  recordGuardianNutritionConsent: (input: {
-    athleteId: string;
-    date: string;
-    givenBy: string;
-    reference: string;
-  }) => { ok: boolean; error?: string };
+  // 08f: Admin-only informational flag; consent is collected offline and gates nothing.
+  setDataConsentOnFile: (athleteId: string, recorded: boolean) => { ok: boolean; error?: string };
   saveNutritionStarterDraft: (
     athleteId: string,
     patch: Partial<NutritionStarterForm>,
@@ -980,10 +994,6 @@ export interface AmsStore extends SeedState {
     preferenceVariants: NutritionTemplatePreferenceVariant[];
     notes: string;
   }) => { ok: boolean; templateId?: string; error?: string };
-  createNewVersionFromApprovedTemplate: (
-    templateId: string
-  ) => { ok: boolean; templateId?: string; error?: string };
-  approveNutritionTemplate: (templateId: string) => { ok: boolean; error?: string };
   retireNutritionTemplate: (templateId: string) => { ok: boolean; error?: string };
   createNutritionPlan: (input: {
     athleteId: string;
@@ -1010,6 +1020,25 @@ export interface AmsStore extends SeedState {
     planId: string,
     reason: string
   ) => { ok: boolean; error?: string };
+  // 08f Part F: squad plans
+  applySquadPlan: (
+    input: Omit<SquadPlanInput, 'nutritionistId'> & { publish: boolean }
+  ) => {
+    ok: boolean;
+    error?: string;
+    batchId?: string;
+    counts?: { published: number; drafts: number; skipped: number; excluded: number };
+  };
+  setPlanAllergenReviewed: (planId: string, reviewed: boolean) => { ok: boolean; error?: string };
+  updatePlansFromTemplate: (templateId: string) => {
+    ok: boolean;
+    error?: string;
+    updated?: number;
+    skipped?: number;
+    skippedNames?: string[];
+  };
+  bulkEndPlans: (planIds: string[], reason: string) => { ok: boolean; error?: string; ended?: number };
+  bulkNewVersion: (batchId: string) => { ok: boolean; error?: string; created?: number; skipped?: number };
   // Nutrition Stage 3 Actions
   updateNutritionAdminSettings: (
     patch: Partial<NutritionAdminSettings>
@@ -1141,10 +1170,11 @@ function captureSnapshot(state: AmsStore, label: string): UndoSnapshot {
       lateEntryRequests: state.lateEntryRequests,
       correctionRequests: state.correctionRequests,
       importBatches: state.importBatches,
+      centres: state.centres,
+      psychology: state.psychology,
       nutritionAssignments: state.nutritionAssignments,
       nutritionRequests: state.nutritionRequests,
       nutritionRosterJoinPrompts: state.nutritionRosterJoinPrompts,
-      nutritionConsents: state.nutritionConsents,
       nutritionStarterForms: state.nutritionStarterForms,
       nutritionAccessLog: state.nutritionAccessLog,
       nutritionCheckups: state.nutritionCheckups,
@@ -1161,6 +1191,8 @@ function captureSnapshot(state: AmsStore, label: string): UndoSnapshot {
       nutritionCoachHides: state.nutritionCoachHides,
       nutritionCoachReviewRequests: state.nutritionCoachReviewRequests,
       nutritionInstructionAcks: state.nutritionInstructionAcks,
+      nutritionSquadBatches: state.nutritionSquadBatches,
+      lastSquadBatchIdByRoster: state.lastSquadBatchIdByRoster,
       deletedProgrammeAudits: state.deletedProgrammeAudits,
     },
   };
@@ -1558,6 +1590,7 @@ const initialNotifications = buildCaseInactionNotifications(
 
 export const useAmsStore = create<AmsStore>((set, get) => ({
   ...initialSeed,
+  ...createPsychologyActions(set, get),
   athletes: initialSyncedAthletes,
   sessions: initialSyncedStart.sessions,
   cases: initialSyncedStart.cases,
@@ -1733,22 +1766,6 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
         clockIso
       );
       const nextToday = clockIso.slice(0, 10);
-      const updatedConsents: Record<string, NutritionConsentRecord> = { ...state.nutritionConsents };
-      for (const ath of state.athletes) {
-        const rec = updatedConsents[ath.id];
-        if (
-          rec &&
-          rec.choice === 'Accepted' &&
-          rec.acceptedByUnder18Guardian &&
-          getAgeOnDate(ath.dateOfBirth, nextToday) >= 18
-        ) {
-          updatedConsents[ath.id] = {
-            ...rec,
-            choice: 'Pending',
-            turned18ReconsentPending: true,
-          };
-        }
-      }
 
       // Strictly neutral "Review date passed" notifications for Nutritionist when plan/check-up reviewDate < nextToday
       const existingKeys = new Set(
@@ -1764,8 +1781,6 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
           nextToday
         )[0];
         if (!activeAssign) continue;
-        const consent = getAthleteConsentStatus(ath, updatedConsents, nextToday);
-        if (!consent.hasActiveConsent) continue;
 
         const pubPlan = getPublishedPlanForAthlete(ath.id, state.nutritionPlans);
         if (pubPlan?.reviewDate && pubPlan.reviewDate < nextToday) {
@@ -1792,7 +1807,6 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
         cases: synced.cases,
         notifications:
           reviewNotifs.length > 0 ? [...reviewNotifs, ...withCaseAlerts] : withCaseAlerts,
-        nutritionConsents: updatedConsents,
       };
     }),
 
@@ -2002,48 +2016,8 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
       const removedIds = existing.athleteIds.filter((id) => !nextSet.has(id));
       const { date: today } = parseClock(s.demoClock);
 
-      const activeRosterAssignments = s.nutritionAssignments.filter(
-        (a) =>
-          a.targetType === 'Roster' &&
-          a.rosterId === rosterId &&
-          getAssignmentStatus(a, today) !== 'Ended'
-      );
-
-      let nextPrompts = [...s.nutritionRosterJoinPrompts];
-      if (activeRosterAssignments.length > 0 && addedIds.length > 0) {
-        for (const assign of activeRosterAssignments) {
-          for (const aid of addedIds) {
-            if (assign.coveredAthleteIds.includes(aid)) continue;
-            const existsPending = nextPrompts.some(
-              (p) =>
-                p.assignmentId === assign.id &&
-                p.athleteId === aid &&
-                p.status === 'Pending'
-            );
-            if (!existsPending) {
-              nextPrompts = [
-                {
-                  id: uid('nutri-join'),
-                  assignmentId: assign.id,
-                  rosterId,
-                  athleteId: aid,
-                  createdAt: s.demoClock,
-                  status: 'Pending',
-                },
-                ...nextPrompts,
-              ];
-            }
-          }
-        }
-      }
-
-      if (removedIds.length > 0) {
-        nextPrompts = nextPrompts.map((p) =>
-          p.rosterId === rosterId && removedIds.includes(p.athleteId) && p.status === 'Pending'
-            ? { ...p, status: 'Not now', decidedAt: s.demoClock, decidedByName: 'System' }
-            : p
-        );
-      }
+      // Nutrition: a roster assignment covers the roster's current members live.
+      // Joiners are covered at once (08f: no consent step).
 
       const nextAssignments =
         removedIds.length > 0
@@ -2059,8 +2033,36 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
             )
           : s.nutritionAssignments;
 
+      // Psychology: roster joiners are not silently added; Admin answers "Add" / "Not now".
+      let nextPsychPrompts = s.psychology.rosterJoinPrompts;
+      if (addedIds.length > 0) {
+        const psychRosterAssignments = s.psychology.assignments.filter(
+          (a) =>
+            'rosterId' in a.target &&
+            a.target.rosterId === rosterId &&
+            psychAssignmentStatus(a, today) !== 'Ended'
+        );
+        for (const assign of psychRosterAssignments) {
+          for (const aid of addedIds) {
+            if (nextPsychPrompts.some((p) => p.assignmentId === assign.id && p.athleteId === aid)) continue;
+            nextPsychPrompts = [
+              {
+                id: uid('psy-join'),
+                assignmentId: assign.id,
+                rosterId,
+                athleteId: aid,
+                createdAt: s.demoClock,
+                status: 'Pending',
+              },
+              ...nextPsychPrompts,
+            ];
+          }
+        }
+      }
+
       return {
         lastUndo: captureSnapshot(s, `Update roster ${partial.name ?? existing.name}`),
+        psychology: { ...s.psychology, rosterJoinPrompts: nextPsychPrompts },
         rosters: s.rosters.map((r) =>
           r.id === rosterId
             ? {
@@ -2076,7 +2078,6 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
           return a;
         }),
         nutritionAssignments: nextAssignments,
-        nutritionRosterJoinPrompts: nextPrompts,
       };
     }),
 
@@ -8016,7 +8017,13 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
 
   correctPublishedResult: (resultId, input, reason) => {
     const state = get();
-    if (!canPublishRound(state.activeRole)) {
+    const adHocOrig = state.testResults.find((r) => r.id === resultId && r.origin === 'Ad hoc');
+    if (adHocOrig) {
+      // 08f: only the recorder of an ad-hoc result, or Admin, may correct it.
+      if (state.activeRole !== 'Admin' && adHocOrig.recordedById !== state.activeUserId) {
+        return { ok: false, error: 'Only the person who recorded this measure, or Admin, can correct it.' };
+      }
+    } else if (!canPublishRound(state.activeRole)) {
       return { ok: false, error: 'Your role cannot correct published results.' };
     }
     if (!reason || reason.trim().length < 5) {
@@ -8122,7 +8129,13 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
 
   voidPublishedResult: (resultId, reason) => {
     const state = get();
-    if (!canPublishRound(state.activeRole)) {
+    const adHocOrig = state.testResults.find((r) => r.id === resultId && r.origin === 'Ad hoc');
+    if (adHocOrig) {
+      // 08f: only the recorder of an ad-hoc result, or Admin, may void it.
+      if (state.activeRole !== 'Admin' && adHocOrig.recordedById !== state.activeUserId) {
+        return { ok: false, error: 'Only the person who recorded this measure, or Admin, can void it.' };
+      }
+    } else if (!canPublishRound(state.activeRole)) {
       return { ok: false, error: 'Permission denied.' };
     }
     if (!reason || reason.trim().length < 5) {
@@ -8537,6 +8550,94 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
     return { ok: true, batchId, count: createdResults.length };
   },
 
+  recordAdHocBodyMeasure: (input) => {
+    const state = get();
+    const test = state.libraryTests.find((t) => t.id === input.testId);
+    const ath = state.athletes.find((a) => a.id === input.athleteId);
+    if (!test || !ath) return { ok: false, error: 'Test or athlete not found.' };
+    const { date: today } = parseClock(state.demoClock);
+    const allowed = canRecordAdHocBodyMeasure(state.activeRole, test, ath.id, {
+      activeUserId: state.activeUserId,
+      nutritionistCoversAthlete: (nid, aid) => {
+        const a = state.athletes.find((x) => x.id === aid);
+        if (!a) return false;
+        return getActiveAssignmentsForAthlete(a, state.nutritionAssignments, state.rosters, today)[0]?.nutritionistId === nid;
+      },
+    });
+    if (!allowed) {
+      return { ok: false, error: 'You can record body measures only for athletes in your active nutrition assignment.' };
+    }
+    if (!Number.isFinite(input.value)) return { ok: false, error: 'Enter a number.' };
+    const boundsError = validateValueAgainstTestBounds(input.value, test);
+    if (boundsError) return { ok: false, error: boundsError };
+    if (!input.performedDate || input.performedDate > today) {
+      return { ok: false, error: 'The date cannot be in the future.' };
+    }
+    if (diffDays(input.performedDate, today) > 30) {
+      return { ok: false, error: 'The date cannot be more than 30 days back.' };
+    }
+    const unusual = checkResultUnusual({
+      value: input.value,
+      athleteId: ath.id,
+      testId: test.id,
+      settings: state.librarySettings,
+      testResults: state.testResults,
+    }).isUnusual;
+    if (unusual && !input.confirmUnusual) return { ok: false, error: 'unusual' };
+
+    const actor = state.users.find((u) => u.id === state.activeUserId);
+    const bm = getDefaultBenchmarkForTest(test.id, state.libraryBenchmarks);
+    const evalRes = evaluateResultAgainstBenchmark({
+      finalValue: input.value,
+      athlete: ath,
+      sport: ath.mainSport,
+      benchmark: bm,
+      test,
+    });
+    const resultId = uid('res-adhoc');
+    const result: TestResult = {
+      id: resultId,
+      origin: 'Ad hoc',
+      adHocSource: 'Nutrition check-up',
+      testId: test.id,
+      testVersion: test.version,
+      athleteId: ath.id,
+      state: 'Published',
+      trials: [{ trialIndex: 1, value: input.value }],
+      finalValue: input.value,
+      performedDate: input.performedDate,
+      performedTime: input.performedTime,
+      method: input.method || test.bodyMeasureMethod,
+      comment: input.comment?.trim() || undefined,
+      unusualFlagged: unusual || undefined,
+      unusualDecision: unusual ? 'Kept' : undefined,
+      recordedById: state.activeUserId,
+      recordedByName: actor?.name ?? state.activeRole,
+      recordedAt: state.demoClock,
+      publishedById: state.activeUserId,
+      publishedByName: actor?.name ?? state.activeRole,
+      publishedAt: state.demoClock,
+      sportUsed: ath.mainSport,
+      benchmarkIdUsed: evalRes.benchmarkIdUsed,
+      benchmarkLevel: evalRes.level,
+      audit: [
+        makeAudit(
+          state,
+          'Ad-hoc body measure recorded (Nutrition check-up)',
+          'None',
+          `${input.value} ${test.unit}`,
+          input.comment?.trim() || 'Recorded outside a round'
+        ),
+      ],
+    };
+    set((s) => ({
+      lastUndo: captureSnapshot(s, 'Record body measure'),
+      testResults: [...s.testResults, result],
+      libraryTests: s.libraryTests.map((t) => (t.id === test.id ? { ...t, hasResults: true } : t)),
+    }));
+    return { ok: true, resultId };
+  },
+
   undoImportBatch: (batchId, reason) => {
     const state = get();
     if (!canImportLibrary(state.activeRole)) {
@@ -8662,6 +8763,9 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
     if (state.activeRole !== 'Admin') {
       return { ok: false, error: 'Only an Admin can assign a Nutritionist.' };
     }
+    if (input.rosterIds.length === 0 && input.athleteIds.length === 0) {
+      return { ok: false, error: 'Select at least one roster or athlete.' };
+    }
     if (!input.endDate) {
       return { ok: false, error: 'End date is required.' };
     }
@@ -8676,29 +8780,26 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
       return { ok: false, error: 'Select a valid Nutritionist.' };
     }
     const actor = state.users.find((u) => u.id === state.activeUserId);
-    let coveredAthleteIds: string[] = [];
-    if (input.targetType === 'Athlete') {
-      if (!input.athleteId) return { ok: false, error: 'Select an athlete.' };
-      coveredAthleteIds = [input.athleteId];
-    } else {
-      const roster = state.rosters.find((r) => r.id === input.rosterId);
-      if (!roster) return { ok: false, error: 'Select a roster.' };
-      coveredAthleteIds = state.athletes
-        .filter(
-          (a) =>
-            a.status !== 'Deactivated' &&
-            (a.rosterId === roster.id || roster.athleteIds.includes(a.id))
-        )
-        .map((a) => a.id);
-    }
 
-    const assignmentId = uid('nutri-assign');
-    const newAssignment: NutritionAssignment = {
-      id: assignmentId,
-      targetType: input.targetType,
-      athleteId: input.targetType === 'Athlete' ? input.athleteId : undefined,
-      rosterId: input.targetType === 'Roster' ? input.rosterId : undefined,
-      coveredAthleteIds,
+    // One active Nutritionist per athlete: athletes already covered by ANOTHER Nutritionist are skipped.
+    const coveredByOther = (athleteId: string) => {
+      const ath = state.athletes.find((a) => a.id === athleteId);
+      if (!ath) return false;
+      return getActiveAssignmentsForAthlete(ath, state.nutritionAssignments, state.rosters, today).some(
+        (a) => a.nutritionistId !== nutritionist.id
+      );
+    };
+    const alreadyMine = (targetType: 'Athlete' | 'Roster', id: string) =>
+      state.nutritionAssignments.some(
+        (a) =>
+          a.nutritionistId === nutritionist.id &&
+          getAssignmentStatus(a, today) !== 'Ended' &&
+          (targetType === 'Athlete' ? a.athleteId === id : a.rosterId === id)
+      );
+
+    const created: NutritionAssignment[] = [];
+    const skipped = new Set<string>();
+    const base = {
       nutritionistId: nutritionist.id,
       assignedById: state.activeUserId,
       assignedByName: actor?.name ?? 'Admin',
@@ -8707,25 +8808,49 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
       endDate: input.endDate,
     };
 
-    // Ensure consent record exists as Pending (guardian pending if < 18) for covered athletes
-    const nextConsents: Record<string, NutritionConsentRecord> = {
-      ...state.nutritionConsents,
-    };
-    for (const aid of coveredAthleteIds) {
-      if (!nextConsents[aid]) {
-        nextConsents[aid] = {
-          athleteId: aid,
-          choice: 'Pending',
-          coachViewEnabled: true,
-        };
-      }
+    for (const rosterId of input.rosterIds) {
+      const roster = state.rosters.find((r) => r.id === rosterId);
+      if (!roster || alreadyMine('Roster', rosterId)) continue;
+      const memberIds = state.athletes
+        .filter((a) => a.status !== 'Deactivated' && isAthleteInRoster(a, roster.id, state.rosters))
+        .map((a) => a.id);
+      memberIds.filter(coveredByOther).forEach((id) => skipped.add(id));
+      created.push({
+        id: uid('nutri-assign'),
+        targetType: 'Roster',
+        rosterId,
+        coveredAthleteIds: memberIds.filter((id) => !coveredByOther(id)),
+        ...base,
+      });
     }
+    for (const athleteId of input.athleteIds) {
+      if (alreadyMine('Athlete', athleteId)) continue;
+      if (coveredByOther(athleteId)) {
+        skipped.add(athleteId);
+        continue;
+      }
+      created.push({
+        id: uid('nutri-assign'),
+        targetType: 'Athlete',
+        athleteId,
+        coveredAthleteIds: [athleteId],
+        ...base,
+      });
+    }
+
+    if (created.length === 0) {
+      return {
+        ok: false,
+        error: 'Nothing new to assign. These rosters or athletes are already covered.',
+      };
+    }
+
+    const requestAssignment = input.fromRequestId ? created[0] : undefined;
 
     set((s) => ({
       lastUndo: captureSnapshot(s, 'Assign Nutritionist'),
-      nutritionAssignments: [newAssignment, ...s.nutritionAssignments],
-      nutritionConsents: nextConsents,
-      nutritionRequests: input.fromRequestId
+      nutritionAssignments: [...created, ...s.nutritionAssignments],
+      nutritionRequests: requestAssignment
         ? s.nutritionRequests.map((r) =>
             r.id === input.fromRequestId
               ? {
@@ -8734,59 +8859,35 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
                   decidedAt: s.demoClock,
                   decidedById: s.activeUserId,
                   decidedByName: actor?.name ?? 'Admin',
-                  assignmentId,
+                  assignmentId: requestAssignment.id,
                 }
               : r
           )
         : s.nutritionRequests,
     }));
-    return { ok: true, assignmentId };
+    return {
+      ok: true,
+      created: created.length,
+      skippedAthleteNames: Array.from(skipped).map(
+        (id) => state.athletes.find((a) => a.id === id)?.name ?? id
+      ),
+    };
   },
 
-  respondRosterNutritionPrompt: (promptId, decision) => {
+  endNutritionAssignment: (assignmentId) => {
     const state = get();
     if (state.activeRole !== 'Admin') {
-      return { ok: false, error: 'Only an Admin can respond to roster assignment prompts.' };
+      return { ok: false, error: 'Only an Admin can end an assignment.' };
     }
-    const prompt = state.nutritionRosterJoinPrompts.find((p) => p.id === promptId);
-    if (!prompt || prompt.status !== 'Pending') {
-      return { ok: false, error: 'Prompt is no longer pending.' };
+    const existing = state.nutritionAssignments.find((a) => a.id === assignmentId);
+    if (!existing || existing.endedEarlyAt) {
+      return { ok: false, error: 'Assignment is not active.' };
     }
-    const actor = state.users.find((u) => u.id === state.activeUserId);
-
-    const nextConsents = { ...state.nutritionConsents };
-    if (decision === 'Added' && !nextConsents[prompt.athleteId]) {
-      nextConsents[prompt.athleteId] = {
-        athleteId: prompt.athleteId,
-        choice: 'Pending',
-        coachViewEnabled: true,
-      };
-    }
-
     set((s) => ({
-      nutritionRosterJoinPrompts: s.nutritionRosterJoinPrompts.map((p) =>
-        p.id === promptId
-          ? {
-              ...p,
-              status: decision,
-              decidedAt: s.demoClock,
-              decidedByName: actor?.name ?? 'Admin',
-            }
-          : p
+      lastUndo: captureSnapshot(s, 'End nutrition assignment'),
+      nutritionAssignments: s.nutritionAssignments.map((a) =>
+        a.id === assignmentId ? { ...a, endedEarlyAt: s.demoClock } : a
       ),
-      nutritionAssignments:
-        decision === 'Added'
-          ? s.nutritionAssignments.map((a) =>
-              a.id === prompt.assignmentId &&
-              !a.coveredAthleteIds.includes(prompt.athleteId)
-                ? {
-                    ...a,
-                    coveredAthleteIds: [...a.coveredAthleteIds, prompt.athleteId],
-                  }
-                : a
-            )
-          : s.nutritionAssignments,
-      nutritionConsents: nextConsents,
     }));
     return { ok: true };
   },
@@ -8830,16 +8931,6 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
       return { ok: false, error: 'A request is already open for this athlete.' };
     }
 
-    if (state.activeRole === 'Coach') {
-      const cooldown = getCoachCooldownDaysRemaining(ath.id, state.nutritionRequests, today);
-      if (cooldown > 0) {
-        return {
-          ok: false,
-          error: `A previous request was declined. You can re-send after ${cooldown} more day(s).`,
-        };
-      }
-    }
-
     const trimmedNote = (input.note ?? '').trim();
     if (trimmedNote.length > 200) {
       return { ok: false, error: 'Note must be 200 characters or fewer.' };
@@ -8855,9 +8946,7 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
       reason: input.reason,
       note: trimmedNote || undefined,
       createdAt: state.demoClock,
-      status: 'Waiting',
-      athleteAgreementStatus:
-        state.activeRole === 'Coach' ? 'Pending' : undefined,
+      status: 'Waiting', // 08f: goes straight to the Admin request queue; no athlete agreement step
     };
 
     const athleteUser = state.users.find((u) => u.athleteId === ath.id);
@@ -8866,7 +8955,9 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
         ? {
             id: uid('notif'),
             targetUserId: athleteUser.id,
-            message: 'Your coach sent a support notice. Open your portal to review.',
+            message: actor?.name
+              ? `Coach ${actor.name} requested nutrition support for you.`
+              : 'Your coach requested nutrition support for you.',
             createdAt: state.demoClock,
             read: false,
           }
@@ -8927,170 +9018,25 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
     return { ok: true };
   },
 
-  respondCoachNutritionNotice: (requestId, decision) => {
-    const state = get();
-    if (state.activeRole !== 'Athlete') {
-      return { ok: false, error: 'Only the athlete can respond to this notice.' };
-    }
-    const actor = state.users.find((u) => u.id === state.activeUserId);
-    const req = state.nutritionRequests.find((r) => r.id === requestId);
-    if (!req || req.athleteId !== actor?.athleteId) {
-      return { ok: false, error: 'Request not found for your account.' };
-    }
-
-    set((s) => ({
-      nutritionRequests: s.nutritionRequests.map((r) =>
-        r.id === requestId
-          ? {
-              ...r,
-              athleteAgreementStatus: decision,
-              athleteAgreementAt: s.demoClock,
-              ...(decision === 'Declined' && r.status === 'Waiting'
-                ? {
-                    status: 'Not taken forward' as const,
-                    decidedAt: s.demoClock,
-                    decidedById: s.activeUserId,
-                    decidedByName: actor?.name ?? 'Athlete',
-                    notTakenForwardReason: 'Athlete chose Not now',
-                  }
-                : {}),
-            }
-          : r
-      ),
-    }));
-    return { ok: true };
-  },
-
-  acceptNutritionConsent: (athleteId) => {
-    const state = get();
-    if (state.activeRole !== 'Athlete') {
-      return { ok: false, error: 'Only the athlete can accept consent here.' };
-    }
-    const actor = state.users.find((u) => u.id === state.activeUserId);
-    if (actor?.athleteId !== athleteId) {
-      return { ok: false, error: 'You can only accept consent for your own profile.' };
-    }
-    const ath = state.athletes.find((a) => a.id === athleteId);
-    if (!ath) return { ok: false, error: 'Athlete not found.' };
-    const { date: today } = parseClock(state.demoClock);
-    if (isUnder18OnDate(ath, today)) {
-      return {
-        ok: false,
-        error: 'Waiting for guardian consent recorded by your centre.',
-      };
-    }
-
-    set((s) => ({
-      nutritionConsents: {
-        ...s.nutritionConsents,
-        [athleteId]: {
-          ...(s.nutritionConsents[athleteId] ?? {
-            athleteId,
-            coachViewEnabled: true,
-          }),
-          athleteId,
-          choice: 'Accepted',
-          acceptedAt: s.demoClock,
-          acceptedByUnder18Guardian: false,
-          turned18ReconsentPending: false,
-          withdrawnAt: undefined,
-        },
-      },
-    }));
-    return { ok: true };
-  },
-
-  declineNutritionConsent: (athleteId) => {
-    const state = get();
-    if (state.activeRole !== 'Athlete') {
-      return { ok: false, error: 'Only the athlete can respond here.' };
-    }
-    const actor = state.users.find((u) => u.id === state.activeUserId);
-    if (actor?.athleteId !== athleteId) {
-      return { ok: false, error: 'You can only update your own consent.' };
-    }
-    set((s) => ({
-      nutritionConsents: {
-        ...s.nutritionConsents,
-        [athleteId]: {
-          ...(s.nutritionConsents[athleteId] ?? {
-            athleteId,
-            coachViewEnabled: true,
-          }),
-          athleteId,
-          choice: 'Not now',
-        },
-      },
-    }));
-    return { ok: true };
-  },
-
-  withdrawNutritionConsent: (athleteId) => {
-    const state = get();
-    if (state.activeRole !== 'Athlete') {
-      return { ok: false, error: 'Only the athlete can withdraw consent.' };
-    }
-    const actor = state.users.find((u) => u.id === state.activeUserId);
-    if (actor?.athleteId !== athleteId) {
-      return { ok: false, error: 'You can only withdraw your own consent.' };
-    }
-    set((s) => ({
-      nutritionConsents: {
-        ...s.nutritionConsents,
-        [athleteId]: {
-          ...(s.nutritionConsents[athleteId] ?? {
-            athleteId,
-            coachViewEnabled: true,
-          }),
-          athleteId,
-          choice: 'Withdrawn',
-          withdrawnAt: s.demoClock,
-          coachViewEnabled: false,
-        },
-      },
-    }));
-    return { ok: true };
-  },
-
-  recordGuardianNutritionConsent: (input) => {
+  setDataConsentOnFile: (athleteId, recorded) => {
     const state = get();
     if (state.activeRole !== 'Admin') {
-      return { ok: false, error: 'Only an Admin can record guardian consent.' };
-    }
-    const ath = state.athletes.find((a) => a.id === input.athleteId);
-    if (!ath) return { ok: false, error: 'Athlete not found.' };
-    const { date: today } = parseClock(state.demoClock);
-    if (!isUnder18OnDate(ath, today)) {
-      return {
-        ok: false,
-        error: 'Athlete is 18 or over and must review and accept directly.',
-      };
-    }
-    if (!input.date.trim() || !input.givenBy.trim() || !input.reference.trim()) {
-      return { ok: false, error: 'Date, who gave it, and reference are all required.' };
+      return { ok: false, error: 'Only an Admin can record this.' };
     }
     const actor = state.users.find((u) => u.id === state.activeUserId);
     set((s) => ({
-      nutritionConsents: {
-        ...s.nutritionConsents,
-        [input.athleteId]: {
-          athleteId: input.athleteId,
-          choice: 'Accepted',
-          acceptedAt: s.demoClock,
-          acceptedByUnder18Guardian: true,
-          turned18ReconsentPending: false,
-          coachViewEnabled: true,
-          guardianConsent: {
-            date: input.date.trim(),
-            givenBy: input.givenBy.trim(),
-            reference: input.reference.trim(),
-            recordedById: s.activeUserId,
-            recordedByName: actor?.name ?? 'Admin',
-            recordedAt: s.demoClock,
-            recordedWhileUnder18: true,
-          },
-        },
-      },
+      athletes: s.athletes.map((a) =>
+        a.id === athleteId
+          ? {
+              ...a,
+              dataConsentOnFile: {
+                recorded,
+                recordedByName: actor?.name ?? 'Admin',
+                recordedAt: s.demoClock,
+              },
+            }
+          : a
+      ),
     }));
     return { ok: true };
   },
@@ -9363,7 +9309,7 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
         note: '',
       },
       diet: {
-        recallRows: [{ id: uid('rec'), time: '', whatEaten: '', howMuch: '' }],
+        recallRows: [{ id: uid('rec'), time: '08:00', whatEaten: '', quantity: undefined, unit: 'g' }],
         skippedMeals: '',
         fluids: '',
       },
@@ -9525,8 +9471,15 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
     if (!athlete) return { ok: false, error: 'Athlete not found.' };
     const { date: today } = parseClock(state.demoClock);
 
-    if (!input.valueOrRange.trim()) {
+    // 08f Part D: structured metric value; per-kg units need a body mass on record.
+    if (input.valueKind === 'Single' ? input.value === undefined : input.min === undefined || input.max === undefined) {
       return { ok: false, error: 'Enter a target value or range.' };
+    }
+    if (input.valueKind === 'Range' && (input.min as number) >= (input.max as number)) {
+      return { ok: false, error: 'Min must be less than max.' };
+    }
+    if (isPerKgUnit(input.unit) && !getLatestBodyMass(athleteId, state.testResults, state.libraryTests)) {
+      return { ok: false, error: 'No body mass on record — record one or use g/day.' };
     }
     if (!input.reason.trim()) {
       return { ok: false, error: 'A reason is required for every target.' };
@@ -9620,34 +9573,6 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
       if (existing.status === 'Retired') {
         return { ok: false, error: 'Retired templates cannot be edited.' };
       }
-      if (existing.status === 'Approved') {
-        // Editing an Approved template creates a new Draft version; published plans do not change
-        const maxVer = state.nutritionTemplates
-          .filter((t) => t.seriesId === existing.seriesId)
-          .reduce((m, t) => Math.max(m, t.version), existing.version);
-        const newId = uid('tpl');
-        const nextTemplate: NutritionTemplate = {
-          id: newId,
-          seriesId: existing.seriesId,
-          name: input.name.trim(),
-          dayType: input.dayType,
-          preference: input.preference,
-          status: 'Draft',
-          version: maxVer + 1,
-          authorId: state.activeUserId,
-          authorName: actor?.name ?? 'Nutritionist',
-          createdAt: state.demoClock,
-          updatedAt: state.demoClock,
-          slots: input.slots,
-          preferenceVariants: input.preferenceVariants,
-          notes: input.notes,
-        };
-        set((s) => ({
-          nutritionTemplates: [nextTemplate, ...s.nutritionTemplates],
-        }));
-        return { ok: true, templateId: newId };
-      }
-
       set((s) => ({
         nutritionTemplates: s.nutritionTemplates.map((t) =>
           t.id === input.id
@@ -9659,6 +9584,9 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
                 slots: input.slots,
                 preferenceVariants: input.preferenceVariants,
                 notes: input.notes,
+                // No approval step: an edit is saved as the next version and is usable at once.
+                // Published plans keep their own copy of the meals, so they never change.
+                version: t.version + 1,
                 updatedAt: s.demoClock,
               }
             : t
@@ -9674,7 +9602,7 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
       name: input.name.trim(),
       dayType: input.dayType,
       preference: input.preference,
-      status: 'Draft',
+      status: 'Active',
       version: 1,
       authorId: state.activeUserId,
       authorName: actor?.name ?? 'Nutritionist',
@@ -9690,75 +9618,10 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
     return { ok: true, templateId };
   },
 
-  createNewVersionFromApprovedTemplate: (templateId) => {
-    const state = get();
-    if (!canRoleEditTemplates(state.activeRole)) {
-      return { ok: false, error: 'Only a Nutritionist can create a new template version.' };
-    }
-    const existing = state.nutritionTemplates.find((t) => t.id === templateId);
-    if (!existing) return { ok: false, error: 'Template not found.' };
-    const maxVer = state.nutritionTemplates
-      .filter((t) => t.seriesId === existing.seriesId)
-      .reduce((m, t) => Math.max(m, t.version), existing.version);
-    const actor = state.users.find((u) => u.id === state.activeUserId);
-    const newId = uid('tpl');
-    const nextTemplate: NutritionTemplate = {
-      id: newId,
-      seriesId: existing.seriesId,
-      name: existing.name,
-      dayType: existing.dayType,
-      preference: existing.preference,
-      status: 'Draft',
-      version: maxVer + 1,
-      authorId: state.activeUserId,
-      authorName: actor?.name ?? 'Nutritionist',
-      createdAt: state.demoClock,
-      updatedAt: state.demoClock,
-      slots: cloneSlotsForDraft(existing.slots, true),
-      preferenceVariants: existing.preferenceVariants.map((pv) => ({
-        ...pv,
-        slots: cloneSlotsForDraft(pv.slots, true),
-      })),
-      notes: existing.notes,
-    };
-    set((s) => ({
-      nutritionTemplates: [nextTemplate, ...s.nutritionTemplates],
-    }));
-    return { ok: true, templateId: newId };
-  },
-
-  approveNutritionTemplate: (templateId) => {
-    const state = get();
-    if (!canRoleApproveOrRetireTemplate(state.activeRole)) {
-      return { ok: false, error: 'Only Admin or Nutritionist can approve templates.' };
-    }
-    const existing = state.nutritionTemplates.find((t) => t.id === templateId);
-    if (!existing) return { ok: false, error: 'Template not found.' };
-    if (existing.status !== 'Draft') {
-      return { ok: false, error: 'Only Draft templates can be approved.' };
-    }
-    const actor = state.users.find((u) => u.id === state.activeUserId);
-    set((s) => ({
-      nutritionTemplates: s.nutritionTemplates.map((t) =>
-        t.id === templateId
-          ? {
-              ...t,
-              status: 'Approved',
-              approvedById: s.activeUserId,
-              approvedByName: actor?.name ?? s.activeRole,
-              approvedAt: s.demoClock,
-              updatedAt: s.demoClock,
-            }
-          : t
-      ),
-    }));
-    return { ok: true };
-  },
-
   retireNutritionTemplate: (templateId) => {
     const state = get();
-    if (!canRoleApproveOrRetireTemplate(state.activeRole)) {
-      return { ok: false, error: 'Only Admin or Nutritionist can retire templates.' };
+    if (!canRoleEditTemplates(state.activeRole)) {
+      return { ok: false, error: 'Only a Nutritionist can retire templates.' };
     }
     const existing = state.nutritionTemplates.find((t) => t.id === templateId);
     if (!existing) return { ok: false, error: 'Template not found.' };
@@ -9820,7 +9683,7 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
       };
     } else if (input.sourceType === 'Template' && input.sourceTemplateId) {
       const tpl = state.nutritionTemplates.find(
-        (t) => t.id === input.sourceTemplateId && t.status === 'Approved'
+        (t) => t.id === input.sourceTemplateId && t.status === 'Active'
       );
       if (!tpl) return { ok: false, error: 'Select an Approved template.' };
       newPlan = {
@@ -9828,6 +9691,8 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
         athleteId: ath.id,
         sourceType: 'Template',
         sourceTemplateId: tpl.id,
+        sourceTemplateVersion: tpl.version,
+        sourceTemplates: [{ dayType: tpl.dayType, templateId: tpl.id, version: tpl.version }],
         goal: '',
         startDate: today,
         reviewDate: addDays(today, 21),
@@ -9875,7 +9740,7 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
               {
                 id: uid('slot'),
                 slotName: 'Breakfast',
-                timeOffset: '08:00',
+                timing: { mode: 'Clock', time: '08:00' },
                 items: [],
               },
             ],
@@ -9960,9 +9825,24 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
     if (existing.status !== 'Draft') {
       return { ok: false, error: 'Only Draft plans can be edited directly. Create a new version to revise.' };
     }
+    // 08f C6: any edit to the plan's content after creation marks it customised.
+    const contentKeys: Array<keyof NutritionPlan> = [
+      'dayVersions',
+      'goal',
+      'targetIds',
+      'hydrationNotes',
+      'beforeTrainingNotes',
+      'duringTrainingNotes',
+      'afterTrainingNotes',
+      'competitionNotes',
+      'instructions',
+    ];
+    const touchesContent = contentKeys.some((k) => k in patch);
     set((s) => ({
       nutritionPlans: s.nutritionPlans.map((p) =>
-        p.id === planId ? { ...p, ...patch, updatedAt: s.demoClock } : p
+        p.id === planId
+          ? { ...p, ...patch, ...(touchesContent ? { customised: true } : {}), updatedAt: s.demoClock }
+          : p
       ),
     }));
     return { ok: true };
@@ -9999,7 +9879,6 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
     if (!athlete) return { ok: false, error: 'Athlete not found.' };
 
     const { date: today } = parseClock(state.demoClock);
-    const consentState = getAthleteConsentStatus(athlete, state.nutritionConsents, today);
     const starterForm = state.nutritionStarterForms[athlete.id];
     const athleteTargets = state.nutritionTargets.filter((t) => t.athleteId === athlete.id);
 
@@ -10009,7 +9888,6 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
       athleteTargets,
       athlete,
       today,
-      consentState,
     });
 
     if (!checkResult.allPassed) {
@@ -10021,10 +9899,15 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
 
     const actor = state.users.find((u) => u.id === state.activeUserId);
     const linkedTargets = athleteTargets.filter((t) => plan.targetIds.includes(t.id));
+    const bodyMass = getLatestBodyMass(athlete.id, state.testResults, state.libraryTests);
     const snapshotTargets = (linkedTargets.length > 0 ? linkedTargets : athleteTargets).map((t) => ({
       id: t.id,
       name: t.name === 'Other' && t.customName ? t.customName : t.name,
-      valueOrRange: t.valueOrRange,
+      formatted: formatNutritionTarget(t, bodyMass),
+      valueKind: t.valueKind,
+      value: t.value,
+      min: t.min,
+      max: t.max,
       unit: t.unit,
       reason: t.reason,
     }));
@@ -10110,6 +9993,254 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
       };
     });
     return { ok: true };
+  },
+
+  applySquadPlan: (input) => {
+    const state = get();
+    if (state.activeRole !== 'Nutritionist') {
+      return { ok: false, error: 'Only a Nutritionist can apply a squad plan.' };
+    }
+    if (Object.values(input.templateByDayType).filter(Boolean).length === 0) {
+      return { ok: false, error: 'Choose a template for at least one day type.' };
+    }
+    const { date: today } = parseClock(state.demoClock);
+    const actor = state.users.find((u) => u.id === state.activeUserId);
+    const rows = previewSquadPlan(
+      { ...input, nutritionistId: state.activeUserId },
+      {
+        athletes: state.athletes,
+        rosters: state.rosters,
+        assignments: state.nutritionAssignments,
+        templates: state.nutritionTemplates,
+        plans: state.nutritionPlans,
+        starterForms: state.nutritionStarterForms,
+        targets: state.nutritionTargets,
+        nutritionistNames: Object.fromEntries(state.users.map((u) => [u.id, u.name])),
+        today,
+      }
+    );
+    const batchId = uid('squad');
+    const templateNames = Array.from(
+      new Set(
+        Object.values(input.templateByDayType)
+          .map((id) => state.nutritionTemplates.find((t) => t.id === id)?.name)
+          .filter((n): n is string => Boolean(n))
+      )
+    ).join(', ');
+    const whatChanged = `Squad plan ${templateNames}`;
+    const outcomes: NutritionSquadBatch['outcomes'] = [];
+    const created: NutritionPlan[] = [];
+    const replacedDraftIds = new Set<string>();
+    const toPublish: string[] = [];
+
+    for (const row of rows) {
+      if (row.status === 'Excluded' || row.status === 'Skipped') {
+        outcomes.push({ athleteId: row.athleteId, outcome: row.status, reason: row.reason });
+        continue;
+      }
+      const existing = row.existingPlan;
+      const planId = uid('nutri-plan');
+      if (existing?.status === 'Draft') replacedDraftIds.add(existing.id);
+      created.push({
+        id: planId,
+        athleteId: row.athleteId,
+        sourceType: 'Template',
+        sourceTemplateId: row.sourceTemplates[0]?.templateId,
+        sourceTemplateVersion: row.sourceTemplates[0]?.version,
+        sourceTemplates: row.sourceTemplates,
+        batchId,
+        customised: false,
+        goal: input.goal.trim(),
+        startDate: input.startDate,
+        reviewDate: input.reviewDate,
+        suggestedDayType: suggestDayTypeFromCalendar(row.athleteId, state.sessions, today),
+        confirmedDayType: undefined,
+        targetIds: state.nutritionTargets.filter((t) => t.athleteId === row.athleteId).map((t) => t.id),
+        dayVersions: row.dayVersions,
+        hydrationNotes: '',
+        beforeTrainingNotes: '',
+        duringTrainingNotes: '',
+        afterTrainingNotes: '',
+        competitionNotes: '',
+        instructions: '',
+        // C5 Replace: a new version of the existing plan.
+        version: existing ? (existing.status === 'Draft' ? existing.version : existing.version + 1) : 1,
+        status: 'Draft',
+        whatChanged: existing ? whatChanged : '',
+        createdById: state.activeUserId,
+        createdByName: actor?.name ?? 'Nutritionist',
+        createdAt: state.demoClock,
+        updatedAt: state.demoClock,
+        versions: existing?.versions ?? [],
+      });
+      if (row.status === 'Ready' && input.publish) toPublish.push(planId);
+      outcomes.push({ athleteId: row.athleteId, outcome: 'Draft', reason: row.reason, planId });
+    }
+
+    const rosterMap = { ...state.lastSquadBatchIdByRoster };
+    input.rosterIds.forEach((rid) => {
+      rosterMap[rid] = batchId;
+    });
+    set((s) => ({
+      lastUndo: captureSnapshot(s, 'Apply squad plan'),
+      nutritionPlans: [...created, ...s.nutritionPlans.filter((p) => !replacedDraftIds.has(p.id))],
+      lastSquadBatchIdByRoster: rosterMap,
+    }));
+
+    // Publish the ready ones through the normal publish path (same checks, supersedes old versions).
+    for (const pid of toPublish) {
+      const res = get().publishNutritionPlan(pid, whatChanged || 'Squad plan');
+      const o = outcomes.find((x) => x.planId === pid);
+      if (o && res.ok) o.outcome = 'Published';
+      else if (o) o.reason = res.error ?? o.reason;
+    }
+
+    const batch: NutritionSquadBatch = {
+      id: batchId,
+      createdById: state.activeUserId,
+      createdByName: actor?.name ?? 'Nutritionist',
+      createdAt: state.demoClock,
+      rosterIds: input.rosterIds,
+      athleteIds: rows.map((r) => r.athleteId),
+      templateByDayType: input.templateByDayType,
+      goal: input.goal.trim(),
+      startDate: input.startDate,
+      reviewDate: input.reviewDate,
+      onExisting: input.onExisting,
+      outcomes,
+    };
+    set((s) => ({ nutritionSquadBatches: [batch, ...s.nutritionSquadBatches] }));
+    const count = (o: NutritionSquadBatch['outcomes'][number]['outcome']) => outcomes.filter((x) => x.outcome === o).length;
+    return {
+      ok: true,
+      batchId,
+      counts: { published: count('Published'), drafts: count('Draft'), skipped: count('Skipped'), excluded: count('Excluded') },
+    };
+  },
+
+  setPlanAllergenReviewed: (planId, reviewed) => {
+    const state = get();
+    if (state.activeRole !== 'Nutritionist') {
+      return { ok: false, error: 'Only a Nutritionist can review allergens.' };
+    }
+    const plan = state.nutritionPlans.find((p) => p.id === planId);
+    if (!plan || plan.status !== 'Draft') return { ok: false, error: 'Only a Draft plan can be reviewed.' };
+    const actor = state.users.find((u) => u.id === state.activeUserId);
+    set((s) => ({
+      nutritionPlans: s.nutritionPlans.map((p) =>
+        p.id === planId
+          ? {
+              ...p,
+              allergenReviewedBy: reviewed ? actor?.name ?? 'Nutritionist' : undefined,
+              allergenReviewedAt: reviewed ? s.demoClock : undefined,
+            }
+          : p
+      ),
+    }));
+    return { ok: true };
+  },
+
+  updatePlansFromTemplate: (templateId) => {
+    // C9: plans built from an older version of this template, not customised, get a new version.
+    const state = get();
+    if (state.activeRole !== 'Nutritionist') {
+      return { ok: false, error: 'Only a Nutritionist can update plans.' };
+    }
+    const tpl = state.nutritionTemplates.find((t) => t.id === templateId);
+    if (!tpl || tpl.status !== 'Active') return { ok: false, error: 'Template not found or retired.' };
+    const stale = state.nutritionPlans.filter(
+      (p) =>
+        (p.status === 'Published' || p.status === 'Draft') &&
+        (p.sourceTemplates ?? []).some((st) => st.templateId === tpl.id && st.version < tpl.version)
+    );
+    const skippedNames: string[] = [];
+    const created: NutritionPlan[] = [];
+    const replacedDraftIds = new Set<string>();
+    const toPublish: string[] = [];
+    const actor = state.users.find((u) => u.id === state.activeUserId);
+    for (const p of stale) {
+      // A Published plan with a newer Draft is handled through that Draft.
+      if (p.status === 'Published' && stale.some((d) => d.athleteId === p.athleteId && d.status === 'Draft')) continue;
+      const name = state.athletes.find((a) => a.id === p.athleteId)?.name ?? p.athleteId;
+      if (p.customised) {
+        skippedNames.push(name);
+        continue;
+      }
+      const pref = state.nutritionStarterForms[p.athleteId]?.foodPreference;
+      const newId = uid('nutri-plan');
+      if (p.status === 'Draft') replacedDraftIds.add(p.id);
+      created.push({
+        ...p,
+        id: newId,
+        version: p.status === 'Draft' ? p.version : p.version + 1,
+        status: 'Draft',
+        whatChanged: `Updated from template ${tpl.name} v${tpl.version}`,
+        dayVersions: p.dayVersions.map((dv) => {
+          const st = (p.sourceTemplates ?? []).find((x) => x.dayType === dv.dayType && x.templateId === tpl.id);
+          if (!st) return { ...dv, id: uid('dv'), slots: cloneSlotsForDraft(dv.slots, true) };
+          const built = buildSquadDayVersions({ [dv.dayType]: tpl.id }, state.nutritionTemplates, pref);
+          return built.dayVersions[0] ?? dv;
+        }),
+        sourceTemplates: (p.sourceTemplates ?? []).map((st) => (st.templateId === tpl.id ? { ...st, version: tpl.version } : st)),
+        sourceTemplateVersion: p.sourceTemplateId === tpl.id ? tpl.version : p.sourceTemplateVersion,
+        allergenReviewedBy: undefined,
+        allergenReviewedAt: undefined,
+        createdById: state.activeUserId,
+        createdByName: actor?.name ?? 'Nutritionist',
+        createdAt: state.demoClock,
+        updatedAt: state.demoClock,
+        publishedById: undefined,
+        publishedByName: undefined,
+        publishedAt: undefined,
+      });
+      if (p.status === 'Published') toPublish.push(newId);
+    }
+    set((s) => ({
+      lastUndo: captureSnapshot(s, 'Update plans from template'),
+      nutritionPlans: [...created, ...s.nutritionPlans.filter((x) => !replacedDraftIds.has(x.id))],
+    }));
+    for (const pid of toPublish) get().publishNutritionPlan(pid, `Updated from template ${tpl.name} v${tpl.version}`);
+    return { ok: true, updated: created.length, skipped: skippedNames.length, skippedNames };
+  },
+
+  bulkEndPlans: (planIds, reason) => {
+    const state = get();
+    if (state.activeRole !== 'Nutritionist') {
+      return { ok: false, error: 'Only a Nutritionist can end plans.' };
+    }
+    if (!reason.trim()) return { ok: false, error: 'Enter a short reason to end the plans.' };
+    let ended = 0;
+    for (const id of planIds) {
+      if (get().endNutritionPlan(id, reason).ok) ended += 1;
+    }
+    return { ok: true, ended };
+  },
+
+  bulkNewVersion: (batchId) => {
+    // C13: re-apply the batch's templates (current versions) to its plans; customised plans are skipped.
+    const state = get();
+    if (state.activeRole !== 'Nutritionist') {
+      return { ok: false, error: 'Only a Nutritionist can update plans.' };
+    }
+    const batch = state.nutritionSquadBatches.find((b) => b.id === batchId);
+    if (!batch) return { ok: false, error: 'Squad plan not found.' };
+    const athleteIds = batch.outcomes.filter((o) => o.outcome === 'Published' || o.outcome === 'Draft').map((o) => o.athleteId);
+    const res = get().applySquadPlan({
+      rosterIds: batch.rosterIds,
+      athleteIds,
+      templateByDayType: batch.templateByDayType,
+      goal: batch.goal,
+      startDate: batch.startDate,
+      reviewDate: batch.reviewDate,
+      onExisting: 'Replace',
+      publish: true,
+    });
+    if (!res.ok) return { ok: false, error: res.error };
+    return {
+      ok: true,
+      created: (res.counts?.published ?? 0) + (res.counts?.drafts ?? 0),
+      skipped: res.counts?.skipped ?? 0,
+    };
   },
 
   endNutritionPlan: (planId, reason) => {
@@ -10426,15 +10557,14 @@ export const useAmsStore = create<AmsStore>((set, get) => ({
         if (!targetRosterIds.has(r.id)) continue;
         for (const cid of r.coachIds) {
           if (notifiedCoachIds.has(cid)) continue;
-          // Only notify coach if at least one consented non-hidden assigned athlete is in the target
+          // Only notify coach if at least one non-hidden assigned athlete is in the target
           const hasVisible = affectedAthletes.some((ath) => {
             if (ath.rosterId !== r.id && !r.athleteIds.includes(ath.id)) return false;
             if (state.nutritionCoachHides[ath.id]?.hidden) return false;
             const hasAssign =
               getActiveAssignmentsForAthlete(ath, state.nutritionAssignments, state.rosters, today)
                 .length > 0;
-            const consent = getAthleteConsentStatus(ath, state.nutritionConsents, today);
-            return hasAssign && consent.hasActiveConsent;
+            return hasAssign;
           });
           if (hasVisible) {
             notifiedCoachIds.add(cid);

@@ -1,13 +1,12 @@
-import { Apple, CheckCircle2, Clock, Info } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Apple, Info } from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
 import {
   canCoachSeeAthleteForRequest,
   getActiveAssignmentsForAthlete,
-  getCoachCooldownDaysRemaining,
   getOpenRequestForAthlete,
 } from '../../lib/nutritionRules';
 import { showActionToast, showErrorToast } from '../../lib/toast';
-import { cn, parseClock } from '../../lib/utils';
+import { parseClock } from '../../lib/utils';
 import { useAmsStore } from '../../store/useAmsStore';
 import {
   NUTRITION_REQUEST_REASONS,
@@ -22,6 +21,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '../ui/dialog';
+import { NutritionStatusChip } from './NutritionPrimitives';
 
 export function NutritionRequestModal({
   open,
@@ -57,6 +57,7 @@ export function NutritionRequestModal({
   const [reason, setReason] = useState<NutritionRequestReason>(NUTRITION_REQUEST_REASONS[0]);
   const [note, setNote] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const fieldId = useId();
 
   useEffect(() => {
     if (open) {
@@ -72,10 +73,14 @@ export function NutritionRequestModal({
   const openReq = selectedAth
     ? getOpenRequestForAthlete(selectedAth.id, nutritionRequests)
     : undefined;
-  const cooldownDays =
-    selectedAth && activeRole === 'Coach'
-      ? getCoachCooldownDaysRemaining(selectedAth.id, nutritionRequests, today)
-      : 0;
+  // 08f: no athlete agreement step, so there is no "declined" cool-down any more.
+
+  // Display only: why "Send request" is disabled (same conditions as the disabled prop).
+  const sendDisabledReason = !selectedAth
+    ? 'Select an athlete.'
+    : openReq
+    ? 'A request is already open for this athlete.'
+    : '';
 
   const handleSubmit = () => {
     setErrorMsg('');
@@ -105,7 +110,7 @@ export function NutritionRequestModal({
     showActionToast(
       activeRole === 'Coach'
         ? 'Support request sent. Athlete notified to review.'
-        : 'Nutrition support request sent.'
+        : 'Nutrition support request sent.', false
     );
     onClose();
   };
@@ -127,7 +132,10 @@ export function NutritionRequestModal({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3.5 text-xs">
+        <div className="space-y-4 text-sm">
+          <p className="text-xs text-slate-600 dark:text-slate-300">
+            Required fields are marked *
+          </p>
           {errorMsg && (
             <div
               role="alert"
@@ -138,19 +146,22 @@ export function NutritionRequestModal({
           )}
 
           <div className="space-y-1">
-            <label className="font-medium block">Who</label>
+            <label htmlFor={`${fieldId}-who`} className="font-medium block">
+              Who
+            </label>
             {fixedAthlete || activeRole === 'Athlete' ? (
-              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-medium text-slate-900 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100">
+              <div id={`${fieldId}-who`} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-medium text-slate-900 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100">
                 {selectedAth?.name ?? 'Athlete'}
               </div>
             ) : (
               <select
+                id={`${fieldId}-who`}
                 value={athleteId}
                 onChange={(e) => {
                   setAthleteId(e.target.value);
                   setErrorMsg('');
                 }}
-                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                className="min-h-[48px] md:min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
               >
                 {candidateAthletes.length === 0 ? (
                   <option value="">No unassigned roster athletes available</option>
@@ -172,22 +183,16 @@ export function NutritionRequestModal({
             </div>
           )}
 
-          {cooldownDays > 0 && !openReq && (
-            <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-              <Clock className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>
-                Previous request was declined. Re-sending is available after {cooldownDays}{' '}
-                more day(s).
-              </span>
-            </div>
-          )}
-
           <div className="space-y-1">
-            <label className="font-medium block">Reason *</label>
+            <label htmlFor={`${fieldId}-reason`} className="font-medium block">
+              Reason *
+            </label>
             <select
+              id={`${fieldId}-reason`}
+              required
               value={reason}
               onChange={(e) => setReason(e.target.value as NutritionRequestReason)}
-              className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+              className="min-h-[48px] md:min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
             >
               {NUTRITION_REQUEST_REASONS.map((r) => (
                 <option key={r} value={r}>
@@ -198,38 +203,47 @@ export function NutritionRequestModal({
           </div>
 
           <div className="space-y-1">
-            <div className="flex items-center justify-between">
-              <label className="font-medium">Optional note</label>
-              <span className="font-mono text-[11px] tabular-nums text-slate-500">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor={`${fieldId}-note`} className="font-medium">
+                Optional note
+              </label>
+              <span className="font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
                 {note.length} / 200
               </span>
             </div>
             <textarea
+              id={`${fieldId}-note`}
+              aria-describedby={`${fieldId}-note-help`}
               rows={3}
               maxLength={200}
               value={note}
               onChange={(e) => setNote(e.target.value.slice(0, 200))}
               placeholder="Practical schedule or dietary context..."
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
             />
-            <p className="text-[11px] text-slate-500">No medical details here</p>
+            <p id={`${fieldId}-note-help`} className="text-xs text-slate-600 dark:text-slate-300">
+              No medical details here
+            </p>
           </div>
 
-          <div className="flex flex-wrap justify-end gap-2 pt-1">
+          <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+            {sendDisabledReason && (
+              <p className="text-xs text-slate-600 dark:text-slate-300 sm:mr-auto">
+                {sendDisabledReason}
+              </p>
+            )}
             <Button
               type="button"
               variant="outline"
-              size="sm"
-              className="min-h-[44px] sm:min-h-0"
+              className="min-h-[48px] md:min-h-[44px] w-full sm:w-auto"
               onClick={onClose}
             >
               Cancel
             </Button>
             <Button
               type="button"
-              size="sm"
-              className="min-h-[44px] sm:min-h-0"
-              disabled={!selectedAth || Boolean(openReq) || cooldownDays > 0}
+              className="min-h-[48px] md:min-h-[44px] w-full sm:w-auto"
+              disabled={!selectedAth || Boolean(openReq) }
               onClick={handleSubmit}
             >
               Send request
@@ -244,7 +258,7 @@ export function NutritionRequestModal({
 /**
  * Coach-only control shown on an own-roster athlete's row or profile.
  * Hidden once a Nutritionist is assigned to that athlete.
- * Coach sees ONLY request status (Waiting, Assigned, Not taken forward, Already covered) — never consent or nutrition details.
+ * Coach sees ONLY request status (Waiting, Assigned, Not taken forward, Already covered) — never nutrition details.
  */
 export function CoachNutritionRequestControl({
   athlete,
@@ -285,34 +299,27 @@ export function CoachNutritionRequestControl({
     <>
       <div className="inline-flex flex-wrap items-center gap-1.5">
         {latestReq && (
-          <span
-            className={cn(
-              'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium',
-              latestReq.status === 'Waiting'
-                ? 'border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-200'
-                : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
-            )}
-          >
-            {latestReq.status === 'Assigned' ? (
-              <CheckCircle2 className="h-3 w-3 shrink-0" />
-            ) : (
-              <Clock className="h-3 w-3 shrink-0" />
-            )}
-            <span>{latestReq.status}</span>
-          </span>
+          <NutritionStatusChip
+            kind={latestReq.status === 'Assigned' ? 'confirmed' : 'waiting'}
+            label={latestReq.status}
+          />
         )}
         {!isAssigned && !openReq && (
           <Button
             type="button"
             size="sm"
             variant="outline"
-            className={compact ? 'h-7 text-[11px]' : undefined}
+            className={
+              compact
+                ? 'min-h-[44px] text-xs'
+                : 'min-h-[48px] md:min-h-[44px]'
+            }
             onClick={() => {
               recordNutritionAccess('Opened nutrition support request dialog', athlete.id);
               setOpen(true);
             }}
           >
-            <Apple className="h-3.5 w-3.5" />
+            <Apple className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Request nutrition support</span>
           </Button>
         )}

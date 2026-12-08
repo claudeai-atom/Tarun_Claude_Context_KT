@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.0 draft, 2026-12-01 |
+| Version | 1.1 draft, 2026-12-04 (1.0 draft, 2026-12-01). 1.1 adds the **Ad hoc** result origin: an ad-hoc body measure recorded from the Nutrition check-up (2.3, 4.4, 12.5, 15.1 note, GAP-26) |
 | Covers | Tests, assessments, batteries, benchmarks, testing rounds, sessions, result capture, publishing, import, athlete profile, anthropometry, rankings, athlete views, graphs, access, notices |
 | Consolidates | `FRS_sports_science_library.md` v1.37, `handover_inputs_validations.md` v1.0, `screens_sports_science_library.md` v0.29, `assessment_default_library.md` |
 | Audience | Product, Design, Development, QA |
@@ -155,6 +155,7 @@ The Templates tab and the Centre ranking were added after the original sidebar t
 | Edit or close a round | Its creator, round lead, Admin |
 | Add tests to a session | Whoever may edit that upcoming session |
 | Record and submit | Assigned supervisor in Coach, S&C Coach, Biomechanist, Performance Analyst or Physio role; Admin. Body measures also assigned Nutritionist or Medic `[REC-01]` |
+| Record an ad-hoc body measure (outside a round) | Admin; Nutritionist for athletes in their active nutrition assignment. Extends `[REC-01]` (PM, 2026-12-04). Medic: not yet decided (GAP-26). See 12.5 |
 | Publish, correct, void | A supervisor allowed to record, the round lead or Admin. The recorder may publish `[PUB-02]` |
 | Approve late entry and correction requests | Admin |
 | Import past results; publish or undo a batch; download pre-filled template | Admin |
@@ -317,7 +318,7 @@ Groups are fixed. Admin may add a quality inside a group. The grouping is a prop
 | Import preview status | Ready; Needs attention; Possible duplicate; Skipped | |
 | Duplicate action | Skip; Import as separate (reason) | No overwrite option |
 | Unit conversions (complete list) | m↔cm, cm↔mm, kg↔g, lb→kg, inch→cm, min:sec↔s | Entered value and unit are kept |
-| Result source | Session; Imported | |
+| Result source | Session; Imported; Ad hoc | Ad hoc = body measure recorded outside a round, source "Nutrition check-up" (12.5); shown as "Ad hoc · Nutrition" |
 | Request type | Late entry; Correction | |
 
 ### 4.5 Views and filters
@@ -820,6 +821,7 @@ Preview rows: **Ready**; **Needs attention** ("must be 3.00-9.00 s", "athlete no
 | Late entry | Recorder after close | Reason **and evidence** (JPG, PNG or PDF, up to 10 MB; no medical detail). Admin approves, opening **only that row**, or rejects with reason. Results themselves take no attachments |
 | Void | Publisher; **never waits for approval** | Reason. Leaves trends, summaries, rankings; shows "Removed"; closes waiting request |
 | Athlete detail correction (DOB, gender, sport, event, weight class, level) | Per athlete edit rights | Offers re-evaluation; never automatic. A real later change (new weight class) leaves earlier results alone |
+| Correct or void an **Ad hoc** result | Its recorder within 7 days of recording; Admin any time | As Correct and Void above (12.5) |
 
 ### 12.4 Rehabilitation protection `[RHB-05..15]`
 | Action | Rule |
@@ -831,6 +833,20 @@ Preview rows: **Ready**; **Needs attention** ("must be 3.00-9.00 s", "athlete no
 | Waiting case | When a case exists, its team sees test and date, no value, and may move it |
 | Restore | Admin only, unmoved records, reason plus confirmation it is not rehab, medical or psychology data; Admin cannot view it first |
 | Limit | Cannot undo what was seen or downloaded; backups and operators need a policy. The system cannot know a tester's purpose |
+
+### 12.5 Ad-hoc body measures (result origin **Ad hoc**)
+Added 2026-12-04 (PM decision, Option A). A body measure recorded outside any round or session, from the Nutrition check-up.
+
+| Rule | Detail |
+|---|---|
+| Who | Admin; a Nutritionist for athletes in their active nutrition assignment (2.3). Medic not yet decided (GAP-26) |
+| Tests | Body-measure (anthropometric) tests only (7.4) |
+| Origin | **Ad hoc**, source **Nutrition check-up**; no session and no round; one trial; recorder is also the publisher |
+| Inputs | Test, value (unit from the test), date performed, time performed, method (from the test's methods where defined), optional comment |
+| Validation | Value inside the test's allowed range where defined; date not in the future and **not more than 30 days back**; the unusual-result check (11.5) applies, with "Keep value" recorded as for session results |
+| Publishing | **Published on save**; benchmark reading as for any published result (12.2); athlete gets the usual neutral notice |
+| Changes | The recorder may correct within **7 days** of recording, or void; Admin any time (12.3) |
+| Appears in | All results, trends and charts, athlete profile and Anthropometry, and the athlete's own results, like any published body measure. Never in rankings, rounds or Session Results (body measures are never ranked, 15.1) |
 
 ---
 
@@ -1006,6 +1022,8 @@ A's sprint: beat F (1), tied E (1) → (1 + 0.5) ÷ 4 × 100 = 37.5.
 | CSV export | current only | — | ✔ marked | — (GAP-19) | — | — | ✔ | if allowed |
 
 Note: imported results appear in history, charts and personal best; Overview rules do not exclude them.
+
+Note: an **Ad hoc** body measure (12.5) follows the "Body measure" column as a published result: All results, Anthropometry, history and charts, and My Results; labelled "Ad hoc · Nutrition"; never in Session Results, round progress or rankings.
 
 ### 15.2 What each event changes
 | Event | Updates | Does not change |
@@ -1404,6 +1422,7 @@ Phone support for recording and athlete views; desktop for all screens; loading,
 | GAP-23 | A | How an athlete reaches their own Anthropometry (requirements say "their profile"; the athlete sidebar has no profile page) | An Anthropometry link inside My Results (as in prototype prompt 07d); no staff profile access |
 | GAP-24 | A | Row with all trials invalid | Require a not-tested reason before submit |
 | GAP-25 | B | Notices for correction requests and decisions | As late entry: Admin on request, requester on decision |
+| GAP-26 | B | Medic ad-hoc body measure — not yet decided | No recommendation yet; Medic keeps session recording of body measures under `[REC-01]` meanwhile |
 
 ### 21.2 Held or unconfirmed
 | Item | Status |
@@ -1442,3 +1461,5 @@ Phone support for recording and athlete views; desktop for all screens; loading,
 See `../sources_register.md`. PM-05, PM-07 to PM-51; INT-03 (Flow 1); EXT-24, EXT-25 (built-in test methods); EXT-10, EXT-11 (template names); EXT-22, EXT-26, EXT-27; EXT-28 to EXT-31 (area separation); EXT-32 (anthropometry standard search, snippet only).
 Internal: `FRS_sports_science_library.md` v1.37, `handover_inputs_validations.md` v1.0, `screens_sports_science_library.md` v0.29, `assessment_default_library.md`.
 **Model content in this document:** the gap list and its recommendations (21.1); the "natural units" column (4.1.1); the formula notation for counted values; the even-count median suggestion in GAP-12; and the change-labelling percentages in 14.4. Quality groups, built-in settings and template methods remain unverified proposals. All sample data is made up. Nothing has been tested with users.
+- **PM** (2026-12-04, Option A): the Nutritionist records a body measure from the Nutrition check-up and it publishes into the Sports Science Library as an ad-hoc result; Admin may also record (2.3, 12.5). Source: `../prototype/prototype_update_prompt_08f_nutrition_round2_squad_plans_metric.md`, decision 7 and Part C.
+- **Model** (2026-12-04): validation rules for ad-hoc body measures — the 30-day back-date limit and the 7-day correction window (12.5, 12.3) — and the GAP-26 interim note. Proposals; not reviewed by sports science, not tested with users.

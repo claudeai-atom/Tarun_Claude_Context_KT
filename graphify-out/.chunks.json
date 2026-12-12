@@ -1,0 +1,179 @@
+[
+ {
+  "n": 1,
+  "path": "D:\\Khelo tech claude context\\graphify-out\\.graphify_chunk_01.json",
+  "files": [
+   "D:\\Khelo tech claude context\\Product review checklists (spec and design).md",
+   "D:\\Khelo tech claude context\\Product team KRA and KPI framework.md",
+   "D:\\Khelo tech claude context\\Product team brief - performance framework.md",
+   "D:\\Khelo tech claude context\\Product tracking fields and logs.md",
+   "D:\\Khelo tech claude context\\AMS\\ams_research_findings_hardware_benchmarks.md",
+   "D:\\Khelo tech claude context\\AMS\\ams_vision_benchmarking_roadmap.md",
+   "D:\\Khelo tech claude context\\AMS\\module_ams_access_rbac.md",
+   "D:\\Khelo tech claude context\\AMS\\module_ams_attendance_decisions.md",
+   "D:\\Khelo tech claude context\\AMS\\module_ams_session_scheduling.md",
+   "D:\\Khelo tech claude context\\BMS\\GOA bulk booking current system.md",
+   "D:\\Khelo tech claude context\\BMS\\module_bms_dashboard_prd_section.md",
+   "D:\\Khelo tech claude context\\BMS\\module_bms_whole_facility_booking.md",
+   "D:\\Khelo tech claude context\\BMS\\Bulk book doc\\Venue Booking details  (1).pdf",
+   "D:\\Khelo tech claude context\\BMS\\PRDs\\Book&Play V3 - Requirements.md",
+   "D:\\Khelo tech claude context\\BMS\\PRDs\\Bulk Booking & Whole Venue - Requirements.md",
+   "D:\\Khelo tech claude context\\BMS\\PRDs\\Slot Blocking by Hierarchy - Requirements.md",
+   "D:\\Khelo tech claude context\\BMS\\Specs\\Booking Cancellation & Refund Flow.md",
+   "D:\\Khelo tech claude context\\BMS\\Specs\\Slot Booking Flow - Edge Cases.md",
+   "D:\\Khelo tech claude context\\BMS\\Specs\\Slot Creation Flow - Edge Cases.md",
+   "D:\\Khelo tech claude context\\BMS\\Specs\\Slot Edit Flow - Edge Cases.md",
+   "D:\\Khelo tech claude context\\FMS\\module_fms.md",
+   "D:\\Khelo tech claude context\\Service provider\\00_progress.md"
+  ]
+ },
+ {
+  "n": 2,
+  "path": "D:\\Khelo tech claude context\\graphify-out\\.graphify_chunk_02.json",
+  "files": [
+   "D:\\Khelo tech claude context\\Service provider\\01_requirements_overview.md",
+   "D:\\Khelo tech claude context\\Service provider\\02_research_practo_and_marketplaces.md",
+   "D:\\Khelo tech claude context\\Service provider\\03_user_access_and_onboarding.md",
+   "D:\\Khelo tech claude context\\Service provider\\provider_profile_service_listing_workflow.md",
+   "D:\\Khelo tech claude context\\Service provider\\service_engine_admin_flow.md",
+   "D:\\Khelo tech claude context\\Shared service and other modules\\form-builder-context-for-pms.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\FRD_nutrition_flow.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\FRS_flow1_training_and_attendance.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\README.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\alerts_and_notifications.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\athlete_journey_reference.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\athlete_lifecycle_flow.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\build_roadmap_4day.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\centre_setup_flow.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\dashboards_admin_coach.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\flow1_training_creation_dev_spec.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\import_design.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\injury_and_return_to_play.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\market_benchmark_and_gap_analysis.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\medical_roles_and_responsibilities.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\nutrition_flow.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\onboarding_and_rbac.md"
+  ]
+ },
+ {
+  "n": 3,
+  "path": "D:\\Khelo tech claude context\\graphify-out\\.graphify_chunk_03.json",
+  "files": [
+   "D:\\Khelo tech claude context\\Standalone AMS\\psychology_flow.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\psychology_research_and_ideation.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\readiness_board.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\sources_register.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\training_and_attendance.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\user_stories_training_and_medical.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\wellness_and_rpe.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\AMS Prototype 01-12-26\\ams-prototype-new\\README.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\AMS Prototype 01-12-26\\ams-prototype-new\\index.html",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Shrey's  files\\2026-11-24-ams-medical-and-injury-cli-context-v1.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Shrey's  files\\2026-11-24-ams-training-and-sessions-cli-context-v1.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Shrey's  files\\2026-11-27-ams-test-assessment-flow-context-v1.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Shrey's  files\\2026-12-02-ams-nutrition-flow-context-v1.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Sports Science Library\\FRD_sports_science_library_complete.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Sports Science Library\\FRS_sports_science_library.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Sports Science Library\\assessment_competitor_review.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Sports Science Library\\assessment_default_library.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Sports Science Library\\assessment_flows.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Sports Science Library\\assessment_foundation.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Sports Science Library\\assessment_journey_data_map.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Sports Science Library\\handover_inputs_validations.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Sports Science Library\\review_test_assessment_flow.md"
+  ]
+ },
+ {
+  "n": 4,
+  "path": "D:\\Khelo tech claude context\\graphify-out\\.graphify_chunk_04.json",
+  "files": [
+   "D:\\Khelo tech claude context\\Standalone AMS\\Sports Science Library\\screens_sports_science_library.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_prompt.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_01.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_02.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_03.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_04.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_05.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_06.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_07_sports_science_library.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_07a_stage1_set_up.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_07b_stage2_run_testing.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_07c_stage3_see_results.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_07d_corrections.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_08a_nutrition_stage1_access.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_08b_nutrition_stage2_plan.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_08c_nutrition_stage3_athlete_coach.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_08d_AG_nutrition_ui_polish.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_08d_nutrition_ui_journeys.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_08e_nutrition_flow_simplification.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_08f_nutrition_round2_squad_plans_metric.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_09_programme_session_ux.md",
+   "D:\\Khelo tech claude context\\Standalone AMS\\prototype\\prototype_update_prompt_10_psychology.md"
+  ]
+ },
+ {
+  "n": 5,
+  "path": "D:\\Khelo tech claude context\\graphify-out\\.graphify_chunk_05.json",
+  "files": [
+   "D:\\Khelo tech claude context\\TMS\\module_tms_a6_judged_proposal.md",
+   "D:\\Khelo tech claude context\\TMS\\module_tms_data_taxonomy_and_prediction.md",
+   "D:\\Khelo tech claude context\\TMS\\module_tms_format_field.md",
+   "D:\\Khelo tech claude context\\TMS\\module_tms_judged_use_cases.md",
+   "D:\\Khelo tech claude context\\TMS\\module_tms_rbac_prd_section.md",
+   "D:\\Khelo tech claude context\\TMS\\module_tms_scoring.md",
+   "D:\\Khelo tech claude context\\TMS\\module_tms_scoring_axis_guardrails.md",
+   "D:\\Khelo tech claude context\\TMS\\module_tms_scoring_templates.md",
+   "D:\\Khelo tech claude context\\TMS\\module_tms_sports_library.md",
+   "D:\\Khelo tech claude context\\TMS\\module_tms_sports_library_dev_spec.md",
+   "D:\\Khelo tech claude context\\TMS\\module_tms_sports_library_flow_v2.md",
+   "D:\\Khelo tech claude context\\TMS\\module_tms_stage_architecture.md",
+   "D:\\Khelo tech claude context\\TMS\\module_tms_template_config_by_axis.md",
+   "D:\\Khelo tech claude context\\TMS\\module_tms_template_config_confirmed_axes_designer_handoff.md",
+   "D:\\Khelo tech claude context\\TMS\\module_tms_template_field_consumer_matrix.md",
+   "D:\\Khelo tech claude context\\TMS\\module_tms_tiebreak_config_by_axis.md",
+   "D:\\Khelo tech claude context\\TMS\\prompt_tms_template_creation_stepper_base44.md",
+   "D:\\Khelo tech claude context\\TMS\\prompt_tms_template_creation_stepper_base44_v2.md",
+   "D:\\Khelo tech claude context\\TMS\\prompt_tms_template_creation_stepper_base44_v3.md",
+   "D:\\Khelo tech claude context\\TMS\\prompt_tms_template_creation_stepper_base44_v4.md",
+   "D:\\Khelo tech claude context\\TMS\\39ng sports\\focus_sports_39ng.md",
+   "D:\\Khelo tech claude context\\Website\\DESIGN.md"
+  ]
+ },
+ {
+  "n": 6,
+  "path": "D:\\Khelo tech claude context\\graphify-out\\.graphify_chunk_06.json",
+  "files": [
+   "D:\\Khelo tech claude context\\BMS\\Booking Management Flow.png",
+   "D:\\Khelo tech claude context\\BMS\\Dashboard.png",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Images\\3rd step Target.png",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Images\\Screenshot 02-12-2026 at 16.19.png"
+  ]
+ },
+ {
+  "n": 7,
+  "path": "D:\\Khelo tech claude context\\graphify-out\\.graphify_chunk_07.json",
+  "files": [
+   "D:\\Khelo tech claude context\\Standalone AMS\\Images\\Session creation.png",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Images\\Step 1 nutri body.png",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Images\\Templates.png",
+   "D:\\Khelo tech claude context\\Standalone AMS\\Images\\nutrition screen.png"
+  ]
+ },
+ {
+  "n": 8,
+  "path": "D:\\Khelo tech claude context\\graphify-out\\.graphify_chunk_08.json",
+  "files": [
+   "D:\\Khelo tech claude context\\TMS\\39ng sports\\Sports List 39ng.png",
+   "D:\\Khelo tech claude context\\TMS\\Designs and wireframes\\Screenshot 2026-11-11 180551.png",
+   "D:\\Khelo tech claude context\\TMS\\Designs and wireframes\\Selected--Single Stage--Round Robin.png",
+   "D:\\Khelo tech claude context\\TMS\\Designs and wireframes\\Template Library.png"
+  ]
+ },
+ {
+  "n": 9,
+  "path": "D:\\Khelo tech claude context\\graphify-out\\.graphify_chunk_09.json",
+  "files": [
+   "D:\\Khelo tech claude context\\TMS\\Screenshot 2026-11-12 143209.png"
+  ]
+ }
+]

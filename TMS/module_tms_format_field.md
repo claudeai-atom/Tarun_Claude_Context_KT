@@ -87,6 +87,7 @@ A field small enough that Round 1 is already terminal (`N ≤ C` from the start)
 T-4 asked whether a Field Result's `tie_group_id` feeds advancement the way a Pairwise Outcome's `is_draw` does. Answer, now that advancement is a concrete mechanic:
 
 - **FF-6 — A tie at the last qualifying position (direct or best-loser) advances every tied participant, never a coin-toss cut.** If the Template's dead-heat handling (already declared per [[module-tms-scoring-templates]] §2 B5 row) cannot separate them — e.g. two sprinters recorded at the same hundredth and the timing system has no finer precision — the qualifier count for the next round expands by the size of the tie rather than forcing an arbitrary exclusion. This mirrors real meet practice (a dead heat for the last qualifying spot advances both) and is the only behavior consistent with FF-4's "never smaller than Advance-Per-Heat total" validation, since shrinking the field to break a genuine tie isn't possible without inventing a result that wasn't run.
+> **SUPERSEDED 2026-12-11** (handoff s9): cut ties now follow the stage setting "Tied qualifying cut: Advance all tied / Resolve manually"; this rule is its "Advance all tied" option.
 - **FF-7 — A resulting oversized next round is handled entirely by FF-2's normal math** — it just means that round's heat count is `ceil((N+1) / C)` instead of `ceil(N/C)`; no special-casing needed elsewhere.
 
 ---
@@ -130,6 +131,9 @@ T-4 asked whether a Field Result's `tie_group_id` feeds advancement the way a Pa
 | **FF-O8** | Where a published Leaderboard (either mode) is actually surfaced for public/website display — which module or surface owns that feed — is undesigned |
 | **FF-O9** | Source of the qualifying standard (§10, FF-11) — per-tournament admin input vs. ED/Template default. Leaning per-tournament (standards change by meet), not decided |
 | **FF-O10** | Whether qualification results carry into the final for B3/B4 (athletics default: no, final restarts from zero — FF-12). Needs confirmation it should be a fixed rule vs. a toggle |
+
+> **SUPERSEDED 2026-12-11** (handoff s9): FF-O10 closed - marks never carry between rounds or stages (fixed rule). FF-O11 closed - B3 is legal in Leaderboard, Elimination and Round Robin. FF-13 is replaced by the stage setting "Tied qualifying cut". FF-12 "athletics practice" is unsourced (Model).
+
 | **FF-O11** | Participant arity and legal-format exclusions in [[module-tms-scoring]] §2.4 were B5-only. Arity row updated 2026-11-11 to B3/B4/B5; **the "excludes bracket and RR" rule is still stated for B5 only** — B3/B4 events (high jump, weightlifting) are equally non-head-to-head, so likely need the same exclusion. Not changed pending decision |
 | **FF-O12** | F3 build prompt ([[prompt-tms-field-format-heats-base44]]) gates heats to B5; needs a follow-up prompt for §10 once the open items above are settled |
 

@@ -85,15 +85,17 @@ Validation logic (drives entry and the live preview):
 - A B2 match can never end level.
 - Out of V1: units not won by racing to a target (snooker frames, boxing rounds); tennis 10-point deciding tiebreak; recording points inside games.
 
-### B5 Whole field (N participants, one final value each) - confirmed 2026-12-07
+### B5 Whole field (N participants, one final value each) - confirmed 2026-12-07, tie rules updated 2026-12-09
 Every participant in the event gets **one final value**; the field is ranked by Block A's direction. Examples: track races, swimming races, time trials, road race, archery ranking round (typed total), judged events once A6 is confirmed.
 
-**Block B adds no fields.** The template is Block A only. Show one line of read-only text in its place: "Each participant gets one final [Block A label]. [Higher/Lower] ranks first. Equal values share a place."
+**Block B has one optional field: Tie-break values (0 to 2).** Each has a **label** (1-30 chars) and a required **direction** (More is better / Fewer is better; no default). Examples (archery per World Archery Book 3 art. 12.5.1, read 2026-12-09): outdoor "Xs" then "10s", both More is better; indoor 18 m "10s" then "9s"; show jumping "Time", Fewer is better. Outdoor and indoor are separate templates because the values differ. Leave empty when the sport has none (track, swimming, golf). Above it show one read-only line: "Each participant gets one final [Block A label]. [Higher/Lower] ranks first."
 
 Fixed behaviour (not fields):
 - **One typed final value.** The scorer types the total however the sport builds it (golf rounds, diving dives, archery arrows). Recording the parts is out of V1 (gap: "sum of parts").
-- **Ties share a place**, standard competition ranking: 1, 1, 3. No tiebreak field, no secondary metric in V1 (archery 10s/Xs, show-jumping time: gap).
-- **Manual order only at a cut.** If a tie falls across a **medal place** or the **last qualifying place** of the stage, the scoring screen asks for an order plus an optional "Decided by" note (max 40 characters, e.g. "Swim-off"). Same pattern as a level B1 score. Ties elsewhere stand.
+**Final decider, in this order, only for participants level on the main value:**
+1. **Tie-break values** (if the template has any): their boxes appear **only on the tied rows**; every other row keeps one box. The tied rows are re-ranked by value 1, then value 2.
+2. **Manual order** if still level **and the place matters**: a **medal place**, the **last qualifying place**, or a **seeding position** when the stage feeds a seeded bracket. The scorer sets the order and an optional "Decided by" note (max 40 characters, e.g. "Shoot-off", "Jump-off", "Swim-off"). Publish is blocked until set; the audit log records it. Shoot-off scores themselves are not recorded (V1 final score only). Archery: ties for entry to elimination or the top 8 are a shoot-off; archers still equal for a match-play chart position are decided by disc toss (Book 3 art. 12.5.2, 12.5.1) - both are this manual order, "Decided by" = "Shoot-off" / "Disc toss".
+3. **Otherwise the tie stands**: standard competition ranking, tied participants share the place (1, 1, 3).
 - **DNS / DNF / DQ** are always available on the scoring screen, never template config. Those participants are unranked and listed below the ranked ones. There is no fouls/statuses block (Block C) for B5.
 - Runs in **Leaderboard** format only, never Elimination or Round Robin. Heats are Format config.
 
@@ -118,7 +120,7 @@ Uncommon pairings still generate the form, with a one-line "Uncommon combination
 - One row per participant in the heat/event: name, **one value box** at Block A's format and precision, and a status menu (DNS / DNF / DQ). A status clears and disables the value.
 - **Rank updates live** as values are typed, marked "Preview". It becomes official only on **Publish**.
 - Ranking: Block A direction (A2 lower first; A5 as chosen); equal values share a place (1, 1, 3); status rows unranked at the bottom.
-- **Tie at a cut:** if tied participants straddle a medal place or the stage's last qualifying place, Publish is blocked until the scorer sets their order (drag or select) and optionally a "Decided by" note. Audit log records "order set manually on a tie". All other ties stand.
+- **Ties:** on a tie, tie-break value boxes appear on the tied rows only and re-rank them. If still level and the place matters (medal place, last qualifying place, seeding), Publish is blocked until the scorer sets the order (drag or select) and optionally a "Decided by" note. Audit log records "order set manually on a tie". All other ties share the place.
 - Publish requires every participant to have a value or a status.
 
 ## 6. Round Robin stage config and standings (Format level, not template)
@@ -135,7 +137,28 @@ Standings table columns: Played, Won, Drawn, Lost, Score for, Score against, Dif
 |---|---|
 | A6 Judged | proposed (label, decimal places, optional range), awaiting confirmation |
 | A7 None / B7 Direct outcome | not reviewed (only change: "keep partial score on Retired" removed) |
-| B3 Best of attempts, B4 Progressive bar, B6 Aggregate legs | not reviewed in detail. Settled only: these run in **Leaderboard** format, never Elimination or Round Robin. Open: countback order fixed vs configurable, first place / all places. (Live rank closed by B5: live preview, final on Publish.) |
+| B3 Best of attempts (**superseded by section 9**), B4 Progressive bar, B6 Aggregate legs | not reviewed in detail. Settled only: these run in **Leaderboard** format, never Elimination or Round Robin. Open: countback order fixed vs configurable, first place / all places. (Live rank closed by B5: live preview, final on Publish.) |
 | Fouls and statuses (Block C) | removed from B5 (2026-12-07); for B3/B4 still to review - proposed fixed Foul/Pass with no settings |
 | Template versioning by effective date | proposed only |
 | Heats, groups, advancement | Format config, spec exists, not part of this handoff |
+
+## 8. Notes added 2026-12-09
+- **Best/Sum on Best of attempts (B3) was proposed and NOT adopted**: "No sum for now" (PM). Sum-of-parts stays a logged gap (register JN-3). The archery ranking round is one typed total (B5).
+- **Archery is Points (A1), not Count.** Recurve and barebow match play (set system: end winner 2 set points, tied end 1 each, individual first to 6, team first to 5; Book 3 art. 12.1.4) is **out of V1**. V1 workaround: Points x Single value, metric label "Set points", scorer types the final set score; a 5-5 shoot-off is a level score, so Winner + "Decided by: Shoot-off". Compound match play (cumulative scoring: individual 5 ends, team 4 ends; art. 12.1.4.3-4) = Points x Single value with periods named "End". Verified against World Archery Rulebook Book 3, version 2026-01-27 (register EXT-WAR, ARC-01..05). Not verified: the arrow count of a ranking round (ARC-06).
+- **Sources read 2026-12-09 (all in `source_register_scoring_rules.md` and register Sources sheet):** World Athletics Competition and Technical Rules 2026 (Book C C2.1) - EXT-WA-TR; IPF Technical Rulebook 2026 v3 - EXT-IPF; World Archery Book 3, 2026-01-27 - EXT-WAR. **IWF TCRR 2026 not read** (official PDF returns HTTP 403 to automated download); weightlifting rules remain unsourced.
+- **Rule facts that shape Best of attempts (B3), verified:** World Athletics horizontal events - 3 trials, top 8 get 3 more (8 or fewer: 6); best of all trials counts; ties = second-best, third-best and so on, and if still equal **the tie remains, including first place (no jump-off)** (TR 25.22); a qualifying round = up to 3 trials, stops once the standard is reached. IPF - 3 attempts per lift, best valid counts, same total = lighter lifter, same bodyweight = lifter who made the total first.
+- PM decisions 2026-12-07 and 2026-12-09 (Internal).
+
+## 9. B3 Best of attempts - LOCKED 2026-12-11
+> **LOCKED by PM 2026-12-11.** Changes need an explicit PM decision; log them in the register Change Log.
+Supersedes the B3 row of section 7 and FMT-1's "B3 Leaderboard only". Build prompt: `prompt_tms_template_b3_best_of_attempts_base44.md` (Phase T5).
+- **Template (3 steps, no tiebreak step, no Block C):** Block A as confirmed; Block B = Attempts per athlete (int >= 1, empty) + optional Extra attempts for leaders: "After A attempts, the top M continue to N in total" (M >= 2, N > A). Best valid attempt counts; Foul / Pass / No mark / DNS / DQ fixed on the scoring screen.
+- **Every attempt is recorded** (exception to "final score only"; countback needs it).
+- **Format holds tie rules** (PM 2026-12-09): stage setting "Break ties by next-best attempt" Yes/No; Leaderboard "Tied qualifying cut" Advance all tied / Resolve manually. Fair play and toss removed from the Round Robin chain.
+- **Formats:** B3 legal in Leaderboard, Elimination and Round Robin. Head-to-head: best valid attempt wins, then countback if Yes; still level = Winner + "Decided by" (Elimination) or draw if allowed (RR). Extra attempts ignored head-to-head. RR score for = sum of best marks; difference = own best minus opponent's.
+- **Leaderboard ties:** best, then countback; still level = shared place (incl. first, World Athletics TR 25.22). Options on a shared place: Tie stands / Set order + note / Create play-off.
+- **Play-off:** an option on the tie, never pre-configured; a tie-break match attached to the stage where the tie happened (not a new stage); 2 athletes = one match, 3+ = Elimination with byes; template defaults to the stage's, any Active same-Nature template allowed; orders only the tied athletes; stage cannot Finalize until it is done.
+- **Template per stage (all Natures):** event has a default template; each stage may pick another Active template of the same Nature; locked after the first published result.
+- **Revised 2026-12-11 (Winston review, PM agreed):** extra attempts apply only in the **final round** of a Leaderboard; ignored in qualifying rounds, Elimination and Round Robin. Field wording: "After A attempts, the best M get X more attempts" (data `extra_attempts_more_x`). Ranking at attempt A uses the stage countback setting; ties at place M all continue. A fixed M already covers small fields (World Athletics: 8 or fewer athletes all get 6 trials, ATH-06). **No carry-over of marks between rounds or stages** (closes FF-O10). **Tied qualifying cut** is the single rule for cut ties (supersedes FF-6/FF-13 "always advance all tied" and the B5 "publish blocked" rule at the last qualifying place). Qualification + final stay rounds inside one Leaderboard stage for V1 (FF-O4 unchanged); B3 Leaderboard runs single-group until B3 heats are built.
+- **Out of V1:** qualifying standard, wind readings, attempt-order changes, powerlifting bodyweight tie rule (use countback No + Set order "Decided by: Bodyweight"), sum of attempts.
+- **Scale note:** built for national/international, grassroots leave extra attempts off.

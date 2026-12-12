@@ -1,0 +1,166 @@
+<div id="tms-motion-directions" class="viz-carousel viz-dotted-background" aria-label="Tournament motion directions">
+  <section data-variant="Live arena" aria-label="Live arena concept">
+    <div class="tms-concept" id="tms-arena">
+      <div class="tms-heading"><span>SPORT MOVES FAST.</span><h2>The field keeps moving.<br>The operation stays composed.</h2></div>
+      <div class="tms-arena-layout">
+        <div class="tms-field" role="img" aria-label="Four badminton courts continue playing while an overrun on court two is contained locally.">
+          <div class="tms-court"><span>COURT 01 · PLAYING</span><div class="tms-lines"><b class="tms-athlete a"></b><b class="tms-athlete b"></b><i class="tms-ball"></i></div></div>
+          <div class="tms-court delayed"><span>COURT 02 · PLAYING</span><div class="tms-lines"><b class="tms-athlete a"></b><b class="tms-athlete b"></b><i class="tms-ball"></i></div></div>
+          <div class="tms-court"><span>COURT 03 · PLAYING</span><div class="tms-lines"><b class="tms-athlete a"></b><b class="tms-athlete b"></b><i class="tms-ball"></i></div></div>
+          <div class="tms-court"><span>COURT 04 · PLAYING</span><div class="tms-lines"><b class="tms-athlete a"></b><b class="tms-athlete b"></b><i class="tms-ball"></i></div></div>
+        </div>
+        <div class="tms-operation"><p>ATOM / OPERATIONS</p><div><span>Schedule</span><strong data-arena-schedule>Matches in place</strong></div><div><span>Player recovery</span><strong>Rest protected</strong></div><div><span>Other courts</span><strong>Playing as planned</strong></div><div><span>Next players</span><strong data-arena-notice>Ready for their call</strong></div></div>
+      </div>
+      <div class="tms-controls"><button type="button" data-action="arena">Overrun on Court 2 <i data-lucide="arrow-up-right" aria-hidden="true"></i></button><button type="button" class="tms-secondary" data-play="arena" aria-pressed="false">Play field motion</button></div>
+      <p class="tms-status" data-arena-status role="status">Interactive concept · trigger a disruption to see its effect.</p>
+    </div>
+  </section>
+  <section data-variant="Two speeds, one rhythm" aria-label="Two speeds, one rhythm concept" hidden>
+    <div class="tms-concept" id="tms-rhythm">
+      <div class="tms-heading"><span>SPORT MOVES FAST.</span><h2>Fast on the field.<br>Precise behind the scenes.</h2></div>
+      <div class="tms-rhythm-stage" role="img" aria-label="A quick sequence of sporting moments maps to measured operational responses underneath.">
+        <div class="tms-rhythm-label">ON THE FIELD / EVERY MOMENT MATTERS</div>
+        <div class="tms-sport-beats"><div>Rally<i></i></div><div>Match point<i></i></div><div>Result<i></i></div><div>Next match<i></i></div></div>
+        <svg class="tms-rhythm-paths" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 600 110"><path d="M75 0V110M225 0V110M375 0V110M525 0V110" fill="none"/><path class="tms-active-route" d="M375 0V55H525V110" fill="none"/></svg>
+        <div class="tms-operation-beats"><div>Officials ready</div><div>Score captured</div><div>Winner advances</div><div>Players notified</div></div>
+        <div class="tms-rhythm-label">BEHIND THE SPORT / EVERY CHANGE ACCOUNTED FOR</div>
+      </div>
+      <div class="tms-controls"><button type="button" data-action="rhythm">Play the final rally <i data-lucide="play" aria-hidden="true"></i></button></div>
+      <p class="tms-status" data-rhythm-status role="status">Illustrative sequence · a sporting moment and its operational response.</p>
+    </div>
+  </section>
+  <section data-variant="From noise to orchestration" aria-label="Noise to orchestration concept" hidden>
+    <div class="tms-concept" id="tms-orchestration">
+      <div class="tms-heading"><span>SPORT MOVES FAST.</span><h2>Many moving parts.<br>One composed operation.</h2></div>
+      <div class="tms-orchestra-stage" role="img" aria-label="Disconnected match-day updates reorganise into three clearly connected operational lanes.">
+        <div class="tms-lane-labels"><span>COMPETITION</span><span>PEOPLE</span><span>RESULTS</span></div>
+        <div class="tms-lanes"><i></i><i></i><i></i></div>
+        <span class="tms-fragment" style="--sx:9%;--sy:21%;--rotate:-12deg;--ex:2%;--ey:12%">Draw confirmed</span>
+        <span class="tms-fragment" style="--sx:56%;--sy:16%;--rotate:9deg;--ex:53%;--ey:12%">Court assigned</span>
+        <span class="tms-fragment" style="--sx:25%;--sy:40%;--rotate:6deg;--ex:2%;--ey:44%">Player ready</span>
+        <span class="tms-fragment" style="--sx:66%;--sy:48%;--rotate:-10deg;--ex:53%;--ey:44%">Official assigned</span>
+        <span class="tms-fragment" style="--sx:2%;--sy:70%;--rotate:-5deg;--ex:2%;--ey:76%">Score saved</span>
+        <span class="tms-fragment" style="--sx:48%;--sy:77%;--rotate:14deg;--ex:53%;--ey:76%">Ranking updated</span>
+      </div>
+      <div class="tms-controls"><button type="button" data-action="orchestration">Connect through ATOM <i data-lucide="arrow-right" aria-hidden="true"></i></button></div>
+      <p class="tms-status" data-orchestra-status role="status">Disconnected updates · no shared operational rhythm.</p>
+    </div>
+  </section>
+</div>
+<style>
+#tms-motion-directions { --tms-bg:#100a21; --tms-text:#f5f1fb; --tms-muted:#c3b5d3; --tms-line:#79628f; --tms-purple:#bd98f1; --tms-gold:#febd3d; --tms-speed:1; }
+#tms-motion-directions .tms-concept { min-height:550px; padding:30px; background:var(--tms-bg); color:var(--tms-text); font-family:Arial, sans-serif; box-sizing:border-box; }
+#tms-motion-directions .tms-heading { padding-right:64px; }
+#tms-motion-directions .tms-heading>span { color:var(--tms-purple); font-size:11px; font-weight:500; letter-spacing:.11em; }
+#tms-motion-directions h2 { color:var(--tms-text); font-size:30px; font-weight:400; line-height:1.13; letter-spacing:-.035em; margin:15px 0 28px; }
+#tms-motion-directions .tms-arena-layout { display:grid; grid-template-columns:1.3fr 1fr; gap:32px; align-items:center; }
+#tms-motion-directions .tms-field { display:grid; grid-template-columns:1fr 1fr; gap:24px 18px; }
+#tms-motion-directions .tms-court>span { display:block; color:var(--tms-muted); font-size:10px; letter-spacing:.035em; margin-bottom:10px; }
+#tms-motion-directions .tms-lines { position:relative; height:91px; border:1px solid var(--tms-line); background:linear-gradient(90deg,transparent 49.5%,var(--tms-line) 49.5%,var(--tms-line) 50.5%,transparent 50.5%); }
+#tms-motion-directions .tms-lines:before { content:''; position:absolute; inset:11px; border:1px solid var(--tms-line); opacity:.55; }
+#tms-motion-directions .tms-lines:after { content:''; position:absolute; left:25%;right:25%;top:0;bottom:0;border-inline:1px solid var(--tms-line);opacity:.55; }
+#tms-motion-directions .tms-athlete { position:absolute; width:8px; height:8px; border-radius:50%; background:var(--tms-purple); top:45%; left:17%; }
+#tms-motion-directions .tms-athlete.b { left:77%; background:var(--tms-gold); }
+#tms-motion-directions .tms-ball { position:absolute; top:20%;left:30%;width:4px;height:4px;border-radius:50%;background:var(--tms-text); }
+#tms-motion-directions .tms-field.playing .a { animation:tms-player calc(1.2s / var(--tms-speed)) ease-in-out infinite alternate; }
+#tms-motion-directions .tms-field.playing .b { animation:tms-player calc(.85s / var(--tms-speed)) ease-in-out infinite alternate-reverse; }
+#tms-motion-directions .tms-field.playing .tms-ball { animation:tms-rally calc(.8s / var(--tms-speed)) ease-in-out infinite alternate; }
+#tms-motion-directions .tms-court:nth-child(2n) .tms-ball { animation-delay:-.34s; }
+#tms-motion-directions .tms-court:nth-child(3) .tms-ball { animation-delay:-.61s; }
+#tms-motion-directions .tms-operation>p { color:var(--tms-purple); font-size:11px; letter-spacing:.07em; margin:0 0 10px; }
+#tms-motion-directions .tms-operation>div { padding:13px 0; border-bottom:1px solid #ffffff20; }
+#tms-motion-directions .tms-operation span { display:block;color:var(--tms-muted);font-size:11px; }
+#tms-motion-directions .tms-operation strong { display:block;font-size:13px;font-weight:400;margin-top:5px; }
+#tms-motion-directions .tms-operation strong.changed { color:var(--tms-gold); }
+#tms-motion-directions .tms-court.affected>span { color:var(--tms-gold); }
+#tms-motion-directions .tms-court.affected .tms-lines { border-color:var(--tms-gold); }
+#tms-motion-directions .tms-controls { display:flex; flex-wrap:wrap; gap:10px; margin-top:30px; }
+#tms-motion-directions button { display:inline-flex; align-items:center; gap:12px; padding:12px 15px; min-height:44px; border:1px solid var(--tms-gold);border-radius:3px;background:var(--tms-gold);color:var(--tms-bg);font:500 12px Arial,sans-serif;cursor:pointer; }
+#tms-motion-directions button.tms-secondary { background:transparent; border-color:var(--tms-line); color:var(--tms-text); }
+#tms-motion-directions .tms-status { color:var(--tms-muted); font-size:12px;line-height:1.6;min-height:38px;margin:13px 0 0; }
+#tms-motion-directions .tms-rhythm-label { color:var(--tms-muted);font-size:10px;letter-spacing:.06em;margin:20px 0; }
+#tms-motion-directions .tms-sport-beats,#tms-motion-directions .tms-operation-beats { display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center; }
+#tms-motion-directions .tms-sport-beats>div { position:relative;font-size:13px; padding-bottom:16px; }
+#tms-motion-directions .tms-sport-beats i { position:absolute;left:calc(50% - 4px);bottom:0;width:8px;height:8px;border-radius:50%;background:var(--tms-purple); }
+#tms-motion-directions .tms-sport-beats>div.active i { background:var(--tms-gold);box-shadow:0 0 0 8px #febd3d15; }
+#tms-motion-directions .tms-operation-beats>div { font-size:12px;line-height:1.5;border-top:1px solid var(--tms-line);padding-top:17px; }
+#tms-motion-directions .tms-operation-beats>div.active { color:var(--tms-gold);border-color:var(--tms-gold); }
+#tms-motion-directions .tms-rhythm-paths { width:100%;height:110px;display:block; }
+#tms-motion-directions .tms-rhythm-paths path { stroke:var(--tms-line);stroke-width:1;opacity:.4; }
+#tms-motion-directions .tms-rhythm-paths .tms-active-route { stroke:var(--tms-gold);stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;opacity:1; }
+#tms-motion-directions .tms-rhythm-stage.result .tms-active-route { stroke-dashoffset:0;transition:stroke-dashoffset 1s ease; }
+#tms-motion-directions .tms-orchestra-stage { position:relative;height:263px;margin-top:12px; }
+#tms-motion-directions .tms-fragment { position:absolute;left:var(--sx);top:var(--sy);transform:rotate(var(--rotate));color:var(--tms-muted);font-size:13px;transition:left 1.4s cubic-bezier(.22,1,.36,1),top 1.4s cubic-bezier(.22,1,.36,1),transform 1.4s,color 1s;white-space:nowrap; }
+#tms-motion-directions .tms-orchestra-stage.connected .tms-fragment { left:var(--ex);top:var(--ey);transform:rotate(0deg);color:var(--tms-text); }
+#tms-motion-directions .tms-lanes { position:absolute;inset:0;opacity:0;transition:opacity .7s; }
+#tms-motion-directions .tms-lanes i { position:absolute;left:0;right:0;top:28%;height:1px;background:var(--tms-line); }
+#tms-motion-directions .tms-lanes i:nth-child(2) { top:60%; }
+#tms-motion-directions .tms-lanes i:nth-child(3) { top:92%; }
+#tms-motion-directions .tms-lane-labels { display:flex;flex-direction:column;position:absolute;inset:0;gap:64px;color:var(--tms-purple);font-size:10px;opacity:0;transition:opacity .7s; }
+#tms-motion-directions .connected .tms-lanes,#tms-motion-directions .connected .tms-lane-labels { opacity:1; }
+@keyframes tms-player { from { transform:translateY(-17px); } to { transform:translateY(17px); } }
+@keyframes tms-rally { from { transform:translate(0,0); } to { transform:translate(75px,48px); } }
+@media (max-width:540px) {
+  #tms-motion-directions .tms-concept { min-height:820px;padding:22px 18px; }
+  #tms-motion-directions .tms-heading { padding-right:30px; }
+  #tms-motion-directions h2 { font-size:27px; }
+  #tms-motion-directions .tms-arena-layout { grid-template-columns:1fr;gap:24px; }
+  #tms-motion-directions .tms-operation { display:grid;grid-template-columns:1fr 1fr;gap:0 16px; }
+  #tms-motion-directions .tms-operation>p { grid-column:1/-1; }
+  #tms-motion-directions .tms-rhythm-label { font-size:11px; }
+  #tms-motion-directions .tms-sport-beats>div,#tms-motion-directions .tms-operation-beats>div { font-size:11px; }
+  #tms-motion-directions .tms-rhythm-stage { margin-top:65px; }
+  #tms-motion-directions .tms-orchestra-stage { margin-top:50px;height:350px; }
+  #tms-motion-directions .tms-fragment { font-size:11px; }
+  #tms-motion-directions .tms-lane-labels { gap:91px;font-size:11px; }
+}
+@media(prefers-reduced-motion:reduce) { #tms-motion-directions *,#tms-motion-directions *:before,#tms-motion-directions *:after { animation:none!important;transition:none!important; } }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('tms-motion-directions');
+  const arena = root.querySelector('#tms-arena');
+  const rhythm = root.querySelector('#tms-rhythm');
+  const orchestra = root.querySelector('#tms-orchestration');
+  const field = arena.querySelector('.tms-field');
+  const playButton = arena.querySelector('[data-play]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let arenaTimers = [], rhythmTimers = [], connected = false;
+  const stopField = () => { field.classList.remove('playing'); playButton.setAttribute('aria-pressed','false'); playButton.textContent='Play field motion'; };
+  playButton.addEventListener('click', () => {
+    if (field.classList.contains('playing')) { stopField(); return; }
+    if (reduced.matches) { arena.querySelector('[data-arena-status]').textContent='Reduced motion enabled. The operational response remains interactive.'; return; }
+    field.classList.add('playing');playButton.setAttribute('aria-pressed','true');playButton.textContent='Pause field motion';
+  });
+  arena.querySelector('[data-action]').addEventListener('click', () => {
+    arenaTimers.forEach(clearTimeout);
+    const court = arena.querySelector('.delayed');
+    court.classList.add('affected');court.querySelector('span').textContent='COURT 02 · +25 MIN';
+    const schedule=arena.querySelector('[data-arena-schedule]'),notice=arena.querySelector('[data-arena-notice]'),status=arena.querySelector('[data-arena-status]');
+    schedule.textContent='Affected matches identified';schedule.classList.add('changed');notice.textContent='Preparing updated call times';
+    status.textContent='Court 2 overruns. The other three courts continue playing.';
+    const finish=()=>{schedule.textContent='Next matches move locally';notice.textContent='Updated call times sent';notice.classList.add('changed');status.textContent='Change contained. Rest preserved. Other courts undisturbed.';};
+    if(reduced.matches) finish(); else arenaTimers.push(setTimeout(finish,1300));
+  });
+  const path=rhythm.querySelector('.tms-active-route');path.setAttribute('pathLength','1');
+  rhythm.querySelector('[data-action]').addEventListener('click',()=>{
+    rhythmTimers.forEach(clearTimeout);rhythm.querySelector('.tms-rhythm-stage').classList.remove('result');
+    const sports=[...rhythm.querySelectorAll('.tms-sport-beats>div')],operations=[...rhythm.querySelectorAll('.tms-operation-beats>div')];
+    sports.forEach(e=>e.classList.remove('active'));operations.forEach(e=>e.classList.remove('active'));
+    const messages=['The rally is live. Officials are in place.','Match point. Score captured at courtside.','Result saved. The winner advances.','Next match called. Players know where to go.'];
+    const set=i=>{sports[i].classList.add('active');operations[i].classList.add('active');rhythm.querySelector('[data-rhythm-status]').textContent=messages[i];if(i>=2)rhythm.querySelector('.tms-rhythm-stage').classList.add('result');};
+    if(reduced.matches){[0,1,2,3].forEach(set);return;}
+    set(0);[1,2,3].forEach(i=>rhythmTimers.push(setTimeout(()=>set(i),i*950)));
+  });
+  orchestra.querySelector('[data-action]').addEventListener('click',()=>{
+    connected=!connected;orchestra.querySelector('.tms-orchestra-stage').classList.toggle('connected',connected);
+    orchestra.querySelector('[data-orchestra-status]').textContent=connected?'Updates find their place. Competition, people and results share one operation.':'Disconnected updates · no shared operational rhythm.';
+    orchestra.querySelector('[data-action]').firstChild.textContent=connected?'Show disconnected state ':'Connect through ATOM ';
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopField();});
+  const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.target===arena&&!e.isIntersecting)stopField();});});observer.observe(arena);
+  const mutations=new MutationObserver(()=>{if(arena.parentElement.hidden)stopField();});mutations.observe(arena.parentElement,{attributes:true,attributeFilter:['hidden']});
+  reduced.addEventListener('change',()=>{if(reduced.matches)stopField();});
+  if(globalThis.Tweak){const state={tempo:1};const tweak=new Tweak({container:arena,onChange:()=>arena.style.setProperty('--tms-speed',state.tempo)});tweak.addSlider(state,'tempo',{label:'Field pace',min:.6,max:1.8,step:.1});}
+})();
+</script>

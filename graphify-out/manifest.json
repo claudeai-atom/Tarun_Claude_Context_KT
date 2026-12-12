@@ -235,9 +235,9 @@
     "semantic_hash": "f695c624940ec4287d9852a13b15c245"
   },
   "FMS/module_fms.md": {
-    "mtime": 1783417259.4388764,
-    "ast_hash": "9ad51365338fe8ebbafb14a2c4e75c87",
-    "semantic_hash": "9ad51365338fe8ebbafb14a2c4e75c87"
+    "mtime": 1796629467.1632366,
+    "ast_hash": "88a75c792cb7fd71242bc2168578a0b1",
+    "semantic_hash": "88a75c792cb7fd71242bc2168578a0b1"
   },
   "GMS and market/module_gms_full_flow_figjam_brief.md": {
     "mtime": 1790237856.5772123,
@@ -335,9 +335,9 @@
     "semantic_hash": "1ca95fcca81e66a1a10dae6385ddabfa"
   },
   "TMS/module_tms_data_taxonomy_and_prediction.md": {
-    "mtime": 1788544507.4917877,
-    "ast_hash": "00a9340e9ed3fac4ae4fd27d13660270",
-    "semantic_hash": "00a9340e9ed3fac4ae4fd27d13660270"
+    "mtime": 1794395210.1643982,
+    "ast_hash": "36ddbdd12382e24d1a85b09deeb8a042",
+    "semantic_hash": "36ddbdd12382e24d1a85b09deeb8a042"
   },
   "TMS/module_tms_double_elimination_and_placement_matches.md": {
     "mtime": 1785925923.4730253,
@@ -365,9 +365,9 @@
     "semantic_hash": "6efc24e4c45734033936bd8aa738a907"
   },
   "TMS/module_tms_format_field.md": {
-    "mtime": 1787741903.4329827,
-    "ast_hash": "e045a16343739edaa114871d9fb0a078",
-    "semantic_hash": "e045a16343739edaa114871d9fb0a078"
+    "mtime": 1794395197.7237394,
+    "ast_hash": "6e58960603d57bb79e3e99fbd91a1c43",
+    "semantic_hash": "6e58960603d57bb79e3e99fbd91a1c43"
   },
   "TMS/module_tms_format_round_robin.md": {
     "mtime": 1786349621.688922,
@@ -380,19 +380,19 @@
     "semantic_hash": "2c902c45754a9331fa0e4c6910343519"
   },
   "TMS/module_tms_scoring.md": {
-    "mtime": 1789629210.8746483,
-    "ast_hash": "f35a6c60343437865d185ee691bc84a5",
-    "semantic_hash": "f35a6c60343437865d185ee691bc84a5"
+    "mtime": 1794395209.8512366,
+    "ast_hash": "994e54d48241870a9ed0ace197b491f8",
+    "semantic_hash": "994e54d48241870a9ed0ace197b491f8"
   },
   "TMS/module_tms_scoring_axis_guardrails.md": {
-    "mtime": 1789631105.9964118,
-    "ast_hash": "5190b3a941561c3eb910f5d806cc8590",
-    "semantic_hash": "5190b3a941561c3eb910f5d806cc8590"
+    "mtime": 1796712128.776051,
+    "ast_hash": "456a42cf79ec8fd54ba42b488e99d450",
+    "semantic_hash": "456a42cf79ec8fd54ba42b488e99d450"
   },
   "TMS/module_tms_scoring_templates.md": {
-    "mtime": 1789629225.188695,
-    "ast_hash": "d91349faf40eb4a08eec1ad0c0889459",
-    "semantic_hash": "d91349faf40eb4a08eec1ad0c0889459"
+    "mtime": 1794395209.9030523,
+    "ast_hash": "c99b9f0436df63610c6abb3bdb425768",
+    "semantic_hash": "c99b9f0436df63610c6abb3bdb425768"
   },
   "TMS/module_tms_seed_placement.md": {
     "mtime": 1787137571.3283165,
@@ -410,14 +410,14 @@
     "semantic_hash": "a469ec457fcdb1d0c60dc3b0abad4f0b"
   },
   "TMS/module_tms_sports_library.md": {
-    "mtime": 1791126623.2558446,
-    "ast_hash": "15f05dfdc5b6243c41d5211f99523cfc",
-    "semantic_hash": "15f05dfdc5b6243c41d5211f99523cfc"
+    "mtime": 1794395210.007422,
+    "ast_hash": "a344f37ad19dc21d769124fae95a69dd",
+    "semantic_hash": "a344f37ad19dc21d769124fae95a69dd"
   },
   "TMS/module_tms_sports_library_dev_spec.md": {
-    "mtime": 1791126623.1876879,
-    "ast_hash": "38f98cae52358dd5d3089b1bd44e7218",
-    "semantic_hash": "38f98cae52358dd5d3089b1bd44e7218"
+    "mtime": 1794395210.0600462,
+    "ast_hash": "2f3154010e4e83b0994288c958ac003b",
+    "semantic_hash": "2f3154010e4e83b0994288c958ac003b"
   },
   "TMS/module_tms_sports_library_flow.md": {
     "mtime": 1791122912.4240785,
@@ -425,14 +425,14 @@
     "semantic_hash": "b27fc90d366bc0bd06522a17a0329d27"
   },
   "TMS/module_tms_sports_library_flow_v2.md": {
-    "mtime": 1791125398.0809896,
-    "ast_hash": "d939c8b753158ddc0a2ed02f584bb34a",
-    "semantic_hash": "d939c8b753158ddc0a2ed02f584bb34a"
+    "mtime": 1794395210.1107614,
+    "ast_hash": "5adaa8b18912ce39660457621e54f43a",
+    "semantic_hash": "5adaa8b18912ce39660457621e54f43a"
   },
   "TMS/module_tms_stage_architecture.md": {
-    "mtime": 1789390459.0363727,
-    "ast_hash": "85f936cbe053f29aa7aaf2836b8e1949",
-    "semantic_hash": "85f936cbe053f29aa7aaf2836b8e1949"
+    "mtime": 1794395210.2170517,
+    "ast_hash": "6e92ef4a2513ac1480516a833588ee9f",
+    "semantic_hash": "6e92ef4a2513ac1480516a833588ee9f"
   },
   "TMS/module_tms_tournament_listing_and_view.md": {
     "mtime": 1785315512.7876003,
@@ -485,9 +485,9 @@
     "semantic_hash": "c979a5ccf2c58bed670257e468cb9775"
   },
   "TMS/prompt_tms_template_creation_stepper_base44.md": {
-    "mtime": 1791803231.3424907,
-    "ast_hash": "084f7f5a75ad37b2f484d22d3221c584",
-    "semantic_hash": "084f7f5a75ad37b2f484d22d3221c584"
+    "mtime": 1794222260.8401308,
+    "ast_hash": "5cfb597d677b6468e99de6f6ed0e8e12",
+    "semantic_hash": "5cfb597d677b6468e99de6f6ed0e8e12"
   },
   "TMS/prompt_tms_template_library_nature_keyed_base44.md": {
     "mtime": 1789896778.455681,
@@ -528,5 +528,1100 @@
     "mtime": 1788245649.7509549,
     "ast_hash": "95d03033f3035db304a681e26d8f00d1",
     "semantic_hash": "95d03033f3035db304a681e26d8f00d1"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/metadata.json": {
+    "mtime": 1796210505.5285804,
+    "ast_hash": "29ed2d29a52c0799cc34eecece75fbb9",
+    "semantic_hash": "29ed2d29a52c0799cc34eecece75fbb9"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/package.json": {
+    "mtime": 1796210505.5301015,
+    "ast_hash": "7f1e72a2741acaf1f87a44da4f960595",
+    "semantic_hash": "7f1e72a2741acaf1f87a44da4f960595"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/App.tsx": {
+    "mtime": 1796731035.4462905,
+    "ast_hash": "d2674fe50f7eb5dce5147c83bf07aaa8",
+    "semantic_hash": "d2674fe50f7eb5dce5147c83bf07aaa8"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/athlete/AthleteExperience.tsx": {
+    "mtime": 1796210505.532094,
+    "ast_hash": "15f566a7801cdcc56536c3eb3f7f67c3",
+    "semantic_hash": "15f566a7801cdcc56536c3eb3f7f67c3"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/calendar/CalendarView.tsx": {
+    "mtime": 1796210505.5330975,
+    "ast_hash": "f772afeb82e332cd751cd990f7b538d0",
+    "semantic_hash": "f772afeb82e332cd751cd990f7b538d0"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/calendar/SessionDrawer.tsx": {
+    "mtime": 1796210505.5340977,
+    "ast_hash": "78f5fac633aaa18804c817fc2e65a47b",
+    "semantic_hash": "78f5fac633aaa18804c817fc2e65a47b"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/calendar/TodayRail.tsx": {
+    "mtime": 1796210505.535099,
+    "ast_hash": "fa3e5d484a4005b58769de294c9fc496",
+    "semantic_hash": "fa3e5d484a4005b58769de294c9fc496"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/coach/ReadinessBoard.tsx": {
+    "mtime": 1796210505.536093,
+    "ast_hash": "55fd417d7ac6c422a676e866f99547b2",
+    "semantic_hash": "55fd417d7ac6c422a676e866f99547b2"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/coach/SessionRpePage.tsx": {
+    "mtime": 1796210505.5370934,
+    "ast_hash": "d4b133140c65b77ecfea495cb61464e2",
+    "semantic_hash": "d4b133140c65b77ecfea495cb61464e2"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/dashboards/AdminDashboard.tsx": {
+    "mtime": 1796210505.5370934,
+    "ast_hash": "508024a625974547afbfc35052abc0a2",
+    "semantic_hash": "508024a625974547afbfc35052abc0a2"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/dashboards/CoachDashboard.tsx": {
+    "mtime": 1796210505.5370934,
+    "ast_hash": "abaa10c88d9d4268d9588e072fcd510a",
+    "semantic_hash": "abaa10c88d9d4268d9588e072fcd510a"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/library/BatteriesLibraryPage.tsx": {
+    "mtime": 1796210505.5385375,
+    "ast_hash": "282cb52905917fbe22dc5a3e511d8f04",
+    "semantic_hash": "282cb52905917fbe22dc5a3e511d8f04"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/library/BatteryBuilderPage.tsx": {
+    "mtime": 1796210505.5398326,
+    "ast_hash": "716c7d2756dec31c86cdef3d2a8b1db0",
+    "semantic_hash": "716c7d2756dec31c86cdef3d2a8b1db0"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/library/BenchmarkBuilderPage.tsx": {
+    "mtime": 1796210505.5418308,
+    "ast_hash": "3d23ae6abf4c0e58c2e78210168970b9",
+    "semantic_hash": "3d23ae6abf4c0e58c2e78210168970b9"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/library/BenchmarksLibraryPage.tsx": {
+    "mtime": 1796210505.5423405,
+    "ast_hash": "9f2611be8cba3c46066aaedb78fec8d4",
+    "semantic_hash": "9f2611be8cba3c46066aaedb78fec8d4"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/library/LibraryOverviewPage.tsx": {
+    "mtime": 1796210505.5433536,
+    "ast_hash": "41b49e39f00af6514d6f46522d586eb5",
+    "semantic_hash": "41b49e39f00af6514d6f46522d586eb5"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/library/LibraryPrimitives.tsx": {
+    "mtime": 1796210505.5443528,
+    "ast_hash": "5a1c11f0542787054fbf22899d311dbf",
+    "semantic_hash": "5a1c11f0542787054fbf22899d311dbf"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/library/LibrarySettingsPage.tsx": {
+    "mtime": 1796210505.545352,
+    "ast_hash": "95da9315b5b566c9782372d4f9377bb9",
+    "semantic_hash": "95da9315b5b566c9782372d4f9377bb9"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/library/PastResultsImportWizard.tsx": {
+    "mtime": 1796210505.5463507,
+    "ast_hash": "94d3289bdfd75444518b26d3a092141b",
+    "semantic_hash": "94d3289bdfd75444518b26d3a092141b"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/library/RankingsPage.tsx": {
+    "mtime": 1796210505.547351,
+    "ast_hash": "aef5426e95021447119e87ac79a49f7b",
+    "semantic_hash": "aef5426e95021447119e87ac79a49f7b"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/library/ResultEntryPage.tsx": {
+    "mtime": 1796210505.5483496,
+    "ast_hash": "67a96dde645511879723b1fcc81f870d",
+    "semantic_hash": "67a96dde645511879723b1fcc81f870d"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/library/ResultsWorkspacePage.tsx": {
+    "mtime": 1796210505.550361,
+    "ast_hash": "a85affcfa368c34205ca0611fa83e362",
+    "semantic_hash": "a85affcfa368c34205ca0611fa83e362"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/library/TestBuilderPage.tsx": {
+    "mtime": 1796210505.551352,
+    "ast_hash": "25b758987dc6524b2b082536bb2e704d",
+    "semantic_hash": "25b758987dc6524b2b082536bb2e704d"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/library/TestingRoundsPage.tsx": {
+    "mtime": 1796210505.5523546,
+    "ast_hash": "8b269a3abc2480fd5969f439dc37f6e7",
+    "semantic_hash": "8b269a3abc2480fd5969f439dc37f6e7"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/library/TestsLibraryPage.tsx": {
+    "mtime": 1796210505.5533528,
+    "ast_hash": "5db359435660e6b1194e81103e10aecc",
+    "semantic_hash": "5db359435660e6b1194e81103e10aecc"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/manager/TeamManagerDashboard.tsx": {
+    "mtime": 1796210505.5533528,
+    "ast_hash": "abe384d7a1f735832ed3c81cc396e18e",
+    "semantic_hash": "abe384d7a1f735832ed3c81cc396e18e"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/medical/BodyMap.tsx": {
+    "mtime": 1796210505.554608,
+    "ast_hash": "3c6b8b062509f7a6aa543e84b0ba15e6",
+    "semantic_hash": "3c6b8b062509f7a6aa543e84b0ba15e6"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/medical/CaseAssessmentsPanel.tsx": {
+    "mtime": 1796210505.5557663,
+    "ast_hash": "53a8a65b3220625fbc4106f98dcdb8dd",
+    "semantic_hash": "53a8a65b3220625fbc4106f98dcdb8dd"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/medical/CaseFileCreateFlow.tsx": {
+    "mtime": 1796210505.5569694,
+    "ast_hash": "0cdf28d98937af46132ccfb1257e973f",
+    "semantic_hash": "0cdf28d98937af46132ccfb1257e973f"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/medical/ClinicalWorkspace.tsx": {
+    "mtime": 1796210505.5594127,
+    "ast_hash": "d8c32d28d5f6d73ef03c867da17b6e8f",
+    "semantic_hash": "d8c32d28d5f6d73ef03c867da17b6e8f"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/AdminNutritionPage.tsx": {
+    "mtime": 1796391687.6770155,
+    "ast_hash": "2becb68f2899dfab912660e09394d2eb",
+    "semantic_hash": "2becb68f2899dfab912660e09394d2eb"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/AthleteNutritionPage.tsx": {
+    "mtime": 1796391215.6666586,
+    "ast_hash": "c1c93da422d524567aa4dfcb1076f5a4",
+    "semantic_hash": "c1c93da422d524567aa4dfcb1076f5a4"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/AthleteNutritionTab.tsx": {
+    "mtime": 1796391694.2366216,
+    "ast_hash": "c0c858fe1401cc3a7e8c3aecf5524edf",
+    "semantic_hash": "c0c858fe1401cc3a7e8c3aecf5524edf"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/AthleteNutritionTodayView.tsx": {
+    "mtime": 1796391579.4331071,
+    "ast_hash": "a40213848ca4c92adce1c009ce17e651",
+    "semantic_hash": "a40213848ca4c92adce1c009ce17e651"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/CoachNutritionView.tsx": {
+    "mtime": 1796391579.4341276,
+    "ast_hash": "862d5fd35f6833c0b5593efc56f26fc4",
+    "semantic_hash": "862d5fd35f6833c0b5593efc56f26fc4"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/NutritionCheckupWizard.tsx": {
+    "mtime": 1796391667.267691,
+    "ast_hash": "afbff821653f2910a9844e0dbcf5d116",
+    "semantic_hash": "afbff821653f2910a9844e0dbcf5d116"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/NutritionLogsAndCardsPanel.tsx": {
+    "mtime": 1796391579.4341276,
+    "ast_hash": "30c37d4faca7e0221fe7e1352a879126",
+    "semantic_hash": "30c37d4faca7e0221fe7e1352a879126"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/NutritionPlanBuilder.tsx": {
+    "mtime": 1796391922.7436945,
+    "ast_hash": "3a4e2d9234bdbc4db356ea1a41d05758",
+    "semantic_hash": "3a4e2d9234bdbc4db356ea1a41d05758"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/NutritionPrimitives.tsx": {
+    "mtime": 1796391397.4169643,
+    "ast_hash": "2e259f450e95d4113b59d7f998f20da2",
+    "semantic_hash": "2e259f450e95d4113b59d7f998f20da2"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/NutritionProfileReadOnly.tsx": {
+    "mtime": 1796391621.8868375,
+    "ast_hash": "8a237295f94bc1e8f9e0220b0e607437",
+    "semantic_hash": "8a237295f94bc1e8f9e0220b0e607437"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/NutritionQueuePage.tsx": {
+    "mtime": 1796391467.311273,
+    "ast_hash": "f6a2ea36d3b0df15b804d0bf96704193",
+    "semantic_hash": "f6a2ea36d3b0df15b804d0bf96704193"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/NutritionRequestModal.tsx": {
+    "mtime": 1796391443.4668462,
+    "ast_hash": "77ed61931b2505393cfa5cfdd6465b51",
+    "semantic_hash": "77ed61931b2505393cfa5cfdd6465b51"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/NutritionTargetsPanel.tsx": {
+    "mtime": 1796391615.4369814,
+    "ast_hash": "bed57dfe7f45c1979bb18fca917b858c",
+    "semantic_hash": "bed57dfe7f45c1979bb18fca917b858c"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/NutritionTemplatesPage.tsx": {
+    "mtime": 1796391906.0401728,
+    "ast_hash": "c16d52947530d54d885fb5be3eeb437d",
+    "semantic_hash": "c16d52947530d54d885fb5be3eeb437d"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/NutritionTrendsRow.tsx": {
+    "mtime": 1796293841.7816164,
+    "ast_hash": "04be741f2ebb3af99bab92464c8de996",
+    "semantic_hash": "04be741f2ebb3af99bab92464c8de996"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/NutritionistWorkspace.tsx": {
+    "mtime": 1796391889.5584538,
+    "ast_hash": "fae5672936c94446c6d40067f9ffa5bf",
+    "semantic_hash": "fae5672936c94446c6d40067f9ffa5bf"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/RecordBodyMeasureSheet.tsx": {
+    "mtime": 1796391433.2984493,
+    "ast_hash": "04a93fa0e916eadc8cfd2dbbecc7042b",
+    "semantic_hash": "04a93fa0e916eadc8cfd2dbbecc7042b"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/SquadPlanSheet.tsx": {
+    "mtime": 1796391870.6216152,
+    "ast_hash": "54e4d7ec5dccb7246fac1505dcec8086",
+    "semantic_hash": "54e4d7ec5dccb7246fac1505dcec8086"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/nutrition/StarterFormWizard.tsx": {
+    "mtime": 1796293860.5606909,
+    "ast_hash": "bfc99bd55c52161bc549c24fd471e8f9",
+    "semantic_hash": "bfc99bd55c52161bc549c24fd471e8f9"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/programmes/ProgrammesPage.tsx": {
+    "mtime": 1796210505.5706465,
+    "ast_hash": "f0fb8a9af6c0447b528252665ad19602",
+    "semantic_hash": "f0fb8a9af6c0447b528252665ad19602"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/AdminPsychCountsTab.tsx": {
+    "mtime": 1796724110.136106,
+    "ast_hash": "51ee3d84398f70215cc24d992e2e1a40",
+    "semantic_hash": "51ee3d84398f70215cc24d992e2e1a40"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/AdminPsychRoundsTab.tsx": {
+    "mtime": 1796729252.640529,
+    "ast_hash": "6d7b86cb053283bada86f3e80e922aa8",
+    "semantic_hash": "6d7b86cb053283bada86f3e80e922aa8"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/AdminPsychologyPage.tsx": {
+    "mtime": 1796729208.0254316,
+    "ast_hash": "c63b7b239c71bdbddc65c6e33cbd166e",
+    "semantic_hash": "c63b7b239c71bdbddc65c6e33cbd166e"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/AthleteCheckInsSection.tsx": {
+    "mtime": 1796360548.316893,
+    "ast_hash": "bbc6b48e63a0cfe38caf490387c80e7b",
+    "semantic_hash": "bbc6b48e63a0cfe38caf490387c80e7b"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/AthletePsychologyPage.tsx": {
+    "mtime": 1796729171.6917546,
+    "ast_hash": "ec891aaa527841db88ca7700b8fb0430",
+    "semantic_hash": "ec891aaa527841db88ca7700b8fb0430"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/AthleteSelfReferralSection.tsx": {
+    "mtime": 1796301639.8537567,
+    "ast_hash": "9742853bd05ca9e17e8089ea172598f4",
+    "semantic_hash": "9742853bd05ca9e17e8089ea172598f4"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/AthleteSharedSection.tsx": {
+    "mtime": 1796297223.444733,
+    "ast_hash": "a6ebeb06a90faf05e87864f0139336e7",
+    "semantic_hash": "a6ebeb06a90faf05e87864f0139336e7"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/PsychCaseUi.tsx": {
+    "mtime": 1796729246.6544316,
+    "ast_hash": "0b21d6125d41e0fe02f98bcbff97d7e0",
+    "semantic_hash": "0b21d6125d41e0fe02f98bcbff97d7e0"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/PsychProfileBits.tsx": {
+    "mtime": 1796729246.6544316,
+    "ast_hash": "e3dba94bf2e1a6a6324854977c3dc8f0",
+    "semantic_hash": "e3dba94bf2e1a6a6324854977c3dc8f0"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/PsychQuestionnairesPage.tsx": {
+    "mtime": 1796731026.4929485,
+    "ast_hash": "272f21decf4dd91f2c37c412b6c17df6",
+    "semantic_hash": "272f21decf4dd91f2c37c412b6c17df6"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/PsychReferralForm.tsx": {
+    "mtime": 1796724110.137149,
+    "ast_hash": "a07afa89d2313eae091bd484de6cafdf",
+    "semantic_hash": "a07afa89d2313eae091bd484de6cafdf"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/PsychRiskUi.tsx": {
+    "mtime": 1796724121.0716693,
+    "ast_hash": "18cb142a93a168cff2250d66defa200a",
+    "semantic_hash": "18cb142a93a168cff2250d66defa200a"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/PsychRoundDialogs.tsx": {
+    "mtime": 1796724110.1484663,
+    "ast_hash": "7c237c4ad149c347e8e87bcb72dd85f5",
+    "semantic_hash": "7c237c4ad149c347e8e87bcb72dd85f5"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/PsychScreeningForm.tsx": {
+    "mtime": 1796724110.149454,
+    "ast_hash": "e590164de08b9825f93d1b4efb61a52e",
+    "semantic_hash": "e590164de08b9825f93d1b4efb61a52e"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/PsychScreeningSection.tsx": {
+    "mtime": 1796361027.6244433,
+    "ast_hash": "ed9384c05ff409315ca7f7b4f9585ed4",
+    "semantic_hash": "ed9384c05ff409315ca7f7b4f9585ed4"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/PsychologyPrimitives.tsx": {
+    "mtime": 1796731046.3632998,
+    "ast_hash": "66889d1ec492a78606c206f55fde0148",
+    "semantic_hash": "66889d1ec492a78606c206f55fde0148"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/PsychologyQueuePage.tsx": {
+    "mtime": 1796731046.3632998,
+    "ast_hash": "501a610beb0969b9854028bf9d2235ad",
+    "semantic_hash": "501a610beb0969b9854028bf9d2235ad"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/psychology/SafeguardingPage.tsx": {
+    "mtime": 1796724135.3276079,
+    "ast_hash": "1d6fb45e1d5e3e3a205e817e889db8f4",
+    "semantic_hash": "1d6fb45e1d5e3e3a205e817e889db8f4"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/sessions/ScheduleSessionModal.tsx": {
+    "mtime": 1796210505.57198,
+    "ast_hash": "5089372808cee3f10c40982ce17c7260",
+    "semantic_hash": "5089372808cee3f10c40982ce17c7260"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/sessions/SessionDetailPage.tsx": {
+    "mtime": 1796210505.5743878,
+    "ast_hash": "414315ffbdb347a3a53ab603d88ab4e1",
+    "semantic_hash": "414315ffbdb347a3a53ab603d88ab4e1"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/shared/AthleteProfilePage.tsx": {
+    "mtime": 1796384123.3853734,
+    "ast_hash": "0c0c880f484a8976fe6c52463af17408",
+    "semantic_hash": "0c0c880f484a8976fe6c52463af17408"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/shared/AthletesPage.tsx": {
+    "mtime": 1796210505.576883,
+    "ast_hash": "794aca37a2f8cada9db4c5b5c7499e48",
+    "semantic_hash": "794aca37a2f8cada9db4c5b5c7499e48"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/shared/MarkAvailabilityModal.tsx": {
+    "mtime": 1796210505.5783162,
+    "ast_hash": "939eafa8856d6663aadb6be02ebbef67",
+    "semantic_hash": "939eafa8856d6663aadb6be02ebbef67"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/shared/RostersVenuesPages.tsx": {
+    "mtime": 1796210505.5783162,
+    "ast_hash": "bb8dfd467ec97cfbefa3af1e2cb1f115",
+    "semantic_hash": "bb8dfd467ec97cfbefa3af1e2cb1f115"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/shared/WeeklyLoadVsPlanCard.tsx": {
+    "mtime": 1796210505.5793161,
+    "ast_hash": "1248eb8e5f1791dac69914db69ca6853",
+    "semantic_hash": "1248eb8e5f1791dac69914db69ca6853"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/shell/AppShell.tsx": {
+    "mtime": 1796731035.4462905,
+    "ast_hash": "55ddd578149a9575e7fea680af675a14",
+    "semantic_hash": "55ddd578149a9575e7fea680af675a14"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/shell/CommandPalette.tsx": {
+    "mtime": 1796210505.581511,
+    "ast_hash": "c4947e74324c695ade102aec056e549d",
+    "semantic_hash": "c4947e74324c695ade102aec056e549d"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/ui/button.tsx": {
+    "mtime": 1796210505.5825124,
+    "ast_hash": "895214dac0326ec791239711a9042d5e",
+    "semantic_hash": "895214dac0326ec791239711a9042d5e"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/ui/card.tsx": {
+    "mtime": 1796210505.5835104,
+    "ast_hash": "7c34985f6da7bd4a7f642f77107be44b",
+    "semantic_hash": "7c34985f6da7bd4a7f642f77107be44b"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/ui/dialog.tsx": {
+    "mtime": 1796210505.5846593,
+    "ast_hash": "0a9ff5a8cd0e7f6d3b6c68af7dd1fb2a",
+    "semantic_hash": "0a9ff5a8cd0e7f6d3b6c68af7dd1fb2a"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/ui/popover.tsx": {
+    "mtime": 1796210505.5846593,
+    "ast_hash": "b8e5be243a97a54362ba0bef33394cb0",
+    "semantic_hash": "b8e5be243a97a54362ba0bef33394cb0"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/ui/state-wrappers.tsx": {
+    "mtime": 1796210505.58567,
+    "ast_hash": "1afa25b3e80098a9e194f367dd2b9528",
+    "semantic_hash": "1afa25b3e80098a9e194f367dd2b9528"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/ui/status-badge.tsx": {
+    "mtime": 1796210505.5867167,
+    "ast_hash": "5d13093f8f8296aaf3fcad762042e394",
+    "semantic_hash": "5d13093f8f8296aaf3fcad762042e394"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/components/ui/tabs.tsx": {
+    "mtime": 1796210505.5867167,
+    "ast_hash": "147881fb8654da1aa6c3d8bdfb77d5e7",
+    "semantic_hash": "147881fb8654da1aa6c3d8bdfb77d5e7"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/data/librarySeed.ts": {
+    "mtime": 1796210505.5887442,
+    "ast_hash": "f62775e9f3d6450ed2e45797a2df24b3",
+    "semantic_hash": "f62775e9f3d6450ed2e45797a2df24b3"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/data/nutritionSeed.ts": {
+    "mtime": 1796392016.161007,
+    "ast_hash": "07fb42b44df1b6d05b7d5c6f5243f4df",
+    "semantic_hash": "07fb42b44df1b6d05b7d5c6f5243f4df"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/data/psychologySeed.ts": {
+    "mtime": 1796729147.7924259,
+    "ast_hash": "641e850e9edbe2045a94f653baa09ec3",
+    "semantic_hash": "641e850e9edbe2045a94f653baa09ec3"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/data/seed.ts": {
+    "mtime": 1796724082.080294,
+    "ast_hash": "88a02d0b284e3457ae822c810d56afda",
+    "semantic_hash": "88a02d0b284e3457ae822c810d56afda"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/lib/caseRules.ts": {
+    "mtime": 1796210505.5922348,
+    "ast_hash": "66fddce648f0c0314b4334435ccbb7ef",
+    "semantic_hash": "66fddce648f0c0314b4334435ccbb7ef"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/lib/libraryRules.ts": {
+    "mtime": 1796391345.0734303,
+    "ast_hash": "70fa0d1d145a50871bfd7e1b64cf6bd0",
+    "semantic_hash": "70fa0d1d145a50871bfd7e1b64cf6bd0"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/lib/monitoring.ts": {
+    "mtime": 1796210505.5945761,
+    "ast_hash": "4c0d43e7fa87b9e3364d748c3fde9d7e",
+    "semantic_hash": "4c0d43e7fa87b9e3364d748c3fde9d7e"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/lib/nutritionRules.ts": {
+    "mtime": 1796391771.7739265,
+    "ast_hash": "b654edfb22f2f3837817e79507c2ad6f",
+    "semantic_hash": "b654edfb22f2f3837817e79507c2ad6f"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/lib/nutritionUnits.ts": {
+    "mtime": 1796391377.341227,
+    "ast_hash": "be8209f6aac12d1826beda62664b834c",
+    "semantic_hash": "be8209f6aac12d1826beda62664b834c"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/lib/privacy.ts": {
+    "mtime": 1796210505.59687,
+    "ast_hash": "7a4459fce2feeba54d9f2010df632703",
+    "semantic_hash": "7a4459fce2feeba54d9f2010df632703"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/lib/psychologyRules.ts": {
+    "mtime": 1796729252.7335057,
+    "ast_hash": "7578d3c72186afd3ce7a78af16df3126",
+    "semantic_hash": "7578d3c72186afd3ce7a78af16df3126"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/lib/toast.ts": {
+    "mtime": 1796210505.5988717,
+    "ast_hash": "18a434f0f0bcfa3dfad094bd6110a0dd",
+    "semantic_hash": "18a434f0f0bcfa3dfad094bd6110a0dd"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/lib/utils.ts": {
+    "mtime": 1796210505.600069,
+    "ast_hash": "d3e2666cfb4cc3723f391a805198e937",
+    "semantic_hash": "d3e2666cfb4cc3723f391a805198e937"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/main.tsx": {
+    "mtime": 1796210505.600069,
+    "ast_hash": "1d465b36bc2e10aa2926ddb620829bf5",
+    "semantic_hash": "1d465b36bc2e10aa2926ddb620829bf5"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/store/psychologyActions.ts": {
+    "mtime": 1796729143.8305943,
+    "ast_hash": "9941ed82c4dac15aed792da54a1722d5",
+    "semantic_hash": "9941ed82c4dac15aed792da54a1722d5"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/store/useAmsStore.ts": {
+    "mtime": 1796731035.4462905,
+    "ast_hash": "51fd8ad6d7e020b2a9881c95ae481b17",
+    "semantic_hash": "51fd8ad6d7e020b2a9881c95ae481b17"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/types/ams.ts": {
+    "mtime": 1796391771.7729146,
+    "ast_hash": "0843c0e90ca24c1b809f11e1bb2fc18c",
+    "semantic_hash": "0843c0e90ca24c1b809f11e1bb2fc18c"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/types/psychology.ts": {
+    "mtime": 1796729147.7924259,
+    "ast_hash": "a5c95f09b9955f1683a3a79e4d1fab1c",
+    "semantic_hash": "a5c95f09b9955f1683a3a79e4d1fab1c"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/tsconfig.json": {
+    "mtime": 1796210505.6075675,
+    "ast_hash": "9a8d7957d7ff742b28148cf70e8a469b",
+    "semantic_hash": "9a8d7957d7ff742b28148cf70e8a469b"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/vite.config.ts": {
+    "mtime": 1796210505.6075675,
+    "ast_hash": "13c038a4eadcb9803f5da2d615f8eecd",
+    "semantic_hash": "13c038a4eadcb9803f5da2d615f8eecd"
+  },
+  "AMS/ams_research_findings_hardware_benchmarks.md": {
+    "mtime": 1785582607.5301535,
+    "ast_hash": "7974c0f454483b94d9e1d379f7710856",
+    "semantic_hash": "7974c0f454483b94d9e1d379f7710856"
+  },
+  "AMS/ams_vision_benchmarking_roadmap.md": {
+    "mtime": 1788161062.177669,
+    "ast_hash": "b0b811ef86ae27392a9803f7926f17eb",
+    "semantic_hash": "b0b811ef86ae27392a9803f7926f17eb"
+  },
+  "AMS/module_ams_access_rbac.md": {
+    "mtime": 1786951634.1408324,
+    "ast_hash": "7b1d3f2d48f3ddffa637ed87d19d2118",
+    "semantic_hash": "7b1d3f2d48f3ddffa637ed87d19d2118"
+  },
+  "AMS/module_ams_attendance_decisions.md": {
+    "mtime": 1786950818.771531,
+    "ast_hash": "15b994e1d227eb1232301e85c40fca8a",
+    "semantic_hash": "15b994e1d227eb1232301e85c40fca8a"
+  },
+  "AMS/module_ams_session_scheduling.md": {
+    "mtime": 1788605262.5493455,
+    "ast_hash": "daaf989344d91fee12201c83d59c46e4",
+    "semantic_hash": "daaf989344d91fee12201c83d59c46e4"
+  },
+  "BMS/GOA bulk booking current system.md": {
+    "mtime": 1794650825.3770497,
+    "ast_hash": "4ae383f3313cae88e22a6aff6a86c48e",
+    "semantic_hash": "4ae383f3313cae88e22a6aff6a86c48e"
+  },
+  "BMS/PRDs/Book&Play V3 - Requirements.md": {
+    "mtime": 1785143155.9408772,
+    "ast_hash": "7b48ca1dca2032ea0f55148eeced4ec7",
+    "semantic_hash": "7b48ca1dca2032ea0f55148eeced4ec7"
+  },
+  "BMS/PRDs/Bulk Booking & Whole Venue - Requirements.md": {
+    "mtime": 1794913264.077286,
+    "ast_hash": "604b74844777ab82195bd8ee138e8e33",
+    "semantic_hash": "604b74844777ab82195bd8ee138e8e33"
+  },
+  "BMS/PRDs/Slot Blocking by Hierarchy - Requirements.md": {
+    "mtime": 1796621966.9273553,
+    "ast_hash": "3c6529b9f581b387870c164aa0f60469",
+    "semantic_hash": "3c6529b9f581b387870c164aa0f60469"
+  },
+  "BMS/Specs/Booking Cancellation & Refund Flow.md": {
+    "mtime": 1789556389.3204873,
+    "ast_hash": "9cca6b72c7110aeb814929f1cc077f6f",
+    "semantic_hash": "9cca6b72c7110aeb814929f1cc077f6f"
+  },
+  "BMS/Specs/Slot Booking Flow - Edge Cases.md": {
+    "mtime": 1789709088.4580064,
+    "ast_hash": "c7310b97e45e261bb75610cb757071ef",
+    "semantic_hash": "c7310b97e45e261bb75610cb757071ef"
+  },
+  "BMS/Specs/Slot Creation Flow - Edge Cases.md": {
+    "mtime": 1787377950.689477,
+    "ast_hash": "c764f79292501cc4e677bcfd657d4b31",
+    "semantic_hash": "c764f79292501cc4e677bcfd657d4b31"
+  },
+  "BMS/Specs/Slot Edit Flow - Edge Cases.md": {
+    "mtime": 1787304500.8213544,
+    "ast_hash": "e8db0d170a24f1bed976567890394091",
+    "semantic_hash": "e8db0d170a24f1bed976567890394091"
+  },
+  "BMS/module_bms_dashboard_prd_section.md": {
+    "mtime": 1795075770.7972386,
+    "ast_hash": "a47117b701af2565335a219d4847aa1a",
+    "semantic_hash": "a47117b701af2565335a219d4847aa1a"
+  },
+  "BMS/module_bms_whole_facility_booking.md": {
+    "mtime": 1793264785.8021665,
+    "ast_hash": "2d1d991943d4dfbbdf9aae9836cb316f",
+    "semantic_hash": "2d1d991943d4dfbbdf9aae9836cb316f"
+  },
+  "Product review checklists (spec and design).md": {
+    "mtime": 1793358203.4739277,
+    "ast_hash": "10f753f15dc3c4506ab7ae3bbab02ae6",
+    "semantic_hash": "10f753f15dc3c4506ab7ae3bbab02ae6"
+  },
+  "Product team KRA and KPI framework.md": {
+    "mtime": 1793358376.8042204,
+    "ast_hash": "7d75be061cd73221c7f52811d9bde2ee",
+    "semantic_hash": "7d75be061cd73221c7f52811d9bde2ee"
+  },
+  "Product team brief - performance framework.md": {
+    "mtime": 1793358953.0441303,
+    "ast_hash": "b81eb4a02848f323b3f3e57e7aa19b68",
+    "semantic_hash": "b81eb4a02848f323b3f3e57e7aa19b68"
+  },
+  "Product tracking fields and logs.md": {
+    "mtime": 1793358327.2208197,
+    "ast_hash": "63c7d8752b7dce5fe5f9a1bc214fa1b2",
+    "semantic_hash": "63c7d8752b7dce5fe5f9a1bc214fa1b2"
+  },
+  "Service provider/00_progress.md": {
+    "mtime": 1793031960.118362,
+    "ast_hash": "faf721f3f964480b3740591565f0ce33",
+    "semantic_hash": "faf721f3f964480b3740591565f0ce33"
+  },
+  "Service provider/01_requirements_overview.md": {
+    "mtime": 1793031960.399204,
+    "ast_hash": "bddf019d4401377f150d63178588ec13",
+    "semantic_hash": "bddf019d4401377f150d63178588ec13"
+  },
+  "Service provider/02_research_practo_and_marketplaces.md": {
+    "mtime": 1793031960.2716992,
+    "ast_hash": "9b4cfac5771f1597366f986178b858b4",
+    "semantic_hash": "9b4cfac5771f1597366f986178b858b4"
+  },
+  "Service provider/03_user_access_and_onboarding.md": {
+    "mtime": 1794582401.805593,
+    "ast_hash": "2f7e439a01c486c7040fdcd7e419b2d1",
+    "semantic_hash": "2f7e439a01c486c7040fdcd7e419b2d1"
+  },
+  "Service provider/provider_profile_service_listing_workflow.md": {
+    "mtime": 1794548091.3590605,
+    "ast_hash": "a0ecd09b75ccfcacddcef35ab464e6cc",
+    "semantic_hash": "a0ecd09b75ccfcacddcef35ab464e6cc"
+  },
+  "Service provider/service_engine_admin_flow.md": {
+    "mtime": 1794548094.0752084,
+    "ast_hash": "9d24347ff6ff6a0b8b123688ae82cdcc",
+    "semantic_hash": "9d24347ff6ff6a0b8b123688ae82cdcc"
+  },
+  "Shared service and other modules/form-builder-context-for-pms.md": {
+    "mtime": 1793258628.8604517,
+    "ast_hash": "3e93fd2cc291f1ee82c12bfb6c6e8a40",
+    "semantic_hash": "3e93fd2cc291f1ee82c12bfb6c6e8a40"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/README.md": {
+    "mtime": 1796113601.0465257,
+    "ast_hash": "bad152dec0d594d174050844c9dc840e",
+    "semantic_hash": "bad152dec0d594d174050844c9dc840e"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/index.html": {
+    "mtime": 1796210600.8514073,
+    "ast_hash": "50b724b48f85b51028fdb6451c04e30f",
+    "semantic_hash": "50b724b48f85b51028fdb6451c04e30f"
+  },
+  "Standalone AMS/FRD_nutrition_flow.md": {
+    "mtime": 1796447602.9726105,
+    "ast_hash": "b042909db7e39d1044d8366fd52dc9e3",
+    "semantic_hash": "b042909db7e39d1044d8366fd52dc9e3"
+  },
+  "Standalone AMS/FRS_flow1_training_and_attendance.md": {
+    "mtime": 1796015836.37793,
+    "ast_hash": "54a2c94e92cc96ebeeb928f294de96c7",
+    "semantic_hash": "54a2c94e92cc96ebeeb928f294de96c7"
+  },
+  "Standalone AMS/README.md": {
+    "mtime": 1796106613.3277805,
+    "ast_hash": "34a944a3b816690917a34014b17e7162",
+    "semantic_hash": "34a944a3b816690917a34014b17e7162"
+  },
+  "Standalone AMS/Shrey's  files/2026-11-24-ams-medical-and-injury-cli-context-v1.md": {
+    "mtime": 1795515609.0988133,
+    "ast_hash": "c160643ec797d3c0aa4eae4e0ef72a55",
+    "semantic_hash": "c160643ec797d3c0aa4eae4e0ef72a55"
+  },
+  "Standalone AMS/Shrey's  files/2026-11-24-ams-training-and-sessions-cli-context-v1.md": {
+    "mtime": 1795522168.2115886,
+    "ast_hash": "a689af8d845ec79b4631a67bc15db94b",
+    "semantic_hash": "a689af8d845ec79b4631a67bc15db94b"
+  },
+  "Standalone AMS/Shrey's  files/2026-11-27-ams-test-assessment-flow-context-v1.md": {
+    "mtime": 1796015836.380437,
+    "ast_hash": "e0e830501e5cf34ed8c99815de1cd380",
+    "semantic_hash": "e0e830501e5cf34ed8c99815de1cd380"
+  },
+  "Standalone AMS/Shrey's  files/2026-12-02-ams-nutrition-flow-context-v1.md": {
+    "mtime": 1796194571.9218745,
+    "ast_hash": "fd197c09bb22411ee9355e6324057223",
+    "semantic_hash": "fd197c09bb22411ee9355e6324057223"
+  },
+  "Standalone AMS/Sports Science Library/FRD_sports_science_library_complete.md": {
+    "mtime": 1796391123.719751,
+    "ast_hash": "0fae9f8f4b56f868a19650523b6ee65f",
+    "semantic_hash": "0fae9f8f4b56f868a19650523b6ee65f"
+  },
+  "Standalone AMS/Sports Science Library/FRS_sports_science_library.md": {
+    "mtime": 1796048639.160249,
+    "ast_hash": "3c46f2338418db4b8fe4a6fbdea82998",
+    "semantic_hash": "3c46f2338418db4b8fe4a6fbdea82998"
+  },
+  "Standalone AMS/Sports Science Library/assessment_competitor_review.md": {
+    "mtime": 1796015836.3819518,
+    "ast_hash": "5afa51828dd4460115c7cd7c403f8e54",
+    "semantic_hash": "5afa51828dd4460115c7cd7c403f8e54"
+  },
+  "Standalone AMS/Sports Science Library/assessment_default_library.md": {
+    "mtime": 1796048639.1612515,
+    "ast_hash": "dd377d95254f487e45ca6eeccf9eb175",
+    "semantic_hash": "dd377d95254f487e45ca6eeccf9eb175"
+  },
+  "Standalone AMS/Sports Science Library/assessment_flows.md": {
+    "mtime": 1796015836.383952,
+    "ast_hash": "28422081c8f7b6674836274f92086518",
+    "semantic_hash": "28422081c8f7b6674836274f92086518"
+  },
+  "Standalone AMS/Sports Science Library/assessment_foundation.md": {
+    "mtime": 1796015836.3849516,
+    "ast_hash": "9c7e3f4a75d0c3136b77a03dd0baa463",
+    "semantic_hash": "9c7e3f4a75d0c3136b77a03dd0baa463"
+  },
+  "Standalone AMS/Sports Science Library/assessment_journey_data_map.md": {
+    "mtime": 1796048639.1612515,
+    "ast_hash": "44035566a8f13c665348a3d648973751",
+    "semantic_hash": "44035566a8f13c665348a3d648973751"
+  },
+  "Standalone AMS/Sports Science Library/handover_inputs_validations.md": {
+    "mtime": 1796048639.1626246,
+    "ast_hash": "46d02a711a39c1031ab88f92b6872e3f",
+    "semantic_hash": "46d02a711a39c1031ab88f92b6872e3f"
+  },
+  "Standalone AMS/Sports Science Library/review_test_assessment_flow.md": {
+    "mtime": 1796015836.3849516,
+    "ast_hash": "34b8b23fda9d6c33737eb0a82140db49",
+    "semantic_hash": "34b8b23fda9d6c33737eb0a82140db49"
+  },
+  "Standalone AMS/Sports Science Library/screens_sports_science_library.md": {
+    "mtime": 1796048639.1636245,
+    "ast_hash": "155b8a3e89a37d27ca1939e8f9636517",
+    "semantic_hash": "155b8a3e89a37d27ca1939e8f9636517"
+  },
+  "Standalone AMS/alerts_and_notifications.md": {
+    "mtime": 1795602200.7226262,
+    "ast_hash": "ee90b4bc506dfb3cc431523a1d0494c0",
+    "semantic_hash": "ee90b4bc506dfb3cc431523a1d0494c0"
+  },
+  "Standalone AMS/athlete_journey_reference.md": {
+    "mtime": 1795610891.2427447,
+    "ast_hash": "95351a3417f93fc8bf9705ac250bb6cc",
+    "semantic_hash": "95351a3417f93fc8bf9705ac250bb6cc"
+  },
+  "Standalone AMS/athlete_lifecycle_flow.md": {
+    "mtime": 1795606029.0228486,
+    "ast_hash": "0fad4777882c1a273b52e4b1404fd34f",
+    "semantic_hash": "0fad4777882c1a273b52e4b1404fd34f"
+  },
+  "Standalone AMS/build_roadmap_4day.md": {
+    "mtime": 1795771053.4651134,
+    "ast_hash": "9c77cc4b3a6686874186cbeef379d2b8",
+    "semantic_hash": "9c77cc4b3a6686874186cbeef379d2b8"
+  },
+  "Standalone AMS/centre_setup_flow.md": {
+    "mtime": 1795771053.4651134,
+    "ast_hash": "bed2fbe75d12ab438ad0adc718fdbd12",
+    "semantic_hash": "bed2fbe75d12ab438ad0adc718fdbd12"
+  },
+  "Standalone AMS/dashboards_admin_coach.md": {
+    "mtime": 1795771053.4651134,
+    "ast_hash": "39300bde3c8a0247351ed6af20cbee1c",
+    "semantic_hash": "39300bde3c8a0247351ed6af20cbee1c"
+  },
+  "Standalone AMS/flow1_training_creation_dev_spec.md": {
+    "mtime": 1795687774.6975634,
+    "ast_hash": "b53661b152d663d6ede5dc7e0a0e07e4",
+    "semantic_hash": "b53661b152d663d6ede5dc7e0a0e07e4"
+  },
+  "Standalone AMS/import_design.md": {
+    "mtime": 1795513003.397174,
+    "ast_hash": "2ae54329f57b1cd8a53a20d3788e24b6",
+    "semantic_hash": "2ae54329f57b1cd8a53a20d3788e24b6"
+  },
+  "Standalone AMS/injury_and_return_to_play.md": {
+    "mtime": 1795606029.0045795,
+    "ast_hash": "3cb3bb12f6140cf15d4a659b28e94ba9",
+    "semantic_hash": "3cb3bb12f6140cf15d4a659b28e94ba9"
+  },
+  "Standalone AMS/market_benchmark_and_gap_analysis.md": {
+    "mtime": 1795771053.4651134,
+    "ast_hash": "dd8d0743606ad0e2df7a4348323f4d95",
+    "semantic_hash": "dd8d0743606ad0e2df7a4348323f4d95"
+  },
+  "Standalone AMS/medical_roles_and_responsibilities.md": {
+    "mtime": 1795606081.340795,
+    "ast_hash": "412501ef1a17fcd3493bb678c9546894",
+    "semantic_hash": "412501ef1a17fcd3493bb678c9546894"
+  },
+  "Standalone AMS/nutrition_flow.md": {
+    "mtime": 1796200406.256952,
+    "ast_hash": "4f80abeefe08028752b749eab90b78f5",
+    "semantic_hash": "4f80abeefe08028752b749eab90b78f5"
+  },
+  "Standalone AMS/onboarding_and_rbac.md": {
+    "mtime": 1795606029.0556803,
+    "ast_hash": "d23252f9b9180723284821482cd617a1",
+    "semantic_hash": "d23252f9b9180723284821482cd617a1"
+  },
+  "Standalone AMS/prototype/prototype_prompt.md": {
+    "mtime": 1795610890.9005482,
+    "ast_hash": "ed1b6fc6ca350e9acc0630609d333c31",
+    "semantic_hash": "ed1b6fc6ca350e9acc0630609d333c31"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_01.md": {
+    "mtime": 1795610891.0331888,
+    "ast_hash": "5761204f6443b7f2080ea541c04b7648",
+    "semantic_hash": "5761204f6443b7f2080ea541c04b7648"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_02.md": {
+    "mtime": 1795691663.5852714,
+    "ast_hash": "df29cd1fa8976670cedcf38bb3a68e89",
+    "semantic_hash": "df29cd1fa8976670cedcf38bb3a68e89"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_03.md": {
+    "mtime": 1795691663.5146296,
+    "ast_hash": "e5b2dc334d2fe9baa034f811fa0576dc",
+    "semantic_hash": "e5b2dc334d2fe9baa034f811fa0576dc"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_04.md": {
+    "mtime": 1795764101.1379838,
+    "ast_hash": "2ea9e0ba028b1929202cf2bd814f8852",
+    "semantic_hash": "2ea9e0ba028b1929202cf2bd814f8852"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_05.md": {
+    "mtime": 1795773442.0278008,
+    "ast_hash": "c1b5221c5d478ba7ed89cb5bb4a5e8b2",
+    "semantic_hash": "c1b5221c5d478ba7ed89cb5bb4a5e8b2"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_06.md": {
+    "mtime": 1795776942.1774638,
+    "ast_hash": "d1a9cc5f0ed1e02aceba22b3c37bcb34",
+    "semantic_hash": "d1a9cc5f0ed1e02aceba22b3c37bcb34"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_07_sports_science_library.md": {
+    "mtime": 1796048639.1646237,
+    "ast_hash": "51fd0201f8d4315a17a4bdc13b3ea372",
+    "semantic_hash": "51fd0201f8d4315a17a4bdc13b3ea372"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_07a_stage1_set_up.md": {
+    "mtime": 1796048639.165625,
+    "ast_hash": "61df2d8f30b5d53c67fcb40f1c5e12e7",
+    "semantic_hash": "61df2d8f30b5d53c67fcb40f1c5e12e7"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_07b_stage2_run_testing.md": {
+    "mtime": 1796048639.165625,
+    "ast_hash": "8ccb0c945a40abc6ce22607c79eae655",
+    "semantic_hash": "8ccb0c945a40abc6ce22607c79eae655"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_07c_stage3_see_results.md": {
+    "mtime": 1796048639.1668708,
+    "ast_hash": "abbfae697a88a0641b9da3b1e8f26d27",
+    "semantic_hash": "abbfae697a88a0641b9da3b1e8f26d27"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_07d_corrections.md": {
+    "mtime": 1796048639.167388,
+    "ast_hash": "d2ca961103c82473cb698aed44045676",
+    "semantic_hash": "d2ca961103c82473cb698aed44045676"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_08a_nutrition_stage1_access.md": {
+    "mtime": 1796200425.028145,
+    "ast_hash": "d75d079835ebbc563baec9213d69c671",
+    "semantic_hash": "d75d079835ebbc563baec9213d69c671"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_08b_nutrition_stage2_plan.md": {
+    "mtime": 1796200449.068014,
+    "ast_hash": "7b627faaf443e863ee2d4d70ded21a3a",
+    "semantic_hash": "7b627faaf443e863ee2d4d70ded21a3a"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_08c_nutrition_stage3_athlete_coach.md": {
+    "mtime": 1796200461.5060985,
+    "ast_hash": "05144af04655912bbe628120e9840fc1",
+    "semantic_hash": "05144af04655912bbe628120e9840fc1"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_08d_AG_nutrition_ui_polish.md": {
+    "mtime": 1796211496.5536036,
+    "ast_hash": "f709e11597854006b1d90f26e694b105",
+    "semantic_hash": "f709e11597854006b1d90f26e694b105"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_08d_nutrition_ui_journeys.md": {
+    "mtime": 1796200742.7410674,
+    "ast_hash": "5ce31a6cc24cf1ca4ff5381a9898d2cb",
+    "semantic_hash": "5ce31a6cc24cf1ca4ff5381a9898d2cb"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_08e_nutrition_flow_simplification.md": {
+    "mtime": 1796381504.2006729,
+    "ast_hash": "1c4e8a909fcdde1a6d28b8704879e72a",
+    "semantic_hash": "1c4e8a909fcdde1a6d28b8704879e72a"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_08f_nutrition_round2_squad_plans_metric.md": {
+    "mtime": 1796391029.341025,
+    "ast_hash": "e87100fb71df6b1ad28b2458928ad68d",
+    "semantic_hash": "e87100fb71df6b1ad28b2458928ad68d"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_09_programme_session_ux.md": {
+    "mtime": 1796209099.743148,
+    "ast_hash": "88625af421bd95ce17c04b2602379403",
+    "semantic_hash": "88625af421bd95ce17c04b2602379403"
+  },
+  "Standalone AMS/prototype/prototype_update_prompt_10_psychology.md": {
+    "mtime": 1796294365.8926444,
+    "ast_hash": "b2ceddd39c7cb74d9c1a4e2b5b9fb66e",
+    "semantic_hash": "b2ceddd39c7cb74d9c1a4e2b5b9fb66e"
+  },
+  "Standalone AMS/psychology_flow.md": {
+    "mtime": 1796293045.405408,
+    "ast_hash": "4703f2a74b95ad32ba8f4d87a20ed4c0",
+    "semantic_hash": "4703f2a74b95ad32ba8f4d87a20ed4c0"
+  },
+  "Standalone AMS/psychology_research_and_ideation.md": {
+    "mtime": 1796281526.255298,
+    "ast_hash": "f208dbdffd27c1c5e6a71f3451c84083",
+    "semantic_hash": "f208dbdffd27c1c5e6a71f3451c84083"
+  },
+  "Standalone AMS/readiness_board.md": {
+    "mtime": 1795606029.034488,
+    "ast_hash": "9fb670717c9d9e808ceadb917464410b",
+    "semantic_hash": "9fb670717c9d9e808ceadb917464410b"
+  },
+  "Standalone AMS/sources_register.md": {
+    "mtime": 1796736366.6953535,
+    "ast_hash": "d47729c148c6a5b1c69d6ad82a0cd260",
+    "semantic_hash": "d47729c148c6a5b1c69d6ad82a0cd260"
+  },
+  "Standalone AMS/training_and_attendance.md": {
+    "mtime": 1795606029.047068,
+    "ast_hash": "69851eacd438d8eb97ac5f1e64de81d3",
+    "semantic_hash": "69851eacd438d8eb97ac5f1e64de81d3"
+  },
+  "Standalone AMS/user_stories_training_and_medical.md": {
+    "mtime": 1795687774.7889583,
+    "ast_hash": "8ff6d700a0e58b3e09ef06635bc0404e",
+    "semantic_hash": "8ff6d700a0e58b3e09ef06635bc0404e"
+  },
+  "Standalone AMS/wellness_and_rpe.md": {
+    "mtime": 1795606029.047068,
+    "ast_hash": "22eb72f7d662fb52e1b1232627a833ac",
+    "semantic_hash": "22eb72f7d662fb52e1b1232627a833ac"
+  },
+  "TMS/39ng sports/focus_sports_39ng.md": {
+    "mtime": 1796640920.8606143,
+    "ast_hash": "cda3e2c36e8d0eeba4bd8b68bcede37b",
+    "semantic_hash": "cda3e2c36e8d0eeba4bd8b68bcede37b"
+  },
+  "TMS/module_tms_a6_judged_proposal.md": {
+    "mtime": 1796639998.2625096,
+    "ast_hash": "efdc94e55c8dd6026d16b6a88e044489",
+    "semantic_hash": "efdc94e55c8dd6026d16b6a88e044489"
+  },
+  "TMS/module_tms_judged_use_cases.md": {
+    "mtime": 1796639998.0695364,
+    "ast_hash": "979904937c4a95a265435ce54ba3b254",
+    "semantic_hash": "979904937c4a95a265435ce54ba3b254"
+  },
+  "TMS/module_tms_rbac_prd_section.md": {
+    "mtime": 1794035169.971493,
+    "ast_hash": "96ee5ab5d031dbd86009f5e6630c13c2",
+    "semantic_hash": "96ee5ab5d031dbd86009f5e6630c13c2"
+  },
+  "TMS/module_tms_template_config_by_axis.md": {
+    "mtime": 1795261550.0169387,
+    "ast_hash": "564990c861e00ae24d879a4a469b4950",
+    "semantic_hash": "564990c861e00ae24d879a4a469b4950"
+  },
+  "TMS/module_tms_template_config_confirmed_axes_designer_handoff.md": {
+    "mtime": 1796647451.721112,
+    "ast_hash": "7f07cf0f379f9a0988c5027089141675",
+    "semantic_hash": "7f07cf0f379f9a0988c5027089141675"
+  },
+  "TMS/module_tms_template_field_consumer_matrix.md": {
+    "mtime": 1795261550.3372624,
+    "ast_hash": "cc5b56f0d9793f8620cf550685bc8616",
+    "semantic_hash": "cc5b56f0d9793f8620cf550685bc8616"
+  },
+  "TMS/module_tms_tiebreak_config_by_axis.md": {
+    "mtime": 1795261549.4571302,
+    "ast_hash": "c4768e568d38a3b1d1f0cffe2aa7d7b3",
+    "semantic_hash": "c4768e568d38a3b1d1f0cffe2aa7d7b3"
+  },
+  "TMS/prompt_tms_template_creation_stepper_base44_v2.md": {
+    "mtime": 1794399248.966535,
+    "ast_hash": "89b37c9a535b95bfa6bcfa22a4ae1f36",
+    "semantic_hash": "89b37c9a535b95bfa6bcfa22a4ae1f36"
+  },
+  "TMS/prompt_tms_template_creation_stepper_base44_v3.md": {
+    "mtime": 1795261524.5782254,
+    "ast_hash": "31e3ebebeefedd13ba3d5f9af9d4ce94",
+    "semantic_hash": "31e3ebebeefedd13ba3d5f9af9d4ce94"
+  },
+  "TMS/prompt_tms_template_creation_stepper_base44_v4.md": {
+    "mtime": 1795683125.777914,
+    "ast_hash": "4de599a54719c7f0db5360d22217ee98",
+    "semantic_hash": "4de599a54719c7f0db5360d22217ee98"
+  },
+  "Website/DESIGN.md": {
+    "mtime": 1796734828.16278,
+    "ast_hash": "cb430c1053fde47dac585285497f5744",
+    "semantic_hash": "cb430c1053fde47dac585285497f5744"
+  },
+  "BMS/Bulk book doc/Venue Booking details  (1).pdf": {
+    "mtime": 1794988940.7695458,
+    "ast_hash": "f73e8ec949a13f22c9d98786267b0e4e",
+    "semantic_hash": "f73e8ec949a13f22c9d98786267b0e4e"
+  },
+  "BMS/Booking Management Flow.png": {
+    "mtime": 1793097933.0442154,
+    "ast_hash": "d12c6789ea944d7ae8aca42d71e465e7",
+    "semantic_hash": "d12c6789ea944d7ae8aca42d71e465e7"
+  },
+  "BMS/Bulk book doc/Blank chequew.jpg": {
+    "mtime": 1796298284.1638653,
+    "ast_hash": "b8ae42820c7037febee08ca2754f58d1",
+    "semantic_hash": "b8ae42820c7037febee08ca2754f58d1"
+  },
+  "BMS/Dashboard.png": {
+    "mtime": 1795066192.2270708,
+    "ast_hash": "45758caf498af290d53d198cec783137",
+    "semantic_hash": "45758caf498af290d53d198cec783137"
+  },
+  "Standalone AMS/AMS Prototype 01-12-26/ams-prototype-new/src/assets/khelo-tech-logo.png": {
+    "mtime": 1796115363.6210828,
+    "ast_hash": "49f9a7dba3e540f2e01b986494af9a84",
+    "semantic_hash": "49f9a7dba3e540f2e01b986494af9a84"
+  },
+  "Standalone AMS/Images/3rd step Target.png": {
+    "mtime": 1796385906.1860888,
+    "ast_hash": "7eb180c7cc949fa11dbdcfd458d06888",
+    "semantic_hash": "7eb180c7cc949fa11dbdcfd458d06888"
+  },
+  "Standalone AMS/Images/Screenshot 02-12-2026 at 16.19.png": {
+    "mtime": 1796208594.6549454,
+    "ast_hash": "6d1243de2d5b4ce3e545ceb68010fa2c",
+    "semantic_hash": "6d1243de2d5b4ce3e545ceb68010fa2c"
+  },
+  "Standalone AMS/Images/Session creation.png": {
+    "mtime": 1796208710.7414618,
+    "ast_hash": "6cec77905960ee0abcd8d2bbb8b12a63",
+    "semantic_hash": "6cec77905960ee0abcd8d2bbb8b12a63"
+  },
+  "Standalone AMS/Images/Step 1 nutri body.png": {
+    "mtime": 1796385590.612354,
+    "ast_hash": "5d7b2c4e49905c63d6ac7be861e16d45",
+    "semantic_hash": "5d7b2c4e49905c63d6ac7be861e16d45"
+  },
+  "Standalone AMS/Images/Templates.png": {
+    "mtime": 1796389488.081102,
+    "ast_hash": "74ecb1e0e30b0b1d9118e6944c218c8c",
+    "semantic_hash": "74ecb1e0e30b0b1d9118e6944c218c8c"
+  },
+  "Standalone AMS/Images/nutrition screen.png": {
+    "mtime": 1796384888.6852136,
+    "ast_hash": "9ef5f1b0d480a5afcc2076433af3f627",
+    "semantic_hash": "9ef5f1b0d480a5afcc2076433af3f627"
+  },
+  "TMS/39ng sports/Sports List 39ng.png": {
+    "mtime": 1796640754.6223419,
+    "ast_hash": "7b93f6eeedc0ba1635c5043afe364c70",
+    "semantic_hash": "7b93f6eeedc0ba1635c5043afe364c70"
+  },
+  "TMS/Designs and wireframes/Screenshot 2026-11-11 180551.png": {
+    "mtime": 1794400605.9808223,
+    "ast_hash": "410a31af5cb601f7a733046fbe38e49a",
+    "semantic_hash": "410a31af5cb601f7a733046fbe38e49a"
+  },
+  "TMS/Designs and wireframes/Selected--Single Stage--Round Robin.png": {
+    "mtime": 1794032110.0256112,
+    "ast_hash": "31da6e2ac04e59eff179e9438d5e2fbf",
+    "semantic_hash": "31da6e2ac04e59eff179e9438d5e2fbf"
+  },
+  "TMS/Designs and wireframes/Template Library.png": {
+    "mtime": 1794208960.175673,
+    "ast_hash": "36499aefc367d21be0323a2a62ad0ca8",
+    "semantic_hash": "36499aefc367d21be0323a2a62ad0ca8"
+  },
+  "TMS/Screenshot 2026-11-12 143209.png": {
+    "mtime": 1794474176.5709448,
+    "ast_hash": "e7b4f082c1c866858f7337e79809810b",
+    "semantic_hash": "e7b4f082c1c866858f7337e79809810b"
+  },
+  "Website/assets/khelo-tech-logo.png": {
+    "mtime": 1796733704.7182498,
+    "ast_hash": "49f9a7dba3e540f2e01b986494af9a84",
+    "semantic_hash": "49f9a7dba3e540f2e01b986494af9a84"
   }
 }

@@ -13,6 +13,7 @@ metadata:
 
 **Supported formats per stage:**
 - Stage 1: Round Robin, Single Elimination, Double Elimination, **Field Format** (heats-based, B5-only in V1 — see [[module-tms-format-field]], FF-O4: added here, Stage 2 applicability below is still undecided)
+> **SUPERSEDED 2026-12-11** (handoff s9): B3 Best of attempts is also legal in Leaderboard, Elimination and Round Robin; B5 is no longer the only Nature with a format rule (B4/B5/B6 stay Leaderboard only).
 - Stage 2: Single Elimination, Double Elimination (knockout only — Stage 2 cannot be Round Robin; whether Field Format can be Stage 2 is unresolved, tracked as [[module-tms-format-field]] FF-O4)
 
 **Format list is filtered by the ED's Scoring Nature — added 2026-09-14.** This is the fix for

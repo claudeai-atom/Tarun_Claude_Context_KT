@@ -26,12 +26,11 @@ Three steps: **1 Nature - 2 Configure - 3 Review**. Linear, completed steps clic
 | Template name | 3-60 characters, unique within the Nature |
 | Sport | single-select |
 | Event Discipline | single-select, disabled until Sport is chosen; choosing it reveals the read-only Nature label |
-| Rule source (collapsible) | Federation, Document title, Edition, Effective from, Clause, URL (optional). Optional to save Draft, **required to Activate**. Library rows without it show a "No rule source" chip |
 
 ### Step 3 - Review
-- Left: plain-English summary of every setting (direction printed in words, e.g. "Fewer wins"), rule source at top, missing items flagged.
-- Right: **dry run** using the same entry body and compute path as the real scoring screen (section 5): a sample two-sided match, shows derived winner and margin. **B5:** a sample field of 4-6 participants with typed values, one tie and one DNF, shows the derived ranks (1, 1, 3 ...) and the unranked row. Buttons: Reset.
-- Save as Draft always allowed. **Activate requires**: all steps valid, rule source complete, one dry run completed this session.
+- Left: plain-English summary of every setting (direction printed in words, e.g. "Fewer wins"), missing items flagged.
+- Right: **Example match summary** (read-only, replaces the dry run on 2026-12-16), built from the saved values and badged "Sample". Two-sided styles: a sample match with the derived winner and margin. **B5:** a sample field of 4-6 participants with values, one tie and one DNF, showing the derived ranks (1, 1, 3 ...) and the unranked row. For attempt styles (B3): one column per attempt, a Best column, a winning-row highlight, a foul shown as X, and a one-line tie-breaker note. No inputs, no Reset, not an activation gate.
+- Save as Draft always allowed. **Activate requires**: all steps valid. (Rule source and dry run were removed from every scoring template on 2026-12-16.)
 - Drafts do not appear in the Assign picker.
 
 ## 2. Step 2 - Configure, Block A (from Axis A: what is measured)

@@ -12,7 +12,7 @@ Written 2026-11-11. Consolidates [[module-tms-template-field-consumer-matrix]], 
 As Admin I create a Template for a sport and reuse it in any tournament to score matches or heats.
 1. Template Library > Create. Pick **Sport**, then **Event Discipline**. The (Axis A, Axis B) Nature is read from the Sports Library and shown read-only as a human label ("Distance - Best of attempts"). Never an axis dropdown.
 2. **Configure** shows Block A (from Axis A), Block B (from Axis B), and Block C (statuses, B3/B4/B5 only). Non-played results (walkover, retired, DQ) are not template config (2026-11-21): one consistent handling at scoring.
-3. **Match Tiebreak** (from Axis B) appears for **B3/B4/B6 only**; B1/B2/B5/B7 skip it (3-step stepper). 4. **Review + dry run**, then Save Draft / Activate.
+3. **Match Tiebreak** (from Axis B) appears for **B3/B4/B6 only**; B1/B2/B5/B7 skip it (3-step stepper). 4. **Review** (with an example match summary, see section 6), then Save Draft / Activate. (2026-12-16: the rule-source block and the dry run were removed from every scoring template.)
 A Template's form is a pure function of its Nature. One template has exactly one Nature; many templates per Nature.
 
 ## 1. Block A - from Axis A (what is measured)
@@ -70,7 +70,11 @@ Standings-level RR cascade (points, H2H mini-table, fixed metric chain, fair pla
 - Nature and Template freeze together when the event is created in a tournament (snapshot).
 
 ## 6. Activation gates
-Draft saves always. Activate requires: all steps valid, rule source complete (federation, document, edition, effective-from, clause), one dry run completed this session. Dry run uses the same entry body and compute path as the result drawer. Drafts do not appear in the Assign picker. Versioning by effective date is proposed, not confirmed.
+Save as Draft is always allowed. Activate requires only that all steps are valid. Drafts do not appear in the Assign picker. Versioning by effective date is proposed, not confirmed.
+
+**Changed 2026-12-16 (PM decision).** Two earlier gates are removed:
+- **Rule source** (federation, document, edition, effective-from, clause) is gone from every scoring template. It added a step for the admin and could be filled with anything, so it proved nothing. No "No rule source" chip in the Library.
+- **Dry run** is replaced by an **Example match summary** on Review: a read-only worked example built from the saved values (a sample two-sided match, or for field styles a sample field with a tie, a foul or DNF, and the derived ranks), labelled "Sample", with a one-line tie-breaker note. It is display only and never gates Activate. The Review screen for B3 (Distance, best of attempts) is the reference design.
 
 ## 7. Open decisions
 1. Where standings points per win/draw/loss are declared (template or tournament format) - blocks B2 unit-result points.

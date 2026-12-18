@@ -1,0 +1,75 @@
+﻿Sno.	Epic	Feature	Sub-features	Feature Description	Priority	Phase	Status	Notes
+1	Tournament Setup and Navigation	Create Tournament	Sport, Gender, Sport Category, Age Group, Event Discipline picked in one cascade	Admin builds a tournament by picking from the Sports Library. TMS never creates sports.	P0	Phase 3	Phase 3 - Push	Cascade is read from the Sports Library pushed in Phase 1
+2	Tournament Setup and Navigation	My Tournaments list	One row per tournament; filters by Sport, Gender, Status, Date	Admin sees all their tournaments and finds one fast.	P0	Phase 3	Phase 3 - Push	
+3	Tournament Setup and Navigation	Tournament View page	Gender tabs with counts; filters for Category, Age Group, Discipline; searchable Event Discipline table	Admin moves between the events of one tournament without digging through menus.	P0	Phase 3	Phase 3 - Push	
+4	Tournament Setup and Navigation	Event Discipline page (Overview)	Tabs: Overview, Draws, Matches, Teams/Participants; one breadcrumb trail; Draw card and Scheduling card; scheduling unlocks only after a draw exists; required actions highlighted; tournament details and scoring template shown together	One home for running a single event. The page now tells the admin what to do next instead of only showing information.	P0	Phase 3	Phase 3 - Push	Designer doc: Overview redesigned as a guided flow
+5	Tournament Setup and Navigation	Edit and delete rules	Date and format editable until the draw is published; delete only before a draw exists	Stops edits that would break a live bracket.	P1	Phase 3	Phase 3 - Push	
+6	Tournament Setup and Navigation	User Guide	In-product help for the tournament flow	Short guide that walks a new admin through setup, draws, matches and scoring.	P1	Phase 3	Phase 3 - Push	Designer doc
+7	Tournament Setup and Navigation	Tournament status	Draft, Upcoming, Ongoing, Completed, Cancelled	A badge showing where the tournament stands.	P1	Backlog	Backlog	Open: admin-set or worked out from the events underneath. Needs a PM decision
+8	Tournament Setup and Navigation	Cross-tournament "Browse by Discipline"	-	One view across all tournaments by discipline.	P2	Backlog	Backlog	Said not to build now
+9	Stages and Formats	Stage model	Competition > Stage > Round > Match; max 2 stages; Draft, Active, Completed, Results Published, Finalized	Each event runs in stages. The stage lifecycle controls what can be edited.	P0	Phase 3	Phase 3 - Push	
+10	Stages and Formats	Single Elimination	Draw size, seeding, byes, round names the admin can edit	Knockout bracket. Loser is out.	P0	Phase 3	Phase 3 - Push	
+11	Stages and Formats	Bronze / placement matches	Optional switch; built from the semi-final losers	Third-place match, made automatically after the semi-finals.	P1	Phase 3	Phase 3 - Push	
+12	Stages and Formats	Round Robin	Groups, group size, play count, qualification (top N), bye schedule	Everyone plays everyone in a group. Top teams go on.	P0	Phase 3	Phase 3 - Push	
+13	Stages and Formats	Leaderboard draw format (B5)	Heats, heat capacity, whole-field ranking	A fourth draw format for races and field events where many compete at once and each gets one value.	P1	Phase 3	Phase 3 - Push	New in Phase 3 per designer. B5 only in v1
+14	Stages and Formats	Second Stage flow	Add and set up Stage 2 after Stage 1	Admin can add a second stage to an event, for example a knockout after a group stage.	P0	Phase 3	Phase 3 - Push	New in Phase 3 per designer. Qualifier-count rule is still open (2.8)
+15	Stages and Formats	Double Elimination	Winners, Losers, Final, Grand Final brackets	Knockout where you must lose twice.	P1	Backlog	Backlog	Bracket-reset and Grand Final 2 not decided
+16	Stages and Formats	League, Group+Knockout, Hybrid	-	Combined and extra formats.	P2	Backlog	Backlog	Listed in the module spec; not detailed
+17	Stages and Formats	Stage 1 to Stage 2 qualifiers	Handling when qualifier count is not a power of two	Fills the Stage 2 bracket with byes or wildcards.	P1	Backlog	Backlog	Not addressed in the specs
+18	Stages and Formats	Stage 1 freeze	Lock Stage 1 once any Stage 2 match is published	Protects Stage 2 from late changes in Stage 1.	P1	Backlog	Backlog	Open item
+19	Stages and Formats	Template copied onto stage	Scoring template is copied to the stage when it goes Active	Later template edits cannot change a running stage.	P1	Backlog	Backlog	Open item
+20	Participants and Registration	Participants / Teams panel	Add and remove participants; count; dedicated Teams button that does not take space when closed	Admin manages who is in the event. The Teams panel is easier to find and leaves more room for the draw.	P0	Phase 3	Phase 3 - Push	Designer doc: Teams panel redesigned
+21	Participants and Registration	Registration window	Open, close, eligibility	Controls who can join and until when.	P1	To confirm	Confirm	
+22	Participants and Registration	Data from AMS	Athletes, teams, eligibility	Players come from AMS, not typed again.	P1	To confirm	Confirm	
+23	Draws and Seeding	Draw generation	Three formats from Phase 1: Elimination, Round Robin, Round Robin + Elimination; Leaderboard added in Phase 3	Builds the bracket or groups from the participant list.	P0	Phase 3	Phase 3 - Push	
+24	Draws and Seeding	Edit draw before publishing	Change the format settings after choosing a format	Admin can still adjust a draw until it is published.	P0	Phase 3	Phase 3 - Push	Designer doc
+25	Draws and Seeding	Group allocation: Random + Seeding	New allocation option	Seeded teams are placed first, the rest are placed at random.	P1	Phase 3	Phase 3 - Push	Designer doc
+26	Draws and Seeding	Seeded / Random labels in fixtures	Label on each participant	Shows how each participant got their spot.	P2	Phase 3	Phase 3 - Push	Designer doc
+27	Draws and Seeding	Round navigation	Easier movement between rounds in the draw	Admin switches rounds quickly while managing the draw.	P1	Phase 3	Phase 3 - Push	Designer doc
+28	Draws and Seeding	Seed placement	Method-specific seed order, one slot map, no manual drag	Seeds land in fixed bracket spots, so the same input gives the same draw.	P0	Phase 3	Phase 3 - Push	
+29	Draws and Seeding	Byes	Auto-placed in elimination; Round Robin odd-group bye schedule	Gives a free pass when the count is uneven.	P0	Phase 3	Phase 3 - Push	
+30	Draws and Seeding	Publish draw	Draw locks; matches are created automatically	After publishing the draw cannot change. Matches and scheduling start from here.	P0	Phase 3	Phase 3 - Push	
+31	Draws and Seeding	Round Robin: mixed group sizes	Fix for groups of different sizes	Makes bye positions work when groups are uneven.	P1	Backlog	Backlog	Marked as the real defect in the bye design
+32	Draws and Seeding	Constrained draw	Keep chosen teams apart	Lets the admin set draw rules, for example same-club teams in different groups.	P2	Backlog	Backlog	Optional, highest product value in the RR prompt
+33	Matches and Scheduling	Match list	Round Robin by group; knockout by round; match cards with five statuses: Draft, Not scheduled, Scheduled, Completed, Overdue; Scoring opens from the Matches screen	Shows every match and where it stands. The scorer reaches scoring from the same screen.	P0	Phase 3	Phase 3 - Push	Designer doc: Matches screen redesigned
+34	Matches and Scheduling	Scheduling	Scheduling card on Overview; venue, court, time slot; only after a draw exists	Puts matches into slots at venues taken from FMS.	P0	Phase 3	Phase 3 - Push	Rest time and clash check not mentioned by the designer: confirm
+35	Matches and Scheduling	Officials assignment	Assign referees and judges	Admin attaches officials to matches.	P1	To confirm	Confirm	Editable at any time
+36	Matches and Scheduling	Match cancellation and rescheduling	Cancel, postpone, court change, rain delay, venue change	Moves or cancels a match after the draw is published.	P1	Backlog	Backlog	Rules not decided. UX flow still pending per designer
+37	Matches and Scheduling	Venue block in BMS	Tournament slots block public bookings	Keeps public users from booking a reserved court.	P2	Backlog	Backlog	Only TMS to BMS link
+38	Matches and Scheduling	Schedule notifications	Notify players and officials	Alerts when matches are scheduled or moved.	P2	Backlog	Backlog	Not scoped
+39	Scoring Templates	Template Library	List of templates, filtered by sport type; Draft or Active	One place for all scoring templates.	P0	Phase 3	Phase 3 - Push	
+40	Scoring Templates	Template setup (3 steps)	Nature, Configure, Review	Admin builds a template. The form comes from what the sport measures and how scores add up.	P0	Phase 3	Phase 3 - Push	Admin never picks an axis
+41	Scoring Templates	Rule source (dropped)	Federation, document, edition, clause	Records which rulebook a template follows.	-	Phase 3	Dropped	PM decision 2026-12-16: extra step and easy to fake. Removed from all scoring templates
+42	Scoring Templates	Example match summary on Review	Sample match or field built from the saved values, badged Sample; tie-breaker note	Admin sees how the template scores a worked example before activating.	P1	Phase 3	Phase 3 - Push	Replaces the dry run (2026-12-16). Display only; does not gate Activate
+43	Scoring Templates	Assign template to event	Draft templates hidden; set in the Configure section of the tournament, for upcoming and ongoing tournaments	Links an active template to an Event Discipline.	P0	Phase 3	Phase 3 - Push	Designer allows this on ongoing tournaments. The spec freezes the template once a stage is Active (see 2.10): decide before the push
+44	Scoring Templates	What is measured: Points, Time, Distance, Mass, Count (A1-A5)	Labels, units, precision, direction	Sets how a score is typed and which direction wins.	P0	Phase 3	Phase 3 - Push	
+45	Scoring Templates	How scores add up: Single value (B1)	Optional periods	One final score per side, or one per period.	P0	Phase 3	Phase 3 - Push	
+46	Scoring Templates	How scores add up: Nested units (B2)	Sets or games, target, win by, cap, deciding unit	Tennis and volleyball style, first to N sets. Includes a live check of valid scores.	P0	Phase 3	Phase 3 - Push	
+47	Scoring Templates	How scores add up: Whole field (B5)	0-2 tie-break values	Races and rankings. Everyone gets one value and the field is ranked.	P0	Phase 3	Phase 3 - Push	
+48	Scoring Templates	How scores add up: Best of attempts (B3)	Jumps, throws, lifts	Best attempt counts. Locked 2026-12-11.	P1	To confirm	Confirm	Per-sport attempt marks (Foul, Pass) and tie handling still open, so it may be only partly covered
+49	Scoring Templates	Judged scoring (A6)	Judge panels, drop high and low	Gymnastics, boxing, diving and similar.	P1	Backlog	Backlog	Not finalized
+50	Scoring Templates	Remaining axes: A7, B4 (progressive bar), B6 (aggregate legs), B7	-	High jump, combined events, multi-leg totals.	P1	Backlog	Backlog	Not finalized. Order after the blockers: B4, B6, B7
+51	Scoring Templates	Template create entry	Library or tournament scope, permission, versioning	Who can create templates and where.	P1	Backlog	Backlog	Open design item
+52	Scoring Templates	10 sports missing from the scoring register	-	Brings the rest of the 39-sport focus list under templates.	P1	Backlog	Backlog	
+53	Score Entry, Results and Advancement	Score entry screen	Two-sided match; whole-field table; per-set rows	Scorer types the result. Winner and ranks are worked out by the system.	P0	Phase 3	Phase 3 - Push	Shape follows the template
+54	Score Entry, Results and Advancement	Match and result states	Match status follows result status	Makes sure a match is only finished once its result is.	P0	Phase 3	Phase 3 - Push	
+55	Score Entry, Results and Advancement	Level score handling	Draw if allowed; else pick a winner with a short "Decided by" note	Keeps a knockout moving when scores are level. Logged in the audit trail.	P0	Phase 3	Phase 3 - Push	
+56	Score Entry, Results and Advancement	Publish result and advance	Winner moves to the next round on publish	Fills the next round automatically.	P0	Phase 3	Phase 3 - Push	
+57	Score Entry, Results and Advancement	Amend a published result	Changes flow through to later rounds	Fix a mistake without rebuilding the bracket.	P1	Phase 3	Phase 3 - Push	
+58	Score Entry, Results and Advancement	Walkover, retired, disqualified	One consistent handling on the entry screen	Records matches that were not fully played.	P1	To confirm	Confirm	In Round Robin: no score, counts as played. Retired keeps partial score. Rules still open
+59	Score Entry, Results and Advancement	Statuses per sport (DNS, DNF, DQ and others)	Master list in Sports Library; each sport picks its own; each status has one fixed effect	Sports differ on which statuses exist.	P1	Backlog	Backlog	Awaiting the PM decision on the middle path
+60	Score Entry, Results and Advancement	Attempt marks per sport (Foul, Pass, No mark)	Set per sport or template	Not hardcoded for every attempts event.	P1	Backlog	Backlog	Decided 2026-12-14; not built
+61	Score Entry, Results and Advancement	Tie record	Who decided, when, why	Audit record for any tie settled by a person.	P1	Backlog	Backlog	
+62	Score Entry, Results and Advancement	Reduced points and extra-time capture	-	Records extra time, shoot-outs and partial points.	P2	Backlog	Backlog	V1 is final score only
+63	Standings and Rankings	Group standings (Round Robin)	Played, won, lost, points; full recompute on every change	Live points table for each group.	P0	Backlog	Backlog	Designer lists Standings as a pending UX item, so no screen exists yet
+64	Standings and Rankings	Whole-field ranking (B5)	Shared places (1, 1, 3); unranked list for DNS, DNF, DQ	Final order for races and leaderboards.	P0	Phase 3	Phase 3 - Push	
+65	Standings and Rankings	Format-level tie-break setup	Organizer lists steps in order; last step can be "a person decides"	One tie rule list per format. The system walks through it.	P0	Backlog	Backlog	Decided 2026-12-14; this is blocker 1
+66	Standings and Rankings	Extra points-table metrics	Two more columns (unnamed)	Adds columns such as score difference.	P1	Backlog	Backlog	PM has not named the two
+67	Standings and Rankings	Tie after the chain at a qualifying or medal place	-	What to do when a tie still stands at a place that matters.	P1	Backlog	Backlog	
+68	Standings and Rankings	Play-off of 3 or more	Mini-leaderboard	Settles a three-way tie.	P2	Backlog	Backlog	
+69	Standings and Rankings	Head-to-head scope	-	Clarifies which matches count for head-to-head.	P1	Backlog	Backlog	
+70	Standings and Rankings	Saved standings snapshot	Standings plus the rules used	Keeps a record of the table as published.	P1	Backlog	Backlog	Blocker 3
+71	Standings and Rankings	Rankings engine (ELO, federation)	-	Long-term ranking.	P2	Backlog	Backlog	Future
+72	Publishing, Integrations and Access	Elimination publish flow	Live bracket states, next-action banner, public on/off	Guides the admin through publishing.	P1	To confirm	Confirm	
+73	Publishing, Integrations and Access	Feeds to GMS and Reports	Results, medals, standings	Other modules read TMS data.	P1	Backlog	Backlog	Depends on Epic 8 being settled
+74	Publishing, Integrations and Access	Public tournament page and ticketing	-	Public view and match booking.	P2	Backlog	Backlog	Vision only

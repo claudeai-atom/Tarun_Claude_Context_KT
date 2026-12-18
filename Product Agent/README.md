@@ -15,6 +15,7 @@ Context for the company-level product agent: why it exists, what we decided, wha
 | `05-open-questions.md` | What blocks the next step, in priority order |
 | `06-existing-assets.md` | Agents, skills, repos and tools that already exist |
 | `07-next-steps.md` | Build order and pilot plan |
+| `plan-01-frd-scaffold-and-tms-pilot.md` | Implementation plan for step 0 (not yet executed) |
 | `sources.md` | Where each claim came from, labelled honestly |
 
 ## How to keep this folder alive

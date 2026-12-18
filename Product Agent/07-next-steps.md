@@ -1,8 +1,8 @@
 # 07. Next steps
 
-## Where we stopped (2026-12-17)
+## Where we stopped (2026-12-18)
 
-The design is agreed in principle but not formally approved (Q1). The next action is for the PM to answer Q1 to Q4. Then write the full design document, have it checked by a fresh reviewer, and hand it back for approval. No agent code has been written.
+The PM approved step 0 (D-012). The implementation plan is `plan-01-frd-scaffold-and-tms-pilot.md`. No code has been written. The build was held to discuss the flow (D-013 to D-015, P-023 to P-028 in `02-decisions.md`). Next: the PM names the common FRD repo (Q13) and supplies the GitHub username to use. Tasks 1 to 5 of the plan can be built locally before either exists.
 
 ## Build order (proposed, P-016 and P-018)
 

@@ -11,3 +11,6 @@ How each claim in this folder was obtained, labelled honestly.
 | S4 | React Storybook `index.json` at https://ktspl-library.khelo.tech/ (32 components, 256 entries, story titles and source paths). Not opened story by story. | Snippet | 04 |
 | S5 | Figma "Design System" file: page list, structure of 12 pages, token definitions on colour, button and input nodes, search results for button and select. The Icons page and the inside of "Atom Components" on Dashboard Components were not examined. Component-by-component comparison with Storybook was by name only. | Snippet | 04 |
 | S6 | Workspace listing on 2026-12-17: `.claude/agents` (6 agents), `graphify-out/`, local design playground folder, the git remote. | Read (directory listings) | 06 |
+| S7 | PM's messages on 2026-12-18 (Claude Code for all POs, own Git IDs, own branches, common repo, module folders, native build) | PM | 02 (D-012 to D-015), 03, 05, 07 |
+| S8 | Claude's flow proposals on 2026-12-18 | Model | 02 (P-023 to P-028), 03 |
+| S9 | GitHub rules: authors cannot approve their own pull request; branch protection on private repos needs a paid plan. Not checked against current GitHub docs. | Model | 02 (P-024, P-026) |

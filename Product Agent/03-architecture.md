@@ -100,3 +100,14 @@ effective     phase it applies to
 6. Re-read tokens and components on every run. Stamp each design with the library version used. A drift check lists screens and coded components affected when the library changes.
 
 Sources: see `sources.md` (S1, S3, S4).
+
+## From local work to locked FRD [D-013, D-014, D-015; flow is P-023 to P-027]
+
+```
+1. WORK      PO's local folder: notes, drafts, experiments   (no rules)
+2. PUSH      PO's own repo, own Git ID                       (source layer, context only)
+3. PROMOTE   PO says "lock this": local agent drafts FRD blocks pinned to the pushed commit
+4. LOCK      PR into the common FRD repo, checks run, merge to main
+```
+
+Only what is merged into `main` counts. Design and development never read a branch. Promote refuses to pin a file that is uncommitted or unpushed.

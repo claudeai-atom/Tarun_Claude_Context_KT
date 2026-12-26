@@ -1,6 +1,6 @@
 ---
 name: module-tms-phase3-frd
-description: FRD v0.2 (DRAFT) for the TMS Phase 3 push to development - Sports Library integration, age group, Participants pipeline from ATOM, stages and draws, scoring templates, score entry, Leaderboard, Overview and UX enhancements. Functional requirements, flows, logic, edge cases, acceptance criteria, data flow, open decisions.
+description: FRD v0.4 (DRAFT) for the TMS Phase 3 push to development - Sports Library integration, age group, Participants pipeline from ATOM, stages and draws, scoring templates, score entry, Leaderboard, Overview and UX enhancements. Functional requirements, flows, logic, edge cases, acceptance criteria, data flow, open decisions.
 metadata:
   type: project
 ---
@@ -9,7 +9,7 @@ metadata:
 
 | | |
 |---|---|
-| **Version** | v0.2 DRAFT, 2026-12-26. v0.2 adds the B2 "Play all games" match type and level-match handling (extra game or draw). v0.1: 2026-12-23. |
+| **Version** | v0.4 DRAFT, 2026-12-26. v0.4: fouls and statuses are created in the template for Whole field and Best of attempts (P3-E6-14 to 16); replaces the fixed DNS/DNF/DQ list. v0.3: B2 uses one "Number of games" value (odd or even); a level match is settled by an extra game or a draw. Replaces v0.2's "Play all games" match type. v0.1: 2026-12-23. |
 | **Owner** | PM, TMS |
 | **Audience** | Development (push-over), Design, QA |
 | **Status** | Ready for PM review. Not yet reviewed by Winston or the designer. Open decisions are in section 12, each with a lean default marked **(to confirm)**. |
@@ -68,7 +68,7 @@ Double Elimination (design is ON HOLD); League and Hybrid; Judged scoring (A6); 
 | G-8 | **Each field has a named consumer.** A field that feeds nothing on scoring, standings or display is not built. | Spec |
 | G-9 | **Naming.** "Participants" (not Teams or entries). Gender labels "Male / Female / Mixed" (not Men / Women). Round names: Round of 16, Quarter Final, Semi Final, Final. "Group A" style group names. "Template Library" everywhere (not "Scoring Template"). Remove "My Teams" from the side menu. "Seed" and "Rank" are different words (see E3). | Design |
 | G-10 | **One date format**, `DD/MM/YYYY`, in lists, Overview and forms. One match has one date and one start time. | Design review UX-02, UX-20 |
-| G-11 | **Audit log** records: result publish, amend (with reason), manual winner on a level score, extra game started or match ended as draw (B2 Play all games), manual order on a tie, draw publish, stage transition, template assignment change, participant add/withdraw, ATOM sync. Entries carry user, time, before and after. | Spec + Proposed |
+| G-11 | **Audit log** records: result publish, amend (with reason), manual winner on a level score, extra game started or match ended as draw (B2 level match), manual order on a tie, draw publish, stage transition, template assignment change, participant add/withdraw, ATOM sync. Entries carry user, time, before and after. | Spec + Proposed |
 | G-12 | **Permission-denied state.** Every action button (publish, score, amend, finalize, configure) must have a defined no-access state, because RBAC is live from Phase 2. | Design review |
 
 ---
@@ -324,8 +324,8 @@ Personal data minimum: TMS keeps what scoring and display need (name, gender, ag
 | P3-E4-05 | **Seeded / Random labels** on each participant in fixtures show how the spot was assigned. | P2 |
 | P3-E4-06 | **Seed placement is fixed by method.** One slot map. No manual drag. Same input gives the same draw. Canonical 8-slot order: 1v8, 4v5, 2v7, 3v6. | P0 |
 | P3-E4-07 | **Single Elimination:** draw size is the next power of two at or above the participant count; byes fill the gap and go to the top seeds; optional **Bronze match** from the semi-final losers; round names editable by the admin. | P0 |
-| P3-E4-08 | **Elimination tiebreaker rule:** setting for how a level score is settled. In V1 a knockout never ends level, so the setting is the "Decided by" path (7.5). For B2 Play all games, a level match is always settled by one extra game (P3-E7-17) and the manual path does not apply. Elimination never allows a draw. | P0 |
-| P3-E4-09 | **Round Robin settings:** number of groups, group size, play count (single or double), allocation method, qualification (top N per group), **Allow Draw** (for a B2 template, shown only when the match type is Play all games with an even number of games; otherwise hidden), **points for Win / Draw / Loss** (integers >= 0, start empty, Win > Draw >= Loss, Draw field appears only when Allow Draw = Yes), **Bye Points** (None default, or Winner Credit). | P0 |
+| P3-E4-08 | **Elimination tiebreaker rule:** setting for how a level score is settled. In V1 a knockout never ends level, so the setting is the "Decided by" path (7.5). For a level B2 match (even number of games), it is always settled by one extra game (P3-E7-17) and the manual path does not apply. Elimination never allows a draw. | P0 |
+| P3-E4-09 | **Round Robin settings:** number of groups, group size, play count (single or double), allocation method, qualification (top N per group), **Allow Draw** (for a B2 template, shown only when the number of games is even; otherwise hidden), **points for Win / Draw / Loss** (integers >= 0, start empty, Win > Draw >= Loss, Draw field appears only when Allow Draw = Yes), **Bye Points** (None default, or Winner Credit). | P0 |
 | P3-E4-10 | **Round Robin groups must be equal in size.** If participants do not split evenly, the builder blocks and says how to fix it (change group count or participants). Mixed sizes are Backlog. | P0 |
 | P3-E4-11 | **Odd-sized groups** use the circle method and a **bye schedule**: one participant rests each round. Show a plain preview ("1 team rests each round") and a bye preview before publish. | P0 |
 | P3-E4-12 | **Round navigation** inside a draw: quick jump between rounds, and between groups for Round Robin. | P1 |
@@ -383,7 +383,7 @@ Stage 2 generation is offered only at Finalized. Finalized alone does not freeze
 - **AC-E4-1** Given a B5 Event Discipline, when the admin chooses a format, then only Leaderboard is offered.
 - **AC-E4-2** Given 11 participants and Single Elimination, then draw size is 16, 5 byes go to seeds 1-5, and the first-round order is 1v16, 8v9, and so on from the slot map.
 - **AC-E4-3** Given a draft draw, when the admin changes the seeding method, then the draw rebuilds; after publish the same control is read-only.
-- **AC-E4-4** Given Allow Draw is No, then the Draw points field is hidden. Given a B2 template that is First to N, or Play all games with an odd number, then Allow Draw is hidden. Given B2 Play all games with an even number, then Allow Draw is shown.
+- **AC-E4-4** Given Allow Draw is No, then the Draw points field is hidden. Given a B2 template with an odd number of games, then Allow Draw is hidden. Given an even number, then Allow Draw is shown.
 - **AC-E4-5** Given 10 participants, 3 groups requested, then Build is blocked with options to change groups.
 - **AC-E4-6** Given a published draw, then every match exists, later knockout slots read "Winner of Match 3", and the stage is Active.
 - **AC-E4-7** Given Stage 1 is Finalized with 5 qualifiers, when the admin generates Stage 2, then an 8-bracket is created with 3 byes.
@@ -465,6 +465,9 @@ Confirmed axis combinations only: **Axis A: Points (A1), Time (A2), Distance (A3
 | P3-E6-11 | A template in use cannot be deleted. It can be deactivated (no new assignments). Editing an Active template used by an event creates no change to that event (copy). Versioning is Backlog. | P0 |
 | P3-E6-12 | **Tags** feed nothing in Phase 3. Remove them from the UI, or keep them as a free label with no consumer (D-15). | P2 |
 | P3-E6-13 | Template creation entry point (Library vs tournament scope, who may create, versioning) is Backlog. In Phase 3 templates are created in the Template Library by users with the create permission. | P1 |
+| P3-E6-14 | **Fouls and statuses (B5 and B3):** the Configure step lists DNS, DNF and DQ, which the admin ticks as the sport uses them, plus **Create New Status**. Each status has a code, a name (both unique in the template) and a **Level**: Participant, or Attempt (B3 only). An attempt-level foul only cancels that attempt and has no Result, Marks or advance setting. | P0 |
+| P3-E6-15 | **Participant-level settings** (all required, nothing pre-selected): **Result** = Unranked, Ranked last, or Keep best valid result so far (B3 only, not for DNS). **Marks** = Keep or Void (hidden for DNS; locked to Keep for Keep best valid result so far). **Eligible to advance** = Yes or No, locked to No when Result is Unranked and always for DNS and DQ. | P0 |
+| P3-E6-16 | The status line under each status is generated from the chosen values and shows "not set" only for a value that is missing. The "No status is active yet" message shows only when none is ticked. | P1 |
 
 ### 9.3 Block A - what is measured
 | Axis A | Admin fields | Fixed |
@@ -479,9 +482,9 @@ Confirmed axis combinations only: **Axis A: Points (A1), Time (A2), Distance (A3
 | Axis B | Fields | Notes |
 |---|---|---|
 | **B1 Single value** | Timed? (Yes/No, shown only when Axis A = Points). If Yes: period name, number of periods (>= 1), period length (optional, display only) | Timed = Yes: per-period scores; final = sum. A level score is handled in E7. |
-| **B2 Nested units** | Unit name; **Match type**: First to N (default) or Play all games. First to N: N units to win (>= 1). Play all games: number of games M (>= 1), and when M is even, **Extra game rules** (target, win-by, optional cap; default = normal game rules). Both: target X; win-by Y (>= 1, required); optional cap Z (>= X); "Deciding unit differs" (First to N only, when N >= 2) with X', Y', Z' | A unit is legal when the winner scores exactly min(max(X, loser + Y), Z). Live preview of valid/invalid scores. A single unit never ends level. A First to N match never ends level. A Play all games match with even M can end level on units (P3-E7-17). Written as plain sentences. |
-| **B5 Whole field** | 0 to 2 tie-break values (label 1-30 chars, direction required) | Everyone gets one value; ranked by Block A direction; equal values share a place (1, 1, 3). DNS/DNF/DQ are always on the scoring screen, never template config. |
-| **B3 Best of attempts** | Attempts per athlete (>= 1); optional "After A attempts, the best M get X more attempts" (M >= 2, N > A) | Best valid attempt counts. Fixed: Foul, Pass, No mark, DNS, DQ. Extra attempts apply only in the final round of a Leaderboard. Every attempt is recorded. |
+| **B2 Nested units** | Unit name; **Number of games** N (>= 1, odd or even); target X; win-by Y (>= 1, required); optional cap Z (>= X); "Deciding unit differs" (only when N >= 2) with X', Y', Z' | A unit is legal when the winner scores exactly min(max(X, loser + Y), Z). Live preview of valid/invalid scores. A single unit never ends level. A side wins the match once it has won more than half of N. Only an even N can end level (P3-E7-17); no extra setting is needed for it. The deciding rules apply to game N when N is odd, and to the extra game when N is even. Written as plain sentences. |
+| **B5 Whole field** | 0 to 2 tie-break values (label 1-30 chars, direction required) | Everyone gets one value; ranked by Block A direction; equal values share a place (1, 1, 3). Fouls and statuses are set in the template (P3-E6-14). |
+| **B3 Best of attempts** | Attempts per athlete (>= 1); optional "After A attempts, the best M get X more attempts" (M >= 2, N > A) | Best valid attempt counts. Built-in attempt-level: Foul, Pass, No mark. Fouls and statuses are set in the template (P3-E6-14). Extra attempts apply only in the final round of a Leaderboard. Every attempt is recorded. |
 
 ### 9.5 Edge cases
 | Scenario | Behaviour |
@@ -499,12 +502,15 @@ Confirmed axis combinations only: **Axis A: Points (A1), Time (A2), Distance (A3
 
 ### 9.6 Acceptance criteria
 - **AC-E6-1** Given A2 x B5, then Step 2 shows Metric label and Format/precision, a Tie-break values block with 0-2 entries, and no direction control.
-- **AC-E6-2** Given B2 with N=2, X=25, Y=2, Z=30, deciding unit differs X'=15, then the live preview lists valid and invalid unit scores and the Review text matches the stored values.
+- **AC-E6-2** Given B2 with N=3, X=25, Y=2, Z=30, deciding unit differs X'=15, then the live preview lists valid and invalid unit scores and the Review text matches the stored values.
 - **AC-E6-3** Given a Draft template, then it is absent from the Assign picker.
 - **AC-E6-4** Given every step is valid, when Activate is clicked, then the template becomes Active; the Example match summary is shown but does not block Activate.
 - **AC-E6-5** Given a stage is Active, when a Library template is edited, then the stage's copy is unchanged.
 - **AC-E6-6** Given a template is used by an event, when Delete is clicked, then the action is blocked and the events are listed.
 - **AC-E6-7** Given A5 and no Direction, then Next is disabled and the error names the field.
+- **AC-E6-8** Given a B5 template, then Keep best valid result so far and the Attempt level are not offered.
+- **AC-E6-9** Given a status with Result = Unranked, then Eligible to advance is No and read-only.
+- **AC-E6-10** Given an active status with no Result chosen, then Activate is blocked and the error names the status.
 
 ---
 
@@ -519,12 +525,12 @@ Matches tab > Score > entry screen (drawer) > save as **Draft** > **Publish Resu
 | P3-E7-01 | **One entry frame, a body per Axis B.** Frame order: Result Type, axis body (only when Result Type = Played), live outcome strip, actions. | P0 |
 | P3-E7-02 | **Result Type** values: Played, Walkover, Retired, Disqualified, No Result, Admin Decision. Each with a Reason Code. Non-played results are one consistent handling for every template. | P0 |
 | P3-E7-03 | **B1 body:** one numeric field per side (a per-period grid when Timed = Yes). The winner is derived with the Nature's direction. | P0 |
-| P3-E7-04 | **B2 body:** one row per unit (Set 1, Set 2...), two score boxes. Illegal scores are rejected inline with the rule that failed. A legal row auto-advances to the next. First to N: rows stop when a side has won N units, and the deciding unit is derived, never marked. Play all games: all M rows are required, even after one side cannot be caught. | P0 |
-| P3-E7-05 | **B5 body:** one row per participant: name, value box at the template's precision, status menu (DNS/DNF/DQ). A status clears and disables the value. **Rank updates live**, marked "Preview", official only on Publish. | P0 |
-| P3-E7-06 | **B3 body:** attempt rows per athlete, each a value or Foul/Pass/No mark; the system takes the best valid attempt. | P0 |
+| P3-E7-04 | **B2 body:** one row per unit (Set 1, Set 2...), two score boxes. Illegal scores are rejected inline with the rule that failed. A legal row auto-advances to the next. Rows stop as soon as a side has won more than half of the N games; remaining rows are disabled. The deciding unit is derived, never marked. | P0 |
+| P3-E7-05 | **B5 body:** one row per participant: name, value box at the template's precision, status menu (the template's participant-level statuses). Marks = Void clears and disables the value; Keep leaves it shown. **Rank updates live**, marked "Preview", official only on Publish. | P0 |
+| P3-E7-06 | **B3 body:** attempt rows per athlete, each a value, Foul/Pass/No mark or a template attempt-level foul; the system takes the best valid attempt. A participant-level status is chosen per athlete and applied as set in the template. | P0 |
 | P3-E7-07 | **Inputs** are numeric text inputs at the template's range and precision, not steppers. Tab moves to the next field. Errors appear inline with the rule. | P0 |
 | P3-E7-08 | **Level score (two-sided):** if the stage allows draws, it publishes as a draw. If not, a required **Winner** select appears with an optional "Decided by" note (max 40 chars). No scores for the decider. Audit: "winner set manually on a level score". Publish is blocked until a winner exists (or a draw is legal). Elimination never allows a draw. | P0 |
-| P3-E7-17 | **B2 level match (Play all games, even M):** when all M games are entered and units are equal, P3-E7-08 does not apply (no manual Winner select). The screen shows **Play extra game** and, only if the stage is Round Robin with Allow Draw = Yes, **End as draw**. Elimination and no-draw Round Robin show Play extra game only. Play extra game opens one more row using the Extra game rules; its winner wins the match (for example 3-2, "Decided by extra game"). End as draw publishes, for example, 2-2 "Draw" and both sides get the stage's Draw points. Publish is blocked until one of the two is completed. The choice can be changed while the result is a Draft; after Publish it changes only through Amend. | P0 |
+| P3-E7-17 | **B2 level match (even N):** when all N games are entered and each side has won half, P3-E7-08 does not apply (no manual Winner select). The scoring screen shows **Play extra game** and, only if the stage's draw rule allows draws, **End as draw**. Knockout and no-draw stages show Play extra game only. Play extra game opens one more row using the deciding game rules if the template has them, otherwise the normal game rules; its winner wins the match (for example 3-2, "Decided by extra game"). End as draw publishes, for example, 2-2 "Draw" and both sides get the stage's Draw points. Publish is blocked until one of the two is completed. The choice can be changed while the result is a Draft; after Publish it changes only through Amend. | P0 |
 | P3-E7-09 | **Publish Result** writes a normalized **Match Outcome** (winner, per-participant outcome, units_won, score_for, score_against, margin with direction, counts_as_played, version, published_at, published_by) and the sport-specific score payload. Downstream reads the Outcome only. | P0 |
 | P3-E7-10 | **Draft = the live score.** There is one Publish action. "Publish Result" means this action only. | P0 |
 | P3-E7-11 | **Advancement:** on Publish, the winner is written into the next slot automatically (fixed bracket). Round Robin updates the live standings. Leaderboard follows heat rules (E8). Terminal-round publish is not special-cased. | P0 |
@@ -532,12 +538,12 @@ Matches tab > Score > entry screen (drawer) > save as **Draft** > **Publish Resu
 | P3-E7-13 | **Edit lock** is stage-based: results can be amended until the Stage 2 bracket is generated (VAL-CF-4) or the stage is Finalized and Stage 2 exists. Not "until the last day of the tournament". | P1 |
 | P3-E7-14 | **Walkover / Retired / Disqualified** in Round Robin: no score entered; the match counts as played for standings. Rules for Retired partial scores are open (D-16). In Elimination the opponent advances. | P1 `[Proposed]` |
 | P3-E7-15 | Banners: "In progress" appears only after the first value is entered. Retired/Walkover reachable from the Result Type list in the frame. | P2 |
-| P3-E7-16 | Scoring text is **generated from stored template values**: "First to win 2 games (best of 3)", never "2 games" or hard-coded "25 points" or "Best of 5". | P0 |
+| P3-E7-16 | Scoring text is **generated from stored template values**: "Best of 3: first to win 2 games", or for an even number "4 games: first to win 3; 2-2 is level". Never hard-coded "25 points" or "Best of 5". | P0 |
 
 ### 10.3 Logic - outcome and advancement
 ```
 Publish(match):
-  validate: required inputs present; B2 unit scores legal; level-score decision present if needed (B2 Play all: extra game row or End as draw)
+  validate: required inputs present; B2 unit scores legal; level-score decision present if needed (level B2: extra game row or End as draw)
   derive  : winner / draw / ranks using the snapshot template's Nature and direction
   write   : Match Outcome + payload; Result Status = Published
   match   : Match Status = Completed
@@ -555,10 +561,12 @@ Publish(match):
 |---|---|
 | B2 score 21-20 with win-by 2 | Rejected inline: "Winner must lead by 2". |
 | B2 unit at cap | Legal exactly at Z. |
-| B2 Play all games, one side already has a majority (3-0 of 4) | Remaining games are still entered. |
+| B2 one side has won more than half (2-0 of 3, 3-0 of 4) | Match is decided; remaining games are not played. |
 | B2 extra game cannot be played (for example injury) | Record Result Type Walkover or Retired; the other side gets the win. (D-22) `[Proposed]` |
 | B2 Amend makes a level match no longer level, or the reverse | The extra game row or draw choice is cleared or asked for again before re-publish. |
 | All B5 participants DNS | Publish allowed with every row a status; no ranks. Stage still completes. `[Proposed]` |
+| Keep best valid result so far, but no valid attempt | The athlete becomes Unranked and is not eligible to advance. (D-24) `[Proposed]` |
+| Several athletes with a Ranked last status | They share the last place. |
 | B5 publish with an empty row | Blocked: "Every participant needs a value or a status". |
 | Tie at a medal place, last qualifying place or seeding position (B5) | Publish is blocked until the scorer sets the order and an optional "Decided by" note. Other ties share the place. |
 | Winner withdrawn before the next match | Walkover for the next match; next slot advances their opponent. |
@@ -568,17 +576,19 @@ Publish(match):
 | Scorer without publish permission | Save Draft only; Publish disabled with the reason. |
 
 ### 10.5 Acceptance criteria
-- **AC-E7-1** Given a B2 template (N=2, X=21, Y=2, Z=30), when a scorer enters Set 1 as 21-19, then the row is accepted and Set 2 opens; entering 21-20 is rejected with the rule.
+- **AC-E7-1** Given a B2 template (N=3, X=21, Y=2, Z=30), when a scorer enters Set 1 as 21-19, then the row is accepted and Set 2 opens; entering 21-20 is rejected with the rule.
 - **AC-E7-2** Given a level B1 score in Elimination, then Publish is disabled until a Winner is chosen; the audit entry reads "winner set manually on a level score".
 - **AC-E7-3** Given a B5 100m with times 10.20, 10.20, 10.35 and one DNF, then ranks preview 1, 1, 3 and the DNF is listed unranked at the bottom; ranks become official only after Publish.
+- **AC-E7-12** Given a B3 status set to Keep best valid result so far, when an athlete with a best of 7.20 is given it after 3 attempts, then the athlete is ranked on 7.20 and no further attempts are asked for.
+- **AC-E7-13** Given a status with Marks = Void, when it is applied, then the athlete's marks do not count and are not used for ranking or countback.
 - **AC-E7-4** Given Match 1 is published, then the winner appears in the next slot with no admin action.
 - **AC-E7-5** Given a published match, when a user without the amend permission opens it, then Amend is not available.
 - **AC-E7-6** Given an amended result that changes a downstream participant, then the impact preview lists affected matches before the user confirms.
 - **AC-E7-7** Given Result Type = Walkover, then the axis body is hidden and the match publishes with no score.
-- **AC-E7-8** Given a template that says "first to 2 games", then the entry screen and Review text show "best of 3" and never "2 games".
-- **AC-E7-9** Given Play all games (M=4) in Elimination and units 2-2, then only Play extra game is offered and Publish is disabled until the extra game is entered.
-- **AC-E7-10** Given Play all games (M=4) in Round Robin with Allow Draw = Yes and units 2-2, then Play extra game and End as draw are offered; End as draw gives each side the Draw points.
-- **AC-E7-11** Given Play all games (M=4) and units 3-1, then neither button appears.
+- **AC-E7-8** Given a template with 3 games, then the entry screen and Review text show "best of 3, first to win 2".
+- **AC-E7-9** Given 4 games in Elimination and games 2-2, then only Play extra game is offered and Publish is disabled until the extra game is entered.
+- **AC-E7-10** Given 4 games in a stage that allows draws and games 2-2, then Play extra game and End as draw are offered; End as draw gives each side the Draw points.
+- **AC-E7-11** Given 4 games and one side wins 3, then the match is decided, the remaining row is disabled and neither button appears.
 
 ---
 
@@ -591,7 +601,7 @@ Publish(match):
 | P3-E8-02 | **Heats:** a **Heat Capacity** setting replaces the old power-of-two divisor. Participants are split into heats by Rank/Seed then random. Each heat shows lane or start position if in scope (D-19). | P0 |
 | P3-E8-03 | Qualification and final are **rounds inside one Leaderboard stage** in V1. A Leaderboard cannot be Stage 2. | P0 |
 | P3-E8-04 | **Heat-to-heat advancement** per the Field Format spec. A tie at the qualifying cut follows the stage setting: **Advance all tied** or **Resolve manually**. | P0 |
-| P3-E8-05 | Ranking: B5 by direction; equal values share a place (1, 1, 3); DNS/DNF/DQ unranked below. B3: best valid attempt, then countback if the stage setting "Break ties by next-best attempt" = Yes; still level = shared place (including first place) with options **Tie stands / Set order + note / Create play-off**. | P0 |
+| P3-E8-05 | Ranking: B5 by direction; equal values share a place (1, 1, 3); participant statuses follow their Result setting: Ranked last share the last place below all ranked athletes; Unranked are listed below them with no place; Keep best valid result so far ranks on that mark. B3: best valid attempt, then countback if the stage setting "Break ties by next-best attempt" = Yes; still level = shared place (including first place) with options **Tie stands / Set order + note / Create play-off**. | P0 |
 | P3-E8-06 | **Play-off** is an option on a tie, never preconfigured: 2 athletes = one match, 3 or more = elimination with byes; attached to the same stage; orders only the tied athletes; the stage cannot Finalize until it is done. | P2 (Backlog for 3+, Spec for 2) |
 | P3-E8-07 | Scoring table: freeze Rank, Name, BIB, Status and Best; only attempt columns scroll sideways. | P1 |
 | P3-E8-08 | Edit Result for Leaderboard is a per-participant table with Amend and reason, not the two-sided drawer. | P0 |
@@ -616,7 +626,7 @@ Designer marks Standings "On hold - need data". Logic is specified here so devel
 | P3-E9-08 | Two extra points-table metrics the PM mentioned are unnamed. Not built until named (D-20). | - |
 
 Edge cases: bye with Bye Points = None gives no points and no played count. Walkover counts as played. A draw in a template where draws are not allowed cannot be entered. Amend recomputes standings and re-evaluates qualifiers; if Stage 2 is already generated, the VAL-CF-5 prompt appears.
-Acceptance: **AC-E9-1** Given three teams level on points after a circular result, then the mini-table orders them, and only if it is level does score difference apply. **AC-E9-2** Given a B2 template where draws are not possible, then Drawn is hidden and Units won is shown. **AC-E9-3** Given a B2 Play all games template with Allow Draw = Yes, then Drawn is shown.
+Acceptance: **AC-E9-1** Given three teams level on points after a circular result, then the mini-table orders them, and only if it is level does score difference apply. **AC-E9-2** Given a B2 template where draws are not possible, then Drawn is hidden and Units won is shown. **AC-E9-3** Given a B2 template with an even number of games and Allow Draw = Yes, then Drawn is shown.
 
 ---
 
@@ -650,6 +660,7 @@ Acceptance: **AC-E9-1** Given three teams level on points after a circular resul
 | D-21 | Mixed group sizes, Leaderboard as Stage 2, Retired/No Result as separate types | Not in Phase 3 | E4, E7 |
 | D-22 | B2 extra game cannot be played | Walkover or Retired; the other side wins | E7 |
 | D-23 | End as draw outside Round Robin (Leaderboard or other stage types) | Round Robin only | E4, E7 |
+| D-24 | Keep best valid result so far with no valid attempt | Unranked | E7 |
 
 ---
 

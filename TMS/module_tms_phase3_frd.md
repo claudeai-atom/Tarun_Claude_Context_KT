@@ -1,6 +1,6 @@
 ---
 name: module-tms-phase3-frd
-description: FRD v0.4 (DRAFT) for the TMS Phase 3 push to development - Sports Library integration, age group, Participants pipeline from ATOM, stages and draws, scoring templates, score entry, Leaderboard, Overview and UX enhancements. Functional requirements, flows, logic, edge cases, acceptance criteria, data flow, open decisions.
+description: FRD v0.5 (DRAFT) for the TMS Phase 3 push to development - Sports Library integration, age group, Participants pipeline from ATOM, stages and draws, scoring templates, score entry, Leaderboard, Overview and UX enhancements. Functional requirements, flows, logic, edge cases, acceptance criteria, data flow, open decisions.
 metadata:
   type: project
 ---
@@ -9,7 +9,7 @@ metadata:
 
 | | |
 |---|---|
-| **Version** | v0.4 DRAFT, 2026-12-26. v0.4: fouls and statuses are created in the template for Whole field and Best of attempts (P3-E6-14 to 16); replaces the fixed DNS/DNF/DQ list. v0.3: B2 uses one "Number of games" value (odd or even); a level match is settled by an extra game or a draw. Replaces v0.2's "Play all games" match type. v0.1: 2026-12-23. |
+| **Version** | v0.5 DRAFT, 2026-12-28. v0.5: scoring-screen behaviour of fouls and statuses (section 10.6, D-25, D-26). v0.4: fouls and statuses are created in the template for Whole field and Best of attempts (P3-E6-14 to 16); replaces the fixed DNS/DNF/DQ list. v0.3: B2 uses one "Number of games" value (odd or even); a level match is settled by an extra game or a draw. Replaces v0.2's "Play all games" match type. v0.1: 2026-12-23. |
 | **Owner** | PM, TMS |
 | **Audience** | Development (push-over), Design, QA |
 | **Status** | Ready for PM review. Not yet reviewed by Winston or the designer. Open decisions are in section 12, each with a lean default marked **(to confirm)**. |
@@ -526,7 +526,7 @@ Matches tab > Score > entry screen (drawer) > save as **Draft** > **Publish Resu
 | P3-E7-02 | **Result Type** values: Played, Walkover, Retired, Disqualified, No Result, Admin Decision. Each with a Reason Code. Non-played results are one consistent handling for every template. | P0 |
 | P3-E7-03 | **B1 body:** one numeric field per side (a per-period grid when Timed = Yes). The winner is derived with the Nature's direction. | P0 |
 | P3-E7-04 | **B2 body:** one row per unit (Set 1, Set 2...), two score boxes. Illegal scores are rejected inline with the rule that failed. A legal row auto-advances to the next. Rows stop as soon as a side has won more than half of the N games; remaining rows are disabled. The deciding unit is derived, never marked. | P0 |
-| P3-E7-05 | **B5 body:** one row per participant: name, value box at the template's precision, status menu (the template's participant-level statuses). Marks = Void clears and disables the value; Keep leaves it shown. **Rank updates live**, marked "Preview", official only on Publish. | P0 |
+| P3-E7-05 | **B5 body:** one row per participant: name, value box at the template's precision, status menu (the template's participant-level statuses). Marks = Void clears and disables the value; Keep leaves it open (10.6). **Rank updates live**, marked "Preview", official only on Publish. | P0 |
 | P3-E7-06 | **B3 body:** attempt rows per athlete, each a value, Foul/Pass/No mark or a template attempt-level foul; the system takes the best valid attempt. A participant-level status is chosen per athlete and applied as set in the template. | P0 |
 | P3-E7-07 | **Inputs** are numeric text inputs at the template's range and precision, not steppers. Tab moves to the next field. Errors appear inline with the rule. | P0 |
 | P3-E7-08 | **Level score (two-sided):** if the stage allows draws, it publishes as a draw. If not, a required **Winner** select appears with an optional "Decided by" note (max 40 chars). No scores for the decider. Audit: "winner set manually on a level score". Publish is blocked until a winner exists (or a draw is legal). Elimination never allows a draw. | P0 |
@@ -579,7 +579,7 @@ Publish(match):
 - **AC-E7-1** Given a B2 template (N=3, X=21, Y=2, Z=30), when a scorer enters Set 1 as 21-19, then the row is accepted and Set 2 opens; entering 21-20 is rejected with the rule.
 - **AC-E7-2** Given a level B1 score in Elimination, then Publish is disabled until a Winner is chosen; the audit entry reads "winner set manually on a level score".
 - **AC-E7-3** Given a B5 100m with times 10.20, 10.20, 10.35 and one DNF, then ranks preview 1, 1, 3 and the DNF is listed unranked at the bottom; ranks become official only after Publish.
-- **AC-E7-12** Given a B3 status set to Keep best valid result so far, when an athlete with a best of 7.20 is given it after 3 attempts, then the athlete is ranked on 7.20 and no further attempts are asked for.
+- **AC-E7-12** Given a B3 status set to Keep best valid result so far, when an athlete with a best of 7.20 is given it after 3 attempts, then the athlete is ranked on 7.20 and no further attempts are required; the empty boxes stay open.
 - **AC-E7-13** Given a status with Marks = Void, when it is applied, then the athlete's marks do not count and are not used for ranking or countback.
 - **AC-E7-4** Given Match 1 is published, then the winner appears in the next slot with no admin action.
 - **AC-E7-5** Given a published match, when a user without the amend permission opens it, then Amend is not available.
@@ -589,6 +589,38 @@ Publish(match):
 - **AC-E7-9** Given 4 games in Elimination and games 2-2, then only Play extra game is offered and Publish is disabled until the extra game is entered.
 - **AC-E7-10** Given 4 games in a stage that allows draws and games 2-2, then Play extra game and End as draw are offered; End as draw gives each side the Draw points.
 - **AC-E7-11** Given 4 games and one side wins 3, then the match is decided, the remaining row is disabled and neither button appears.
+
+### 10.6 Statuses on the scoring screen (B5 and B3)
+
+**Two levels.** An **athlete-level** status (Status/Fouls column) acts on the whole row and the rank. An **attempt-level** foul (under each value box, B3 only) acts on that one attempt.
+
+| ID | Requirement | Pri |
+|---|---|---|
+| P3-E7-18 | **Attempt level (B3):** Foul, Pass, No mark or a template attempt-level foul clears and disables that one value box. The athlete status stays as it was. With no valid attempt the athlete gets no place. | P0 |
+| P3-E7-19 | **Athlete level:** the status list comes from the template and each entry shows its Result and Marks setting. The scorer picks only the status; the effect applies from the template. | P0 |
+| P3-E7-20 | **Statuses that keep marks** (Keep best valid result so far, Ranked last + Keep, Unranked + Keep): entered attempts stay editable, including ones marked Foul or Pass. Empty attempts stay **open and optional**, show the status code as hint text and keep the attempt dropdown. Order of entry does not matter: the status may be picked before any score. `[PM 2026-12-28]` | P0 |
+| P3-E7-21 | **Marks = Void** (Ranked last + Void, Unranked + Void) and **DNS**: every value box and attempt dropdown is cleared and locked. | P0 |
+| P3-E7-22 | **Whole field (B5):** the same rules apply to the single value box. Keep: editable and optional. Void: cleared and locked. `[Proposed]` | P0 |
+| P3-E7-23 | **Publish:** an athlete with a status needs no value in any box. | P0 |
+
+**Cases** (B3; the codes are examples of template statuses)
+
+| Template setting | Example | Entered attempts | Empty attempts | Rank | Eligible to advance |
+|---|---|---|---|---|---|
+| Keep best valid result so far | RET | Editable | Open, optional | Normal, on the best valid attempt entered | Yes or No (template) |
+| Ranked last + Keep | DNF | Editable | Open, optional | Shared last place | Yes or No (DNF); No for DQ |
+| Ranked last + Void | TV | Cleared, locked | Locked | Shared last place | Yes or No (template) |
+| Unranked + Keep | NC | Editable | Open, optional | No place | No |
+| Unranked + Void | DQ | Cleared, locked | Locked | No place | No |
+| DNS (Marks hidden) | DNS | Locked | Locked | From the template's Result | No |
+
+In B5, Keep and Void never change the rank: each athlete has one value and all Ranked last athletes share one place. Marks only decides whether the value stays shown and recorded.
+
+**Acceptance criteria**
+- **AC-E7-14** Given no attempt is entered, when the scorer picks a Keep best valid result status, then all attempt boxes stay open and a value typed afterwards ranks the athlete.
+- **AC-E7-15** Given two entered attempts, when a Keep status is picked, then both stay editable and the remaining boxes show the status code and are not required to publish.
+- **AC-E7-16** Given a Void status is picked, then all values clear, every box locks and the published result shows a dash for each.
+- **AC-E7-17** Given one attempt is marked Foul, then only that box is disabled and the athlete status is unchanged.
 
 ---
 
@@ -661,6 +693,8 @@ Acceptance: **AC-E9-1** Given three teams level on points after a circular resul
 | D-22 | B2 extra game cannot be played | Walkover or Retired; the other side wins | E7 |
 | D-23 | End as draw outside Round Robin (Leaderboard or other stage types) | Round Robin only | E4, E7 |
 | D-24 | Keep best valid result so far with no valid attempt | Unranked | E7 |
+| D-25 | A Void status picked by mistake, then removed: do the earlier values return? | Yes. Keep them stored and hidden until Publish | E7 |
+| D-26 | Athlete with a Keep status who is in the top M: extra attempts? | None required; boxes stay open | E7 |
 
 ---
 
